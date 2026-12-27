@@ -40,6 +40,10 @@ keys:
   privatePath: ./keys/ed25519.key
   publicPath: ./keys/ed25519.pub
 
+auth:
+  # 必须注入随机密钥（或环境变量 LICENSE_AUTH_JWT_SECRET）；release 下已知默认值拒绝启动
+  jwtSecret: ""
+
 log:
   level: info
   format: text
@@ -97,7 +101,7 @@ type Keys struct {
 }
 
 type Auth struct {
-	// JWTSecret 留空表示由数据库设置表首启生成并持久化。
+	// JWTSecret 必须经配置文件或 LICENSE_AUTH_JWT_SECRET 注入随机值；留空落回框架已知默认值，release 下拒绝启动。
 	JWTSecret  string        `yaml:"jwtSecret"`
 	Issuer     string        `yaml:"issuer"`
 	AccessTTL  time.Duration `yaml:"accessTTL"`
@@ -441,4 +445,24 @@ func envSeconds(key string) (time.Duration, bool) {
 		return 0, false
 	}
 	return time.Duration(n) * time.Second, true
+}
+
+// ValidateLoopback 强制签发台仅监听回环地址（红线：持私钥不对外暴露）。
+// 逃生阀 LICENSE_ALLOW_NON_LOOPBACK=1 仅供容器端口映射等受控场景，调用方须打告警。
+func (c *Config) ValidateLoopback() error {
+	host, _, err := net.SplitHostPort(strings.TrimSpace(c.Server.Addr))
+	if err != nil {
+		return fmt.Errorf("server.addr=%q 不是合法的 host:port", c.Server.Addr)
+	}
+	host = strings.Trim(host, "[]")
+	if host == "localhost" {
+		return nil
+	}
+	if ip := net.ParseIP(host); ip != nil && ip.IsLoopback() {
+		return nil
+	}
+	if os.Getenv("LICENSE_ALLOW_NON_LOOPBACK") == "1" {
+		return nil
+	}
+	return fmt.Errorf("server.addr=%q 不是回环地址：签发台持私钥仅允许 127.0.0.1/::1/localhost（受控场景可设 LICENSE_ALLOW_NON_LOOPBACK=1）", c.Server.Addr)
 }

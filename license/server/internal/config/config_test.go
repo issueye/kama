@@ -129,3 +129,35 @@ func TestResolveConfigPath(t *testing.T) {
 		t.Errorf("ResolveConfigPath(%q) = %q; 期望 %q", customPath, got, customPath)
 	}
 }
+
+func TestValidateLoopback(t *testing.T) {
+	cases := []struct {
+		addr string
+		ok   bool
+	}{
+		{"127.0.0.1:7800", true},
+		{"[::1]:7800", true},
+		{"localhost:7800", true},
+		{"0.0.0.0:7800", false},
+		{"192.168.1.10:7800", false},
+		{":7800", false},
+		{"7800", false},
+	}
+	for _, tc := range cases {
+		cfg := Default()
+		cfg.Server.Addr = tc.addr
+		err := cfg.ValidateLoopback()
+		if tc.ok && err != nil {
+			t.Errorf("addr %q 应放行: %v", tc.addr, err)
+		}
+		if !tc.ok && err == nil {
+			t.Errorf("addr %q 应拒绝", tc.addr)
+		}
+	}
+	t.Setenv("LICENSE_ALLOW_NON_LOOPBACK", "1")
+	cfg := Default()
+	cfg.Server.Addr = "0.0.0.0:7800"
+	if err := cfg.ValidateLoopback(); err != nil {
+		t.Errorf("逃生阀开启时应放行: %v", err)
+	}
+}

@@ -41,6 +41,12 @@ func runWeb(args []string) error {
 		return err
 	}
 	cfg.ApplyFlags(*addr, *dataPath, *keyPath, *pubPath)
+	if err := cfg.ValidateLoopback(); err != nil {
+		return err
+	}
+	if os.Getenv("LICENSE_ALLOW_NON_LOOPBACK") == "1" {
+		fmt.Fprintln(os.Stderr, "警告: LICENSE_ALLOW_NON_LOOPBACK=1，签发台将监听非回环地址，请确认网络受控")
+	}
 
 	// 把 ls 配置映射为框架配置（env 优先级最高，覆盖框架对同一 yaml 的默认解析）。
 	host, port := splitAddr(cfg.Server.Addr)
@@ -51,6 +57,11 @@ func runWeb(args []string) error {
 	if s := strings.TrimSpace(cfg.Auth.JWTSecret); s != "" {
 		setEnv("LICENSE_AUTH_JWT_SECRET", s)
 	}
+	// 桥接 mode/CORS/Host 白名单：此前未桥接，仓库 yaml 启动时框架实际为 debug + CORS 全开。
+	setEnv("LICENSE_SERVER_MODE", cfg.Server.Mode)
+	setEnv("LICENSE_CORS_ALLOW_ALL", "false")
+	setEnv("LICENSE_CORS_ORIGINS", "http://127.0.0.1:5189,http://localhost:5189")
+	setEnv("LICENSE_SERVER_ALLOWED_HOSTS", "127.0.0.1,localhost,::1")
 
 	app := adminserver.New(adminserver.Options{
 		AppName:      "license",

@@ -132,6 +132,14 @@ func (c *Config) ApplyEnv(prefix string) {
 	setStrEnv(os.Getenv(prefix+"LOG_LEVEL"), &c.Log.Level)
 	setStrEnv(os.Getenv(prefix+"LOG_FORMAT"), &c.Log.Format)
 
+	setBoolEnv(os.Getenv(prefix+"CORS_ALLOW_ALL"), &c.Cors.AllowAll)
+	if v := strings.TrimSpace(os.Getenv(prefix + "CORS_ORIGINS")); v != "" {
+		c.Cors.Origins = splitCSV(v)
+	}
+	if v := strings.TrimSpace(os.Getenv(prefix + "SERVER_ALLOWED_HOSTS")); v != "" {
+		c.Server.AllowedHosts = splitCSV(v)
+	}
+
 	setBoolEnv(os.Getenv(prefix+"STATIC_ENABLE"), &c.Static.Enable)
 	setStrEnv(os.Getenv(prefix+"STATIC_DIR"), &c.Static.Dir)
 }
@@ -158,4 +166,16 @@ func setBoolEnv(v string, dst *bool) {
 	if b, err := strconv.ParseBool(v); err == nil {
 		*dst = b
 	}
+}
+
+// splitCSV 解析逗号分隔的环境变量列表（去空白、去空项）。
+func splitCSV(v string) []string {
+	parts := strings.Split(v, ",")
+	out := make([]string, 0, len(parts))
+	for _, part := range parts {
+		if part = strings.TrimSpace(part); part != "" {
+			out = append(out, part)
+		}
+	}
+	return out
 }

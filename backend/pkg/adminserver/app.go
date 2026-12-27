@@ -243,9 +243,12 @@ func (a *Application) Build() error {
 	gin.SetMode(engine.GinMode(cfg.Server.Mode))
 	r := gin.New()
 	r.HandleMethodNotAllowed = true
+	// 不信任转发头：ClientIP 以 TCP 对端为准，审计 IP 不可被 X-Forwarded-For 伪造。
+	_ = r.SetTrustedProxies(nil)
 	r.Use(middleware.Recover())
 	r.Use(middleware.RequestID())
 	r.Use(middleware.AccessLog())
+	r.Use(middleware.HostGuard(cfg.Server.AllowedHosts))
 	r.Use(middleware.CORS(cfg.Cors))
 
 	// 健康检查

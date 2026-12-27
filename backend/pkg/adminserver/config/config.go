@@ -34,6 +34,9 @@ type Server struct {
 	ShutdownTimeout int    `yaml:"shutdownTimeout"`
 	// AutoRestart：初始化向导保存数据库配置后是否自动重启服务使其生效（默认 true）。
 	AutoRestart bool `yaml:"autoRestart"`
+	// AllowedHosts 非空时启用 Host 白名单校验（防 DNS rebinding），按主机名比对、忽略端口。
+	// 对外服务经反代时 Host 多变，默认空=不校验；仅回环服务（如签发台）应显式配置。
+	AllowedHosts []string `yaml:"allowedHosts"`
 }
 
 type Database struct {
@@ -86,7 +89,7 @@ func Default() *Config {
 			LogLevel: "warn", AutoMigrate: true, Seed: true, SeedDemoUsers: false,
 		},
 		Auth:   Auth{JWTSecret: "adminserver-default-secret-key-32b", Issuer: "adminserver", AccessTTLMin: 120, RefreshTTLHour: 168},
-		Cors:   Cors{AllowAll: true, Origins: []string{"http://localhost:5173", "http://localhost:5174", "http://localhost:5175"}},
+		Cors:   Cors{AllowAll: false, Origins: []string{"http://127.0.0.1:5181", "http://127.0.0.1:4181", "http://127.0.0.1:5189", "http://localhost:5173", "http://localhost:5174", "http://localhost:5175"}},
 		Log:    Log{Level: "info", Format: "text"},
 		Static: Static{Enable: false, Dir: "../web/dist"},
 	}
