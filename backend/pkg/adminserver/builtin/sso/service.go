@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/samber/do"
+	"gorm.io/gorm"
 	"kama/backend/pkg/adminserver/builtin/audit"
 	"kama/backend/pkg/adminserver/builtin/rbac"
 	"kama/backend/pkg/adminserver/model/entity"
@@ -19,8 +21,6 @@ import (
 	"kama/backend/pkg/hashx"
 	"kama/backend/pkg/oidc"
 	"kama/backend/pkg/tokenx"
-	"github.com/samber/do"
-	"gorm.io/gorm"
 )
 
 var (

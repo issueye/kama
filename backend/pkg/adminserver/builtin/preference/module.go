@@ -2,9 +2,9 @@ package preference
 
 import (
 	"github.com/gin-gonic/gin"
-	"kama/backend/pkg/adminserver/model/entity"
 	"github.com/samber/do"
 	"gorm.io/gorm"
+	"kama/backend/pkg/adminserver/model/entity"
 )
 
 // Module 用户外观偏好模块

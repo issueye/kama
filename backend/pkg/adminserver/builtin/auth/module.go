@@ -2,13 +2,13 @@ package auth
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/samber/do"
+	"gorm.io/gorm"
 	"kama/backend/pkg/adminserver/builtin/audit"
 	"kama/backend/pkg/adminserver/builtin/rbac"
 	"kama/backend/pkg/adminserver/feature"
 	"kama/backend/pkg/adminserver/middleware"
 	"kama/backend/pkg/tokenx"
-	"github.com/samber/do"
-	"gorm.io/gorm"
 )
 
 // Module 认证模块

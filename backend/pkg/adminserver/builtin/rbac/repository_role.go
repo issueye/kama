@@ -3,10 +3,10 @@ package rbac
 import (
 	"context"
 
+	"gorm.io/gorm"
 	"kama/backend/pkg/adminserver/model/entity"
 	"kama/backend/pkg/adminserver/repository"
 	"kama/backend/pkg/pagex"
-	"gorm.io/gorm"
 )
 
 // RoleRepo 负责 sys_role 的读写。

@@ -3,10 +3,10 @@ package preference
 import (
 	"context"
 
-	"kama/backend/pkg/adminserver/model/entity"
-	"kama/backend/pkg/adminserver/repository"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"kama/backend/pkg/adminserver/model/entity"
+	"kama/backend/pkg/adminserver/repository"
 )
 
 // Repository 负责 sys_user_preference（每用户一行的个人偏好）。

@@ -1,0 +1,71 @@
+name: CI
+
+# 第一批先只跑不拦（continue-on-error），稳定一周后转 required（DEV-PLAN P2-1）。
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  go:
+    name: Go (${{ matrix.module }})
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [backend, bi/server, license/server]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25.10"
+          cache-dependency-path: ${{ matrix.module }}/go.sum
+      - name: gofmt
+        working-directory: ${{ matrix.module }}
+        run: |
+          out="$(gofmt -l .)"
+          if [ -n "$out" ]; then echo "$out"; exit 1; fi
+      - name: go vet
+        working-directory: ${{ matrix.module }}
+        run: go vet ./...
+      - name: go test（含契约自检）
+        working-directory: ${{ matrix.module }}
+        run: go test ./...
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      # 共享库必须先构建，宿主 tsc 才能解析 chestnut/admin-web 导出（根 AGENTS §2.5）。
+      - name: chestnut typecheck/test/build
+        working-directory: frontend/chestnut
+        run: |
+          npm ci
+          npm run typecheck
+          npm run test
+          npm run build
+      - name: admin-web typecheck/build
+        working-directory: frontend/admin-web
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+      - name: bi/web typecheck/test/build
+        working-directory: bi/web
+        run: |
+          npm ci
+          npm run typecheck
+          npm run test
+          npm run build
+      - name: license/web typecheck/build
+        working-directory: license/web
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build

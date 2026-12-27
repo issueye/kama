@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"gorm.io/gorm"
 	"kama/backend/pkg/adminserver/builtin/auth"
 	"kama/backend/pkg/adminserver/builtin/rbac"
 	"kama/backend/pkg/adminserver/database"
@@ -11,7 +12,6 @@ import (
 	bizsvc "kama/backend/pkg/adminserver/service"
 	"kama/backend/pkg/errcode"
 	"kama/backend/pkg/pagex"
-	"gorm.io/gorm"
 )
 
 type fakeOrgUnits map[uint]struct{}

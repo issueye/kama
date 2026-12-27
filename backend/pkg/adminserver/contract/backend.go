@@ -4,8 +4,8 @@ import (
 	"sort"
 
 	"github.com/gin-gonic/gin"
-	"kama/backend/pkg/adminserver/model/entity"
 	"gorm.io/gorm"
+	"kama/backend/pkg/adminserver/model/entity"
 )
 
 // EngineRoutes 返回引擎已注册的路由：归一化路径 → 已支持的方法集合（升序）。

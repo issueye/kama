@@ -3,9 +3,9 @@ package rbac
 import (
 	"context"
 
+	"gorm.io/gorm"
 	"kama/backend/pkg/adminserver/model/entity"
 	"kama/backend/pkg/adminserver/repository"
-	"gorm.io/gorm"
 )
 
 // PermissionRepo 负责 sys_permission 与 sys_role_permission 的全部读写。

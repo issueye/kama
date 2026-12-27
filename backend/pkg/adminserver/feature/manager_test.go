@@ -7,12 +7,12 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 	"kama/backend/pkg/adminserver/database"
 	"kama/backend/pkg/adminserver/feature"
 	"kama/backend/pkg/adminserver/middleware"
 	"kama/backend/pkg/adminserver/model/entity"
 	"kama/backend/pkg/response"
-	"gorm.io/gorm"
 )
 
 func init() {

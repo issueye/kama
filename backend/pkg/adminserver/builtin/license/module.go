@@ -4,12 +4,12 @@ import (
 	"fmt"
 
 	"github.com/gin-gonic/gin"
+	"github.com/samber/do"
+	"gorm.io/gorm"
 	"kama/backend/pkg/adminserver/builtin/audit"
 	"kama/backend/pkg/adminserver/builtin/setting"
 	"kama/backend/pkg/adminserver/feature"
 	"kama/backend/pkg/quota"
-	"github.com/samber/do"
-	"gorm.io/gorm"
 )
 
 // Module 是显式 opt-in 的 AdminServer 产品授权模块。

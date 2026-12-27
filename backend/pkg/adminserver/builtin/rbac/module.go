@@ -2,11 +2,11 @@ package rbac
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/samber/do"
+	"gorm.io/gorm"
 	"kama/backend/pkg/adminserver/builtin/audit"
 	"kama/backend/pkg/adminserver/dashboard"
 	"kama/backend/pkg/adminserver/model/entity"
-	"github.com/samber/do"
-	"gorm.io/gorm"
 )
 
 // Extensions 汇总由宿主注册的可选 RBAC 扩展。

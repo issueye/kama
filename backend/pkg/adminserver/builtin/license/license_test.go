@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/samber/do"
 	adminserver "kama/backend/pkg/adminserver"
 	"kama/backend/pkg/adminserver/feature"
 	"kama/backend/pkg/adminserver/model/entity"
@@ -19,7 +20,6 @@ import (
 	core "kama/backend/pkg/license"
 	"kama/backend/pkg/pagex"
 	"kama/backend/pkg/quota"
-	"github.com/samber/do"
 )
 
 var (

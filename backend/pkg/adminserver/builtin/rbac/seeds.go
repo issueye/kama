@@ -3,8 +3,8 @@ package rbac
 import (
 	"fmt"
 
-	"kama/backend/pkg/adminserver/model/entity"
 	"gorm.io/gorm"
+	"kama/backend/pkg/adminserver/model/entity"
 )
 
 type permSpec struct {

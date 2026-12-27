@@ -16,8 +16,8 @@ import (
 	"fmt"
 	"strings"
 
-	adminsso "kama/backend/pkg/adminserver/builtin/sso"
 	"github.com/samber/do"
+	adminsso "kama/backend/pkg/adminserver/builtin/sso"
 )
 
 // datasourceKeyHexChars AES-256 密钥的 hex 长度。

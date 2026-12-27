@@ -2,11 +2,11 @@ package setting
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/samber/do"
+	"gorm.io/gorm"
 	"kama/backend/pkg/adminserver/builtin/audit"
 	"kama/backend/pkg/adminserver/feature"
 	"kama/backend/pkg/adminserver/model/entity"
-	"github.com/samber/do"
-	"gorm.io/gorm"
 )
 
 // Module 系统配置与特性开关模块

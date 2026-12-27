@@ -11,11 +11,11 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 	"kama/backend/pkg/adminserver/crud"
 	"kama/backend/pkg/adminserver/database"
 	"kama/backend/pkg/adminserver/model/entity"
 	"kama/backend/pkg/errcode"
-	"gorm.io/gorm"
 )
 
 func init() {

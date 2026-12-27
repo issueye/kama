@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"kama/backend/pkg/adminserver/repository"
 	"gorm.io/gorm"
+	"kama/backend/pkg/adminserver/repository"
 )
 
 type store struct{ db *gorm.DB }

@@ -2,11 +2,11 @@ package setup
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/samber/do"
+	"gorm.io/gorm"
 	"kama/backend/pkg/adminserver/builtin/audit"
 	"kama/backend/pkg/adminserver/builtin/rbac"
 	"kama/backend/pkg/adminserver/config"
-	"github.com/samber/do"
-	"gorm.io/gorm"
 )
 
 // Module 初始化引导向导模块

@@ -1,9 +1,9 @@
 package di
 
 import (
-	"kama/backend/pkg/adminserver/config"
 	"github.com/samber/do"
 	"gorm.io/gorm"
+	"kama/backend/pkg/adminserver/config"
 )
 
 // DB 从容器中提取 *gorm.DB 实例
