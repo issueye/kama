@@ -2,6 +2,7 @@ package http_test
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"bi/internal/apptest"
@@ -39,4 +40,39 @@ func TestLicenseWriteEndpointsRequirePermission(t *testing.T) {
 	if resp.Status == http.StatusForbidden {
 		t.Fatalf("admin 更新公钥不应 403, body = %s", resp.Body)
 	}
+}
+
+// 通用设置接口禁止读写 license.* 保留键：读不回、写整请求拒绝；普通键不受影响。
+func TestSettingsReservedLicenseKeys(t *testing.T) {
+	app := apptest.NewApp(t, true)
+	app.IssueLicense(unlimitedQuotas(), nil)
+	admin := app.Login("admin", "Admin@123")
+	viewer := app.Login("viewer", "Viewer@123")
+
+	for _, path := range []string{"/api/settings", "/api/settings/platform"} {
+		resp := app.Do(http.MethodGet, path, nil, viewer).OK(t)
+		if containsLicenseKey(string(resp.Body)) {
+			t.Fatalf("GET %s 泄漏 license.* 键: %s", path, resp.Body)
+		}
+	}
+
+	forms := []map[string]any{
+		{"license.token": "forged"},
+		{"settings": map[string]any{"license.publicKey": "AAAA"}},
+		{"items": []any{map[string]any{"key": "license.token", "value": "forged"}}},
+	}
+	for i, body := range forms {
+		resp := app.Do(http.MethodPut, "/api/settings", body, admin)
+		if resp.Status != http.StatusBadRequest {
+			t.Fatalf("形态 %d 写 license.* status = %d, body = %s", i, resp.Status, resp.Body)
+		}
+		resp.FailWith(t, "A0100")
+	}
+
+	// 普通平台键仍可写。
+	app.Do(http.MethodPut, "/api/settings", map[string]any{"settings": map[string]any{"screen.defaultWidth": "2560"}}, admin).OK(t)
+}
+
+func containsLicenseKey(body string) bool {
+	return strings.Contains(body, `"license.token"`) || strings.Contains(body, `"license.publicKey"`)
 }

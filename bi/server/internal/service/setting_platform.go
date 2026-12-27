@@ -23,16 +23,17 @@ type SettingStore interface {
 // 数据库里的同键行优先；未落库的键取这里的值，保证设置页与投放页首次打开即有可用值。
 func platformDefaults() map[string]string {
 	return map[string]string{
-		"map.tianditu.token":         "8a1e2f759600e236a2222272e023b477",
-		"map.tianditu.defaultLayer":  "vec",
-		"map.tianditu.defaultFilter": "dark-tech",
-		"map.tianditu.defaultCenter": "",
-		"general.title":              "BI 大屏系统",
-		"general.copyright":          "",
-		"screen.defaultWidth":        "1920",
-		"screen.defaultHeight":       "1080",
-		"screen.defaultBgColor":      "#0b1a33",
-		"screen.defaultFitMode":      "scale",
+		"map.tianditu.token":           "8a1e2f759600e236a2222272e023b477",
+		"map.tianditu.defaultLayer":    "vec",
+		"map.tianditu.defaultFilter":   "dark-tech",
+		"map.tianditu.defaultCenter":   "",
+		"map.tianditu.defaultLocation": "china",
+		"general.title":                "BI 大屏系统",
+		"general.copyright":            "",
+		"screen.defaultWidth":          "1920",
+		"screen.defaultHeight":         "1080",
+		"screen.defaultBgColor":        "#0b1a33",
+		"screen.defaultFitMode":        "scale",
 	}
 }
 
@@ -56,7 +57,9 @@ func (s *PlatformSettings) All(ctx context.Context) (map[string]string, error) {
 	}
 	for _, row := range rows {
 		key := strings.TrimSpace(row.Key)
-		if key == "" {
+		// 白名单合并：只接受已声明的平台键。license.* 等敏感键与未知键不下发，
+		// 避免任意登录账号经平台设置读到授权原文/验签公钥。
+		if _, declared := out[key]; !declared {
 			continue
 		}
 		out[key] = row.Value

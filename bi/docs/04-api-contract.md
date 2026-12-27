@@ -992,7 +992,8 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
 
 - `PUT /api/settings` 请求体不能为空 → `A0100`（`fieldErrors.body`）；`siteName` ≤64 字符、`baseUrl` 必须以 `http://` 或 `https://` 开头，违规 → `A0100`（字段级）；
 - **`GET /api/settings` 只需登录，`system:setting:view` 已不存在**（见 §1.4）；写入固定用 `system:setting:update`；
-- `/api/settings`（含 `/api/settings/platform`、`/api/settings/public`）与 `/api/features` 均在 License 白名单内（§3.22.3）。
+- `/api/settings`（含 `/api/settings/platform`、`/api/settings/public`）与 `/api/features` 均在 License 白名单内（§3.22.3）；
+- **`license.*` 为保留键**（授权原文/验签公钥）：通用设置接口禁止读写——`GET /api/settings` 与 `GET /api/settings/platform` 不回该前缀键，`PUT /api/settings` 命中即整请求拒绝 `A0100`；授权只能经 §3.22.1 专用端点（`system:platform:update`）维护。
 
 ---
 

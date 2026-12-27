@@ -41,6 +41,13 @@ type SettingResp struct {
 	DocURL      string              `json:"docUrl"`
 }
 
+// isReservedSettingKey 判定保留键：license.* 承载授权原文与验签公钥（信任根），
+// 禁止经通用设置接口读写，只能走授权管理专用端点（权限码+验签+审计）。
+// 注意只收口本 service（HTTP 面）；仓储层不滤，授权服务自身的读写不受影响。
+func isReservedSettingKey(key string) bool {
+	return strings.HasPrefix(strings.TrimSpace(key), "license.")
+}
+
 // Get 读取系统全局配置与特性列表
 func (s *Service) Get(ctx context.Context, category string) (*SettingResp, error) {
 	list, err := s.repo.GetAll(ctx, category)
@@ -48,10 +55,16 @@ func (s *Service) Get(ctx context.Context, category string) (*SettingResp, error
 		return nil, service.Unexpected(err)
 	}
 
+	filtered := make([]entity.SysSetting, 0, len(list))
 	settingMap := make(map[string]string, len(list))
 	for _, item := range list {
+		if isReservedSettingKey(item.Key) {
+			continue
+		}
+		filtered = append(filtered, item)
 		settingMap[item.Key] = item.Value
 	}
+	list = filtered
 
 	// 查 site 信息
 	siteName := s.featManager.GetString(feature.KeySiteName, s.defaultTitle)
@@ -125,6 +138,12 @@ func (s *Service) Update(ctx context.Context, rawMap map[string]any, operator, i
 		default:
 			// 直接作为配置参数键值传入（如 "feature.audit_enabled": true）
 			kvs[k] = fmt.Sprint(v)
+		}
+	}
+
+	for key := range kvs {
+		if isReservedSettingKey(key) {
+			return nil, service.ParamErr(service.FieldError{Field: key, Message: "授权相关设置请通过授权管理接口修改"})
 		}
 	}
 
