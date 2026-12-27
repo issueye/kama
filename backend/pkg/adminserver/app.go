@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/samber/do"
+	"gorm.io/gorm"
 	"kama/backend/pkg/adminserver/builtin/audit"
 	"kama/backend/pkg/adminserver/builtin/auth"
 	"kama/backend/pkg/adminserver/builtin/preference"
@@ -26,8 +28,6 @@ import (
 	"kama/backend/pkg/logx"
 	"kama/backend/pkg/response"
 	"kama/backend/pkg/tokenx"
-	"github.com/samber/do"
-	"gorm.io/gorm"
 )
 
 // APIPrefix 是控制面接口的固定前缀。
@@ -143,6 +143,9 @@ func (a *Application) Build() error {
 
 	// 2. 初始化结构化日志
 	a.logger = logx.Setup(cfg.Log.Level, cfg.Log.Format)
+	for _, warning := range cfg.Warnings() {
+		a.logger.Warn("配置风险", "warning", warning)
+	}
 	a.logger.Info("AdminServer 准备就绪",
 		"app", a.opts.AppName,
 		"envPrefix", a.opts.EnvPrefix,

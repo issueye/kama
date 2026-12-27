@@ -114,3 +114,32 @@ func TestConfigValidationErrors(t *testing.T) {
 		t.Fatalf("expected error on short jwt secret")
 	}
 }
+
+func TestValidateRejectsKnownWeakSecretInRelease(t *testing.T) {
+	for _, secret := range []string{
+		"adminserver-default-secret-key-32b",
+		"change-me-in-prod-please-32chars",
+		"test-secret-please-change-32chars",
+	} {
+		cfg := config.Default()
+		cfg.Server.Mode = "release"
+		cfg.Auth.JWTSecret = secret
+		if err := cfg.Validate(); err == nil {
+			t.Errorf("release + 已知默认密钥 %q 应拒绝启动", secret)
+		}
+		// debug 放行但须告警。
+		cfg.Server.Mode = "debug"
+		if err := cfg.Validate(); err != nil {
+			t.Errorf("debug + 已知默认密钥应放行: %v", err)
+		}
+		if len(cfg.Warnings()) == 0 {
+			t.Errorf("debug + 已知默认密钥应产生告警")
+		}
+	}
+	cfg := config.Default()
+	cfg.Server.Mode = "release"
+	cfg.Auth.JWTSecret = "a-random-production-secret-0123456789"
+	if err := cfg.Validate(); err != nil {
+		t.Errorf("release + 随机密钥应放行: %v", err)
+	}
+}
