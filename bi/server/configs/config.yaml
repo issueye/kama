@@ -1,7 +1,9 @@
+# 安全默认：仅回环监听 + release。局域网/生产部署请显式改 host 并经反向代理暴露；
+# 本地调试需要 debug 日志时以 BI_SERVER_MODE=debug 覆盖（弱密钥仅在 debug 下放行并告警）。
 server:
-    host: 0.0.0.0
+    host: 127.0.0.1
     port: 8099
-    mode: debug
+    mode: release
     readTimeout: 15
     writeTimeout: 30
     shutdownTimeout: 10
@@ -14,13 +16,19 @@ database:
     logLevel: warn
     autoMigrate: true
     seed: true
+    # 演示账号（admin/dev/viewer 公开口令）默认不播种；本地联调显式开启
+    seedDemoUsers: false
 auth:
-    jwtSecret: change-me-in-prod-please-32chars
+    # 必须以环境变量 BI_AUTH_JWT_SECRET 注入随机密钥；留空会落回框架已知默认值，
+    # release 模式下拒绝启动。生成示例：openssl rand -hex 32
+    jwtSecret: ""
     issuer: bi
     accessTTLMin: 120
     refreshTTLHour: 168
 security:
-    datasourceKey: 0f1e2d3c4b5a69788796a5b4c3d2e1f02f3e4d5c6b7a8910a1b2c3d4e5f60718
+    # 必须以环境变量 BI_SECURITY_DATASOURCE_KEY 注入 64 位 hex（openssl rand -hex 32）。
+    # 存量部署：先以 env 注入原值保活已加密的数据源口令，轮换另行迁移，勿直接换新值。
+    datasourceKey: ""
 query:
     maxRows: 1000
     hardMaxRows: 10000

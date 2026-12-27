@@ -108,7 +108,10 @@ Request → Recover → RequestID → AccessLog → CORS
 # 1) 启动后端（工作目录须为 server/；默认读取 configs/config.yaml）
 cd server
 go mod download
-go run ./cmd/server -config configs/config.yaml     # 监听 :8099（server.host / server.port 可改）
+# 仓库配置为安全默认（回环监听 + release + 无内置密钥），启动前必须注入两个密钥：
+export BI_AUTH_JWT_SECRET="$(openssl rand -hex 32)"
+export BI_SECURITY_DATASOURCE_KEY="$(openssl rand -hex 32)"
+go run ./cmd/server -config configs/config.yaml     # 监听 127.0.0.1:8099（server.host / server.port 可改）
 curl http://127.0.0.1:8099/healthz                  # {"status":"ok",...}
 
 # 2) 启动前端 dev server（另开一个终端）
@@ -195,8 +198,8 @@ cd web && npm run build && npm run e2e
 | :--- | :--- | :--- |
 | `BI_SERVER_PORT` | `8099` | 监听端口（必须 1–65535） |
 | `BI_DATABASE_DRIVER` / `BI_DATABASE_DSN` | `sqlite` / `data/bi.db` | 元数据库；`driver` 留空即进入空库引导模式 |
-| **`BI_AUTH_JWT_SECRET`** | 开发默认 | JWT 签名密钥，**生产必须覆盖** |
-| **`BI_SECURITY_DATASOURCE_KEY`** | 开发默认 | 数据源口令加密密钥，**必须 64 位 hex（32 字节）**，生产必须覆盖 |
+| **`BI_AUTH_JWT_SECRET`** | 无（必填） | JWT 签名密钥；仓库配置不内置，release 下已知默认值拒绝启动 |
+| **`BI_SECURITY_DATASOURCE_KEY`** | 无（必填） | 数据源口令加密密钥，**必须 64 位 hex（32 字节）**；存量部署先注入原值保活，轮换另行迁移 |
 | `BI_QUERY_MAXROWS` / `BI_QUERY_HARDMAXROWS` / `BI_QUERY_TIMEOUTSEC` | 1000 / 10000 / 10 | 取数行数上限与超时 |
 | `BI_TIANDITU_TOKEN` | 演示 Token | 天地图令牌（也可在平台设置页配置，库内值优先） |
 | `BI_RESOURCE_DIR` / `BI_RESOURCE_MAX_IMAGE_MB` / `BI_RESOURCE_MAX_MEDIA_MB` | `data/uploads/asset` / 10 / 200 | 素材落盘目录与单文件上限 |
