@@ -18,6 +18,7 @@ import (
 
 	adminentity "kama/backend/pkg/adminserver/model/entity"
 	"kama/backend/pkg/hashx"
+	"kama/backend/pkg/logx"
 )
 
 // permSpec 是一条权限编码定义，顺序即写入顺序：父必须先于子，子节点靠 code 找父 ID。
@@ -165,24 +166,47 @@ var userSpecs = []userSpec{
 }
 
 // SeedBusinessRbac 由 platform 模块的 Seeds 调用（框架内置 rbac 种子此时已执行完毕）。
-func SeedBusinessRbac(db *gorm.DB) error {
-	permIDs, err := seedPermissions(db)
+// seedDemoUsers 默认关：演示账号（公开默认口令）仅显式开启时播种；
+// 存量库里已播种的账号不会被自动删除，只在仍为默认口令时启动告警。
+func SeedBusinessRbac(db *gorm.DB, seedDemoUsers bool) error {
+	permIDs, created, err := seedPermissions(db)
 	if err != nil {
 		return err
 	}
-	roleIDs, err := seedRoleGrants(db, permIDs)
+	roleIDs, err := seedRoleGrants(db, permIDs, created)
 	if err != nil {
 		return err
 	}
-	return seedUsers(db, roleIDs)
+	if seedDemoUsers {
+		if err := seedUsers(db, roleIDs); err != nil {
+			return err
+		}
+	}
+	warnDefaultPasswordAccounts(db)
+	return nil
 }
 
-// seedPermissions 写入 BI 自有权限节点，返回 code → id 映射供角色授权复用。
-func seedPermissions(db *gorm.DB) (map[string]uint, error) {
+// warnDefaultPasswordAccounts 对仍使用公开默认口令的演示账号打启动告警（不记口令本身）。
+func warnDefaultPasswordAccounts(db *gorm.DB) {
+	for _, spec := range userSpecs {
+		var user adminentity.SysUser
+		if err := db.Where("username = ?", spec.username).First(&user).Error; err != nil {
+			continue
+		}
+		if hashx.Match(user.Password, spec.password) == nil {
+			logx.L().Warn("演示账号仍为公开默认口令，请立即改密或禁用", "username", spec.username)
+		}
+	}
+}
+
+// seedPermissions 写入 BI 自有权限节点，返回 code → id 映射与本次新建的 code 集合。
+// 新建集合供角色授权区分「新权限待授」与「人工回收不可复活」。
+func seedPermissions(db *gorm.DB) (map[string]uint, map[string]bool, error) {
 	existing, err := loadPermissionIDs(db)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
+	created := make(map[string]bool)
 
 	// 按声明顺序写入，保证写子节点时父节点 ID 已可知。
 	for _, spec := range permissionSpecs {
@@ -203,11 +227,12 @@ func seedPermissions(db *gorm.DB) (map[string]uint, error) {
 			Status: adminentity.StatusEnabled,
 		}
 		if err := db.Create(&row).Error; err != nil {
-			return nil, fmt.Errorf("写入权限 %s 失败: %w", spec.code, err)
+			return nil, nil, fmt.Errorf("写入权限 %s 失败: %w", spec.code, err)
 		}
 		existing[spec.code] = row.ID
+		created[spec.code] = true
 	}
-	return existing, nil
+	return existing, created, nil
 }
 
 // loadPermissionIDs 读全部 code → id。Unscoped 是为了把软删残留也算进来：
@@ -228,8 +253,10 @@ func loadPermissionIDs(db *gorm.DB) (map[string]uint, error) {
 	return out, nil
 }
 
-// seedRoleGrants 找到框架内置角色并补齐 BI 权限集合，返回 code → id 映射。
-func seedRoleGrants(db *gorm.DB, permIDs map[string]uint) (map[string]uint, error) {
+// seedRoleGrants 找到框架内置角色并授予 BI 权限，返回 code → id 映射。
+// 授权口径：角色尚无任何 BI 授权（新装）时全量授予；存量角色只补本次新建的权限码，
+// 管理员在界面回收的既有权限重启后不复活。
+func seedRoleGrants(db *gorm.DB, permIDs map[string]uint, created map[string]bool) (map[string]uint, error) {
 	out := make(map[string]uint, len(roleGrants))
 	for roleCode, codes := range roleGrants {
 		var role adminentity.SysRole
@@ -244,11 +271,43 @@ func seedRoleGrants(db *gorm.DB, permIDs map[string]uint) (map[string]uint, erro
 		}
 		out[roleCode] = role.ID
 
-		if err := grantMissingPermissions(db, role.ID, codes, permIDs); err != nil {
+		grant := codes
+		has, err := roleHasAnyGrant(db, role.ID, codes, permIDs)
+		if err != nil {
+			return nil, err
+		}
+		if has {
+			grant = grant[:0:0]
+			for _, code := range codes {
+				if created[code] {
+					grant = append(grant, code)
+				}
+			}
+		}
+		if err := grantMissingPermissions(db, role.ID, grant, permIDs); err != nil {
 			return nil, err
 		}
 	}
 	return out, nil
+}
+
+// roleHasAnyGrant 判定角色是否已持有任一 BI 种子权限（区分新装与存量）。
+func roleHasAnyGrant(db *gorm.DB, roleID uint, codes []string, permIDs map[string]uint) (bool, error) {
+	ids := make([]uint, 0, len(codes))
+	for _, code := range codes {
+		if id, ok := permIDs[code]; ok {
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) == 0 {
+		return false, nil
+	}
+	var count int64
+	if err := db.Model(&adminentity.SysRolePermission{}).
+		Where("role_id = ? AND permission_id IN ?", roleID, ids).Count(&count).Error; err != nil {
+		return false, fmt.Errorf("读取角色 %d 授权失败: %w", roleID, err)
+	}
+	return count > 0, nil
 }
 
 // grantMissingPermissions 只补"应有的权限里没有的"，不删除既有关联：
@@ -301,7 +360,8 @@ func ensureUser(db *gorm.DB, spec userSpec, roleIDs map[string]uint) error {
 	err := db.Unscoped().Where("username = ?", spec.username).First(&user).Error
 	switch {
 	case err == nil:
-		return bindUserRole(db, user.ID, spec, roleIDs)
+		// 存量账号不重绑角色：管理员摘掉的角色重启后不复活。
+		return nil
 	case err != gorm.ErrRecordNotFound:
 		return fmt.Errorf("读取账号 %s 失败: %w", spec.username, err)
 	}

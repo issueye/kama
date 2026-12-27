@@ -122,6 +122,7 @@ func (c *Config) ApplyEnv(prefix string) {
 	setStrEnv(os.Getenv(prefix+"DATABASE_DSN"), &c.Database.DSN)
 	setBoolEnv(os.Getenv(prefix+"DATABASE_AUTO_MIGRATE"), &c.Database.AutoMigrate)
 	setBoolEnv(os.Getenv(prefix+"DATABASE_SEED"), &c.Database.Seed)
+	setBoolEnv(os.Getenv(prefix+"DATABASE_SEED_DEMO_USERS"), &c.Database.SeedDemoUsers)
 
 	setStrEnv(os.Getenv(prefix+"AUTH_JWT_SECRET"), &c.Auth.JWTSecret)
 	setStrEnv(os.Getenv(prefix+"AUTH_ISSUER"), &c.Auth.Issuer)

@@ -151,7 +151,7 @@ bash ./scripts/build.sh
 
 ## 🔑 默认账号
 
-系统首次启动（`database.seed=true`）时写入 3 个演示账号，登录后请立即改密：
+演示账号**默认不播种**（`database.seedDemoUsers=false`），首个管理员走初始化向导创建；本地联调显式开启 `seedDemoUsers: true`（或 `BI_DATABASE_SEED_DEMO_USERS=true`）后写入 3 个演示账号，登录后请立即改密。存量库已播种的账号不会被自动删除，仍为默认口令时启动日志会告警：
 
 | 账号 | 初始口令 | 框架内置角色 | 权限范围 |
 | :--- | :--- | :--- | :--- |

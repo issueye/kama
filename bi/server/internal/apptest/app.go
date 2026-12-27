@@ -291,6 +291,7 @@ database:
   logLevel: silent
   autoMigrate: true
   seed: %t
+  seedDemoUsers: true
 auth:
   jwtSecret: test-secret-please-change-32chars
   issuer: bi-test

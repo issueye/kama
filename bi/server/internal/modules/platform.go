@@ -36,6 +36,8 @@ type platformModule struct {
 	// counters 是配额计数函数表，首次守卫请求时装配（此时各业务模块的仓储都已就绪）。
 	countersOnce sync.Once
 	counters     map[string]func(context.Context) (int64, error)
+	// seedDemoUsers 来自框架配置 database.seedDemoUsers（RegisterDI 时捕获，Seeds 时使用）。
+	seedDemoUsers bool
 }
 
 // NewPlatformModule 创建平台域模块。
@@ -53,9 +55,12 @@ func (m *platformModule) RegisterDI(i *do.Injector, db *gorm.DB) error {
 	}
 	// 引导模式（空库、未配置 database.driver）下只跑向导，此时业务配置尚未就位，
 	// 跳过校验以免把初始化向导挡在门外；正常模式一律快速失败。
-	if fwCfg, fwErr := do.Invoke[*adminconfig.Config](i); fwErr == nil && fwCfg != nil && !fwCfg.Bootstrap() {
-		if err := cfg.Validate(); err != nil {
-			return fmt.Errorf("platform: %w", err)
+	if fwCfg, fwErr := do.Invoke[*adminconfig.Config](i); fwErr == nil && fwCfg != nil {
+		m.seedDemoUsers = fwCfg.Database.SeedDemoUsers
+		if !fwCfg.Bootstrap() {
+			if err := cfg.Validate(); err != nil {
+				return fmt.Errorf("platform: %w", err)
+			}
 		}
 	}
 
@@ -126,9 +131,9 @@ func (m *platformModule) RegisterRoutes(public, protected *gin.RouterGroup, i *d
 	transporthttp.RegisterPlatformRoutes(public, protected, i, perm)
 }
 
-// Seeds 写入 BI 的业务权限目录、平台设置菜单与演示账号（框架内置角色已先行就绪）。
+// Seeds 写入 BI 的业务权限目录与平台设置菜单；演示账号仅 seedDemoUsers 开启时播种。
 func (m *platformModule) Seeds(db *gorm.DB) error {
-	return migrator.SeedBusinessRbac(db)
+	return migrator.SeedBusinessRbac(db, m.seedDemoUsers)
 }
 
 // GuardAPI 向框架贡献 /api 全局门禁：授权门禁 + 配额门禁。

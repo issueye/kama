@@ -34,7 +34,7 @@ func seedAll(db *gorm.DB) error {
 	if err := adminrbac.NewModule().Seeds(db); err != nil {
 		return err
 	}
-	if err := migrator.SeedBusinessRbac(db); err != nil {
+	if err := migrator.SeedBusinessRbac(db, true); err != nil {
 		return err
 	}
 	if err := migrator.SeedBasic(db); err != nil {
@@ -526,4 +526,55 @@ func clip(s string, n int) string {
 		return s
 	}
 	return s[:n] + "…"
+}
+
+// seedDemoUsers 关闭时不播种演示账号，但权限目录与角色授权照常；
+// 界面回收的权限/角色重启后不复活。
+func TestSeedDemoUsersOffAndRevocationSticks(t *testing.T) {
+	t.Chdir(t.TempDir())
+	db := testutil.OpenSQLite(t)
+	if err := adminrbac.NewModule().Seeds(db); err != nil {
+		t.Fatalf("框架种子失败: %v", err)
+	}
+	if err := migrator.SeedBusinessRbac(db, false); err != nil {
+		t.Fatalf("BI 种子失败: %v", err)
+	}
+	var users int64
+	db.Model(&adminentity.SysUser{}).Count(&users)
+	if users != 0 {
+		t.Fatalf("seedDemoUsers=false 不应播种账号, 实际 %d 个", users)
+	}
+	var perms int64
+	db.Model(&adminentity.SysPermission{}).Where("code = ?", "system:platform:update").Count(&perms)
+	if perms != 1 {
+		t.Fatalf("权限目录应照常播种, system:platform:update 行数 = %d", perms)
+	}
+
+	// 开启播种后回收 viewer 的一项权限与 dev 的角色，重启种子不应复活。
+	if err := migrator.SeedBusinessRbac(db, true); err != nil {
+		t.Fatalf("开启演示账号种子失败: %v", err)
+	}
+	var viewerRole adminentity.SysRole
+	db.Where("code = ?", adminentity.RoleViewer).First(&viewerRole)
+	var perm adminentity.SysPermission
+	db.Where("code = ?", "bi:screen:list").First(&perm)
+	db.Where("role_id = ? AND permission_id = ?", viewerRole.ID, perm.ID).
+		Delete(&adminentity.SysRolePermission{})
+	var dev adminentity.SysUser
+	db.Where("username = ?", "dev").First(&dev)
+	db.Where("user_id = ?", dev.ID).Delete(&adminentity.SysUserRole{})
+
+	if err := migrator.SeedBusinessRbac(db, true); err != nil {
+		t.Fatalf("重启种子失败: %v", err)
+	}
+	var links int64
+	db.Model(&adminentity.SysRolePermission{}).
+		Where("role_id = ? AND permission_id = ?", viewerRole.ID, perm.ID).Count(&links)
+	if links != 0 {
+		t.Fatalf("回收的权限被种子复活")
+	}
+	db.Model(&adminentity.SysUserRole{}).Where("user_id = ?", dev.ID).Count(&links)
+	if links != 0 {
+		t.Fatalf("摘掉的角色被种子复活")
+	}
 }
