@@ -58,7 +58,9 @@
     "setting_update": "Update settings",
     "preference_update": "Update appearance preference",
     "setup_init": "Initialize system",
-    "setup_db": "Configure database"
+    "setup_db": "Configure database",
+    "license_import": "Import license",
+    "license_publicKeyUpdate": "Update license public key"
   },
   "errorPage": {
     "notFoundTitle": "Page not found",

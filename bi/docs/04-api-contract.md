@@ -1385,13 +1385,13 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
 
 动作编码以框架常量（`backend/pkg/adminserver/service/common.go` 的 `Act*`）为准：
 `login`、`login.failed`、`logout`、`password.change`、`profile.update`、`setting.update`、
-`setup.init`、`license.import`、
+`setup.init`、`license.import`、`license.publicKeyUpdate`、
 `user.create` / `user.update` / `user.delete` / `user.status` / `user.resetPwd` / `user.assignRole`、
 `role.create` / `role.update` / `role.delete` / `role.grant`、
 `permission.create` / `permission.update` / `permission.delete`。
 
-> ⚠ **迁移遗留（已知缺口）**：BI 业务域（数据源 / 数据集 / 大屏 / 模板 / 组合 / 资源 / 公告 / 部门 / 字典）
-> 的写操作**当前不落审计**——BI 侧已无 `AuditLogger` 注入与 `Act*` 常量，审计记录只覆盖框架域动作。
+> ⚠ **已知缺口**：除授权导入/换钥（`license.import` / `license.publicKeyUpdate`，详情含 licenseId/版本/配额/到期/指纹摘要，不含原文）外，
+> BI 其余业务域（数据源 / 数据集 / 大屏 / 模板 / 组合 / 资源 / 公告 / 部门 / 字典）的写操作**当前不落审计**。
 > 前端动作中文名映射在 `bi/web/src/i18n/locales/*/dashboard.json` 的 `auditAction.*`
 > （未收录的 `action` 直接显示原串）。
 

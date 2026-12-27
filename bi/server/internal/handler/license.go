@@ -42,7 +42,7 @@ func (h *LicenseHandler) Import(c *gin.Context) {
 		return
 	}
 
-	status, err := h.svc.Import(c.Request.Context(), req.Token)
+	status, err := h.svc.Import(c.Request.Context(), req.Token, currentUsername(c), currentClientIP(c))
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -87,7 +87,7 @@ func (h *LicenseHandler) UpdatePublicKey(c *gin.Context) {
 		return
 	}
 
-	if err := h.svc.UpdatePublicKey(c.Request.Context(), req.PublicKey); err != nil {
+	if err := h.svc.UpdatePublicKey(c.Request.Context(), req.PublicKey, currentUsername(c), currentClientIP(c)); err != nil {
 		response.FailErr(c, err)
 		return
 	}

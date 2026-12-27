@@ -1,0 +1,16 @@
+package service
+
+import adminsvc "kama/backend/pkg/adminserver/service"
+
+// 审计动作常量（薄桥：字符串事实源在框架 Act* 表，本文件只再导出 BI 域用到的，
+// 满足「Act* 集中在 internal/service/audit.go」且不复制字符串）。
+const (
+	ActLicenseImport    = adminsvc.ActLicenseImport
+	ActLicensePublicKey = adminsvc.ActLicensePublicKey
+)
+
+// AuditLogger 是框架审计记录器窄接口（*builtin/audit.Repository 实现，受 audit_enabled 门控）。
+type AuditLogger = adminsvc.AuditLogger
+
+// auditLog 落审计：失败只记日志，不影响主事务（框架口径）。
+var auditLog = adminsvc.AuditLog

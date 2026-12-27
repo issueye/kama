@@ -295,7 +295,7 @@ func (s *LicenseService) Sign(ctx context.Context, req *SignReq, operator, ip st
 		}
 		return nil, unexpected(err)
 	}
-	auditLog(ctx, s.audit, operator, ActLicenseSign, "签发授权 "+rec.LicenseID+"（"+rec.System+"）", ip)
+	auditLog(ctx, s.audit, operator, ActLicenseSign, signAuditDetail(rec, &p), ip)
 	detail, err := s.Get(ctx, rec.ID)
 	if err != nil {
 		return nil, err

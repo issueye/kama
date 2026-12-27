@@ -76,3 +76,31 @@ func TestSettingsReservedLicenseKeys(t *testing.T) {
 func containsLicenseKey(body string) bool {
 	return strings.Contains(body, `"license.token"`) || strings.Contains(body, `"license.publicKey"`)
 }
+
+// 授权导入/换钥落审计：动作、操作者齐全，详情不含授权原文与公钥原文。
+func TestLicenseAuditTrail(t *testing.T) {
+	app := apptest.NewApp(t, true)
+	app.IssueLicense(unlimitedQuotas(), nil)
+
+	var rows []struct {
+		Username string
+		Action   string
+		Detail   string
+	}
+	if err := app.App.DB().Table("sys_audit").
+		Where("action IN ?", []string{"license.import", "license.publicKeyUpdate"}).
+		Order("id").Find(&rows).Error; err != nil {
+		t.Fatalf("查审计失败: %v", err)
+	}
+	if len(rows) != 2 {
+		t.Fatalf("审计行数 = %d, rows = %+v", len(rows), rows)
+	}
+	for _, r := range rows {
+		if r.Username != "admin" {
+			t.Errorf("审计操作者 = %q, 期望 admin", r.Username)
+		}
+		if strings.Contains(r.Detail, "KAMA-LICENSE") {
+			t.Errorf("审计详情泄漏授权原文: %s", r.Detail)
+		}
+	}
+}

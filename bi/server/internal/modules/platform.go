@@ -20,6 +20,7 @@ import (
 	"bi/internal/transport/http/middleware"
 
 	"kama/backend/pkg/adminserver"
+	adminaudit "kama/backend/pkg/adminserver/builtin/audit"
 	adminrbac "kama/backend/pkg/adminserver/builtin/rbac"
 	adminsetting "kama/backend/pkg/adminserver/builtin/setting"
 	adminconfig "kama/backend/pkg/adminserver/config"
@@ -96,10 +97,12 @@ func (m *platformModule) RegisterDI(i *do.Injector, db *gorm.DB) error {
 		if reg, _ := do.Invoke[*quota.Registry](inj); reg != nil {
 			system = reg.System
 		}
+		auditRepo, _ := do.Invoke[*adminaudit.Repository](inj)
 		return service.NewLicenseService(
 			do.MustInvoke[service.SettingStore](inj),
 			cfg.License.PublicKey,
 			system,
+			auditRepo,
 		), nil
 	})
 	do.Provide(i, func(inj *do.Injector) (*service.PlatformSettings, error) {

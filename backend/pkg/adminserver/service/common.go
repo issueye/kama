@@ -35,6 +35,7 @@ const (
 	ActPermissionDelete = "permission.delete"
 	ActSetupInit        = "setup.init"
 	ActLicenseImport    = "license.import"
+	ActLicensePublicKey = "license.publicKeyUpdate"
 )
 
 // PermWildcard 超级管理员权限通配符

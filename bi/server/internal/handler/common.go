@@ -36,6 +36,11 @@ func currentUsername(c *gin.Context) string {
 	return adminhandler.CurrentUsername(c)
 }
 
+// currentClientIP 读取客户端 IP（审计用），委托框架实现。
+func currentClientIP(c *gin.Context) string {
+	return adminhandler.CurrentClientIP(c)
+}
+
 // pathID 解析 {id} 路径参数；非正整数按 A0100 拒绝，绝不能带着 0 去查库。
 func pathID(c *gin.Context) (uint, bool) {
 	raw := strings.TrimSpace(c.Param("id"))

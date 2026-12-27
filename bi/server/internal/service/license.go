@@ -59,14 +59,15 @@ type LicenseService struct {
 	settings SettingStore
 	pubKey   string // 内嵌默认公钥（base64），来自配置
 	system   string // 本系统标识（来自 license-registry.json）；空 = 未加载注册文件，跳过 system 匹配
+	audit    AuditLogger
 
 	mu      sync.Mutex
 	cached  *LicenseStatus
 	cacheAt time.Time
 }
 
-func NewLicenseService(settings SettingStore, pubKey, system string) *LicenseService {
-	return &LicenseService{settings: settings, pubKey: pubKey, system: system}
+func NewLicenseService(settings SettingStore, pubKey, system string, audit AuditLogger) *LicenseService {
+	return &LicenseService{settings: settings, pubKey: pubKey, system: system, audit: audit}
 }
 
 // GetStatus 返回当前授权状态（优先从缓存读取，60s 过期）。
@@ -172,7 +173,7 @@ func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error
 }
 
 // Import 验签并存储授权文件。
-func (s *LicenseService) Import(ctx context.Context, token string) (*LicenseStatus, error) {
+func (s *LicenseService) Import(ctx context.Context, token, operator, ip string) (*LicenseStatus, error) {
 	// 先解析公钥
 	pubRaw, err := s.resolvePublicKey(ctx)
 	if err != nil {
@@ -209,6 +210,7 @@ func (s *LicenseService) Import(ctx context.Context, token string) (*LicenseStat
 	}
 
 	s.InvalidateCache()
+	auditLog(ctx, s.audit, operator, ActLicenseImport, licenseAuditDetail("导入授权", payload), ip)
 
 	// 返回状态
 	status, err := s.buildStatus(ctx)
@@ -236,7 +238,7 @@ func (s *LicenseService) resolvePublicKey(ctx context.Context) (string, error) {
 }
 
 // UpdatePublicKey 更新公钥到 DB 设置。
-func (s *LicenseService) UpdatePublicKey(ctx context.Context, key string) error {
+func (s *LicenseService) UpdatePublicKey(ctx context.Context, key, operator, ip string) error {
 	// 校验 base64 解码
 	raw, err := base64.StdEncoding.DecodeString(key)
 	if err != nil {
@@ -250,7 +252,20 @@ func (s *LicenseService) UpdatePublicKey(ctx context.Context, key string) error 
 		return errcode.New(errcode.B0100, errcode.WithMsg("存储公钥失败"), errcode.WithCause(err))
 	}
 	s.InvalidateCache()
+	// 详情只记指纹，绝不记公钥原文。
+	auditLog(ctx, s.audit, operator, ActLicensePublicKey, "更新授权验签公钥（指纹 "+shortFingerprint(raw)+"）", ip)
 	return nil
+}
+
+// licenseAuditDetail 拼授权审计详情：licenseId/版本/配额/到期/指纹个数，
+// 不含授权原文与私钥。payload 为共享内核载荷类型。
+func licenseAuditDetail(verb string, payload *license.Payload) string {
+	expires := "永久"
+	if payload.ExpiresAt != nil {
+		expires = payload.ExpiresAt.Format("2006-01-02")
+	}
+	return fmt.Sprintf("%s %s（版本 %s，配额 %v，到期 %s，机器指纹 %d 个）",
+		verb, payload.LicenseID, payload.Edition, payload.Quotas, expires, len(payload.Fingerprints))
 }
 
 // systemMismatch 校验载荷 system 字段与本系统标识是否匹配：

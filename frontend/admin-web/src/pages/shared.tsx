@@ -21,4 +21,6 @@ export const AUDIT_LABEL: Record<string, string> = {
   'preference.update': '更新外观偏好',
   'setup.init': '系统初始化',
   'setup.db': '配置数据库',
+  'license.import': '导入授权',
+  'license.publicKeyUpdate': '更新授权公钥',
 };
