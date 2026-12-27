@@ -103,11 +103,13 @@ func (m *platformModule) RegisterDI(i *do.Injector, db *gorm.DB) error {
 			system = reg.System
 		}
 		auditRepo, _ := do.Invoke[*adminaudit.Repository](inj)
+		reg, _ := do.Invoke[*quota.Registry](inj)
 		return service.NewLicenseService(
 			do.MustInvoke[service.SettingStore](inj),
 			cfg.License.PublicKey,
 			system,
 			auditRepo,
+			reg,
 		), nil
 	})
 	do.Provide(i, func(inj *do.Injector) (*service.PlatformSettings, error) {

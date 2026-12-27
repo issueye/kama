@@ -15,6 +15,8 @@ import (
 	"bi/internal/bizcode"
 	"kama/backend/pkg/errcode"
 	"kama/backend/pkg/license"
+	"kama/backend/pkg/logx"
+	"kama/backend/pkg/quota"
 )
 
 const (
@@ -60,14 +62,16 @@ type LicenseService struct {
 	pubKey   string // 内嵌默认公钥（base64），来自配置
 	system   string // 本系统标识（来自 license-registry.json）；空 = 未加载注册文件，跳过 system 匹配
 	audit    AuditLogger
+	registry *quota.Registry // 配额预设来源（影子合并用）；nil = 注册文件未加载
 
-	mu      sync.Mutex
-	cached  *LicenseStatus
-	cacheAt time.Time
+	mu           sync.Mutex
+	cached       *LicenseStatus
+	cacheAt      time.Time
+	shadowLogged string // 上次影子日志签名（licenseId+diff），去重防刷屏
 }
 
-func NewLicenseService(settings SettingStore, pubKey, system string, audit AuditLogger) *LicenseService {
-	return &LicenseService{settings: settings, pubKey: pubKey, system: system, audit: audit}
+func NewLicenseService(settings SettingStore, pubKey, system string, audit AuditLogger, registry *quota.Registry) *LicenseService {
+	return &LicenseService{settings: settings, pubKey: pubKey, system: system, audit: audit, registry: registry}
 }
 
 // GetStatus 返回当前授权状态（优先从缓存读取，60s 过期）。
@@ -158,6 +162,7 @@ func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error
 	st.IssuedAt = &payload.IssuedAt
 	st.ExpiresAt = payload.ExpiresAt
 	st.Quotas = payload.Quotas
+	s.logQuotaShadowDiff(payload)
 	st.Features = payload.Features
 	st.Fingerprint = machineFingerprint()
 
@@ -334,4 +339,52 @@ func machineMAC() string {
 func shortFingerprint(pub []byte) string {
 	sum := sha256.Sum256(pub)
 	return hex.EncodeToString(sum[:8])
+}
+
+// quotaShadowDiff 计算「按签发语义合并版本预设」与当前生效配额（载荷原样、缺键=不限）
+// 的差异：预设补齐键（当前不限→合并后有限）、未知配额键、未知版本。无差异返回 nil。
+// 纯函数，供影子日志与单测共用；P1-1 切强制时合并结果即生效配额。
+func quotaShadowDiff(payload *license.Payload, registry *quota.Registry) map[string]string {
+	if payload == nil || registry == nil {
+		return nil
+	}
+	diff := make(map[string]string)
+	edition, ok := registry.Edition(payload.Edition)
+	if !ok {
+		diff["edition"] = "未知版本 " + payload.Edition + "（注册文件无此预设）"
+		return diff
+	}
+	for key, preset := range edition.Quotas {
+		if _, covered := payload.Quotas[key]; !covered {
+			diff[key] = fmt.Sprintf("当前不限 → 合并后 %d", preset)
+		}
+	}
+	for key := range payload.Quotas {
+		if _, known := registry.QuotaDefs[key]; !known {
+			diff[key] = "未知配额键（注册文件未声明）"
+		}
+	}
+	if len(diff) == 0 {
+		return nil
+	}
+	return diff
+}
+
+// logQuotaShadowDiff 影子模式：只记录配额合并差异，不改变生效配额。
+// 为 P1-1 切强制摸清存量影响面；同一授权同一差异只记一次。
+func (s *LicenseService) logQuotaShadowDiff(payload *license.Payload) {
+	diff := quotaShadowDiff(payload, s.registry)
+	if diff == nil {
+		return
+	}
+	sig := payload.LicenseID + fmt.Sprintf("%v", diff)
+	s.mu.Lock()
+	if s.shadowLogged == sig {
+		s.mu.Unlock()
+		return
+	}
+	s.shadowLogged = sig
+	s.mu.Unlock()
+	logx.L().Warn("配额预设合并影子：切强制后生效配额将变化",
+		"licenseId", payload.LicenseID, "edition", payload.Edition, "diff", diff)
 }
