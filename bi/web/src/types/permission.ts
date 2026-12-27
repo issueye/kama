@@ -98,6 +98,10 @@ export const PERM = {
   SETTING_UPDATE: 'system:setting:update',
   /** 平台设置页（地图 / 大屏默认 / 授权）：菜单码即页面级权限 */
   PLATFORM: 'system:platform',
+  /** 查看平台设置 */
+  PLATFORM_LIST: 'system:platform:list',
+  /** 授权管理：导入授权 / 更新验签公钥（种子仅授 admin） */
+  PLATFORM_UPDATE: 'system:platform:update',
 
   /* ---------- action: bi:datasource（DOC-04 §3.5） ---------- */
   /** 数据源列表 / 详情 / 下拉 */

@@ -108,6 +108,7 @@ var permissionSpecs = []permSpec{
 	// 平台设置：地图令牌、大屏默认参数与授权导入（框架的 system:setting 管站点信息与功能开关）。
 	{code: "system:platform", name: "平台设置", typ: adminentity.PermTypeMenu, route: "/system/platform", icon: "param", sort: 45, parent: "system"},
 	{code: "system:platform:list", name: "查看平台设置", typ: adminentity.PermTypeAction, sort: 1, parent: "system:platform"},
+	{code: "system:platform:update", name: "授权管理", typ: adminentity.PermTypeAction, sort: 2, parent: "system:platform"},
 }
 
 // biPermCodes 是「数据开发」类角色的权限集合：bi 域全部节点（含目录与菜单，

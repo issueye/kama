@@ -152,9 +152,9 @@
 - **框架域**：`backend/pkg/adminserver/builtin/rbac/seeds.go` 的 `SeedRbac`——工作台与系统管理下的
   用户 / 角色 / 权限 / 审计 / 设置节点，共 **25 条**（1 catalog + 6 menu + 18 action）；
 - **BI 域**：`bi/server/internal/migrator/seed_biz_rbac.go` 的 `SeedBusinessRbac`——`bi:*` 业务域与
-  `system:dept` / `system:dict` / `system:platform`，共 **61 条**（1 catalog + 10 menu + 50 action）。
+  `system:dept` / `system:dict` / `system:platform`，共 **62 条**（1 catalog + 10 menu + 51 action）。
 
-两段合计 **86 条**。**两份前端权限字典必须与本表逐条同步**：`bi/web/src/types/permission.ts` 与
+两段合计 **87 条**。**两份前端权限字典必须与本表逐条同步**：`bi/web/src/types/permission.ts` 与
 `frontend/admin-web/src/types/permission.ts`；`bi/server/internal/modules/contract_test.go` 的
 `TestFrontendContractAlignment` 会在 `go test` 阶段硬断言「前端调用路径 → 后端路由表」与
 「前端权限码 → 后端权限目录」双向一致，任一侧漂移即测试失败。
@@ -203,7 +203,8 @@
 | menu | `system:dict` | 字典管理 | `/system/dict` |
 | action | `system:dict:list` / `:create` / `:update` / `:delete` | 字典操作 | 见 §3.17 |
 | menu | `system:platform` | 平台设置 | `/system/platform` |
-| action | `system:platform:list` | 查看平台设置 | 见 §3.10（地图令牌 / 大屏默认 / 授权导入；写走 `system:setting:update`） |
+| action | `system:platform:list` | 查看平台设置 | 见 §3.10（地图令牌 / 大屏默认） |
+| action | `system:platform:update` | 授权管理（导入授权 / 更新验签公钥） | 见 §3.22.1；种子仅授 admin，自定义角色须管理员手动勾选 |
 
 > **编码的强制点（迁移后核查结论）**：目录 / 菜单码（`system`、`bi`、`bi:screen`、`system:platform` 等）
 > 由前端页面守卫与菜单过滤消费，**不下发到后端路由**；动作码中 `bi:composite:use`（组合拖入画布）与
@@ -1397,16 +1398,16 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
 
 #### 3.22.1 授权管理接口
 
-**全部只需登录、不挂权限码**，且在白名单内（无有效授权时用户必须能导入授权）：
+读取只需登录；**导入授权与更新公钥须 `system:platform:update` 权限码**（种子仅授 admin）。全部在授权门禁白名单内（无有效授权时持码账号必须能导入授权自救）：
 `bi/server/internal/transport/http/routes_platform.go`，实现见 `service/license.go`。
 
 | 方法 | 路径 | 请求 | 响应 data |
 | --- | --- | --- | --- |
 | GET | `/api/license` | — | `LicenseStatus`（见下） |
-| POST | `/api/license/import` | `{ "token": "<授权文件原文>" }` | `LicenseStatus`（导入成功后立即生效，缓存失效） |
+| POST | `/api/license/import`（`system:platform:update`） | `{ "token": "<授权文件原文>" }` | `LicenseStatus`（导入成功后立即生效，缓存失效） |
 | GET | `/api/license/fingerprint` | — | `{ "fingerprint": "<32 位 hex>" }` |
 | GET | `/api/license/public-key` | — | `{ "publicKey": "<base64>", "keyFingerprint": "<短指纹>", "keyExists": true }` |
-| PUT | `/api/license/public-key` | `{ "publicKey": "<base64 Ed25519 32 字节>" }` | `{ "message": "公钥已更新" }` |
+| PUT | `/api/license/public-key`（`system:platform:update`） | `{ "publicKey": "<base64 Ed25519 32 字节>" }` | `{ "message": "公钥已更新" }` |
 
 `LicenseStatus`（`GET /api/license`；验签失败/过期/系统不匹配时 `valid=false` + `message` 说明原因，仍返回 200）：
 
@@ -1699,8 +1700,8 @@ setCollapseStorageKey('bi.sidebar.collapsed');
 | 项 | 值 |
 | --- | --- |
 | 账号 | `admin/Admin@123`（角色 `admin`）、`dev/Dev@123`（角色 `operator`）、`viewer/Viewer@123`（角色 `viewer`）；账号由 BI 的 `platform` 模块种子写入（`seed_biz_rbac.go`），首次部署也可由初始化向导（§2.6）创建第一个 `admin` |
-| 角色（框架内置，`builtin=true`） | `admin`「超级管理员」= 全量 **86 条**（框架 25 + BI 61）；`operator`「运营人员」= 框架域 `dashboard` / `system` / `system:user` / `system:user:list` / `system:audit` / `system:audit:list` + BI 域 **49 条**（`bi` 目录及其下全部节点）+ `system:dept` / `system:dept:list` / `system:dict` / `system:dict:list`（共 59 条，**不含** `system:platform`）；`viewer`「观察者」= 框架域 `dashboard` / `system` / `system:audit` / `system:audit:list` + BI 域只读 12 条（`bi`、`bi:screen`+`list/view`、`bi:template`+`list/view`、`bi:composite`+`list/view`、`bi:asset`+`list`，共 16 条，**不含 `bi:dataset:query`**：投放页取数按 §6.3 的「已发布大屏引用的数据集」范围收敛口径放行） |
-| 权限树 | 与 §1.4 完全一致（框架域 25 条 + BI 域 61 条）；框架种子先写、BI 种子补齐，授权是**纯追加**（不删除既有关联，管理员手工加过的授权不会被重启抹掉） |
+| 角色（框架内置，`builtin=true`） | `admin`「超级管理员」= 全量 **87 条**（框架 25 + BI 62）；`operator`「运营人员」= 框架域 `dashboard` / `system` / `system:user` / `system:user:list` / `system:audit` / `system:audit:list` + BI 域 **49 条**（`bi` 目录及其下全部节点）+ `system:dept` / `system:dept:list` / `system:dict` / `system:dict:list`（共 59 条，**不含** `system:platform`）；`viewer`「观察者」= 框架域 `dashboard` / `system` / `system:audit` / `system:audit:list` + BI 域只读 12 条（`bi`、`bi:screen`+`list/view`、`bi:template`+`list/view`、`bi:composite`+`list/view`、`bi:asset`+`list`，共 16 条，**不含 `bi:dataset:query`**：投放页取数按 §6.3 的「已发布大屏引用的数据集」范围收敛口径放行） |
+| 权限树 | 与 §1.4 完全一致（框架域 25 条 + BI 域 62 条）；框架种子先写、BI 种子补齐，授权是**纯追加**（不删除既有关联，管理员手工加过的授权不会被重启抹掉） |
 | 示例数据源 | 2 个：① "本地演示库"，`type=sqlite`，`filePath=data/demo.db`（启动时若文件不存在则自动建表 `sales` / `city_points` 并写入两年示例数据）；② "内置脚本引擎"，`type=script`（系统内置 JS 引擎，**仅种子写入、不开放给 §3.5 的创建/修改接口**） |
 | 示例数据集 | 5 个：挂在"本地演示库"上的 "月度销售额"（参数 `year`）、"区域销售排名"、"品类占比"、"全国城市网点分布"；挂在"内置脚本引擎"上的 "实时动态Mock指标(脚本)"（参数 `base`） |
 | 示例大屏 | "销售数据总览（演示）"，`code=demo-overview`，`published`；含 8 个组件，全部为 §5.2 的 **static 载荷**（不引用数据集，保证零外部依赖开箱渲染）；投放令牌由种子用 `crypto/rand` **现场铸造**，仓库中不存在写死令牌（需要链接时读 `GET /api/screens` 的 `publishToken`） |

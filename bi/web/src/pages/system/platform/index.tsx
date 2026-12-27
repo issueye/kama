@@ -447,6 +447,7 @@ export default function SettingPage() {
             ) : (
               /* ============== 授权管理 ============== */
               <LicenseTab
+                canManageLicense={perm.has(PERM.PLATFORM_UPDATE)}
                 licenseStatus={licenseStatus}
                 loading={licenseLoading}
                 fingerprint={fingerprint}
@@ -478,6 +479,7 @@ export default function SettingPage() {
 /* ==================== 授权管理 Tab ==================== */
 
 function LicenseTab({
+  canManageLicense,
   licenseStatus,
   loading,
   fingerprint,
@@ -498,6 +500,7 @@ function LicenseTab({
   onUpdatePubKey,
   onClosePubKey,
 }: {
+  canManageLicense: boolean;
   licenseStatus: LicenseStatus | null;
   loading: boolean;
   fingerprint: string;
@@ -677,6 +680,7 @@ function LicenseTab({
           {t('settings.license.importIntro')}
         </p>
         <textarea
+          disabled={!canManageLicense}
           className="mono min-h-[80px] w-full rounded border border-line bg-canvas px-3 py-2 text-xs leading-relaxed text-ink outline-none transition-colors focus:border-brand"
           placeholder={t('settings.license.importPlaceholder')}
           value={importText}
@@ -684,9 +688,11 @@ function LicenseTab({
           rows={3}
         />
         <div className="mt-2 flex items-center gap-2">
+          {canManageLicense ? (
           <Button variant="primary" icon="upload" loading={importing} onClick={onImport}>
             {t('settings.license.importButton')}
           </Button>
+          ) : null}
           {valid && licenseStatus?.token ? (
             <Button
               variant="ghost"
@@ -733,9 +739,11 @@ function LicenseTab({
                 <Tag tone="warning" size="sm">{t('settings.license.pubKeyMissing')}</Tag>
               )}
             </span>
+            {canManageLicense ? (
             <Button variant="ghost" size="sm" onClick={onOpenPubKey}>
               {t('settings.license.updatePubKey')}
             </Button>
+            ) : null}
           </div>
           {pubKeyFP ? (
             <div className="flex items-center gap-2 text-xs">
