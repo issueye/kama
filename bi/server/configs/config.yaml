@@ -1,0 +1,66 @@
+server:
+    host: 0.0.0.0
+    port: 8099
+    mode: debug
+    readTimeout: 15
+    writeTimeout: 30
+    shutdownTimeout: 10
+database:
+    driver: sqlite
+    dsn: data/bi.db
+    maxIdle: 5
+    maxOpen: 20
+    maxLifetimeMin: 60
+    logLevel: warn
+    autoMigrate: true
+    seed: true
+auth:
+    jwtSecret: change-me-in-prod-please-32chars
+    issuer: bi
+    accessTTLMin: 120
+    refreshTTLHour: 168
+security:
+    datasourceKey: 0f1e2d3c4b5a69788796a5b4c3d2e1f02f3e4d5c6b7a8910a1b2c3d4e5f60718
+query:
+    maxRows: 1000
+    hardMaxRows: 10000
+    timeoutSec: 10
+    cacheTTLSec: 0
+    poolIdleMin: 5
+cors:
+    allowAll: false
+    origins:
+        - http://127.0.0.1:5181
+        - http://127.0.0.1:4181
+log:
+    level: info
+    format: json
+static:
+    enable: false
+    dir: ../web/dist
+map:
+    tiandituToken: 8a1e2f759600e236a2222272e023b477
+license:
+    publicKey: ""
+resource:
+    dir: data/uploads/asset
+    maxImageMB: 10
+    maxMediaMB: 200
+sso:
+    enabled: false
+    providerID: base
+    providerName: Base
+    issuer: http://127.0.0.1:7802
+    clientID: bi
+    clientSecret: ""
+    redirectURI: http://127.0.0.1:5181/api/auth/sso/base/callback
+    scopes:
+        - openid
+        - profile
+        - email
+    allowedOrigins:
+        - http://127.0.0.1:5181
+        - http://127.0.0.1:4181
+    autoProvision: false
+    defaultRoleCodes: []
+    groupRoleMapping: {}

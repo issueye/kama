@@ -1,0 +1,18 @@
+{
+  "dashboard": "首页",
+  "bi": "大屏管理",
+  "bi:datasource": "数据源管理",
+  "bi:dataset": "数据集管理",
+  "bi:screen": "大屏列表",
+  "bi:template": "模板管理",
+  "bi:composite": "组合管理",
+  "bi:asset": "资源管理",
+  "bi:announce": "公告管理",
+  "system": "系统管理",
+  "system:user": "用户管理",
+  "system:dept": "部门管理",
+  "system:role": "角色管理",
+  "system:permission": "权限管理",
+  "system:dict": "字典管理",
+  "system:setting": "系统设置"
+}

@@ -1,0 +1,17 @@
+{
+  "A0200": "Not signed in or missing token",
+  "A0210": "Incorrect username or password",
+  "A0211": "Token is invalid or expired",
+  "A0212": "Access token has expired",
+  "A0213": "This account has been disabled",
+  "A0214": "Too many attempts, please try again later",
+  "A0300": "Access denied",
+  "A0301": "You do not have permission for this action",
+  "A0400": "Resource not found",
+  "A0450": "Too many requests, please try again later",
+  "NETWORK": "Network error. Make sure the backend service is running (:8080)",
+  "HTTP_FALLBACK": "Service temporarily unavailable, please try again later",
+  "NOT_CONTRACT": "Response does not match the API contract",
+  "REQUEST_FAILED": "Request failed",
+  "traceId": "Trace ID"
+}

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#051021"/>
+      <stop offset="1" stop-color="#081a30"/>
+    </linearGradient>
+    <radialGradient id="a1" cx=".28" cy=".18" r=".6">
+      <stop offset="0" stop-color="#19d3c5" stop-opacity=".33"/>
+      <stop offset="1" stop-color="#19d3c5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a2" cx=".62" cy=".3" r=".65">
+      <stop offset="0" stop-color="#6b5bff" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#6b5bff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a3" cx=".88" cy=".12" r=".5">
+      <stop offset="0" stop-color="#2f8cff" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#2f8cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#base)"/>
+  <rect width="1920" height="620" fill="url(#a1)"/>
+  <rect width="1920" height="620" fill="url(#a2)"/>
+  <rect width="1920" height="620" fill="url(#a3)"/>
+  <path d="M0 560C320 470 640 640 960 560s640-240 960-150" fill="none" stroke="#7ee8e0" stroke-opacity=".12" stroke-width="2"/>
+  <path d="M0 640C320 550 640 720 960 640s640-240 960-150" fill="none" stroke="#8f86ff" stroke-opacity=".1" stroke-width="2"/>
+</svg>

@@ -1,0 +1,392 @@
+{
+  "user": {
+    "title": "User Management",
+    "createUser": "New User",
+    "columns": {
+      "username": "Username",
+      "nickname": "Nickname",
+      "roles": "Roles",
+      "dept": "Department",
+      "email": "Email",
+      "phone": "Phone",
+      "lastLogin": "Last login"
+    },
+    "filter": {
+      "allDepts": "All departments",
+      "unassigned": "Unassigned"
+    },
+    "actions": {
+      "resetPassword": "Reset password"
+    },
+    "validation": {
+      "usernameRequired": "Username is required",
+      "passwordRequired": "Initial password is required"
+    },
+    "toast": {
+      "saved": "User saved",
+      "created": "User created",
+      "deleted": "User deleted",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "resetRequired": "Enter the new password",
+      "resetSuccess": "Password has been reset",
+      "resetFailed": "Reset failed"
+    },
+    "confirm": {
+      "deleteTitle": "Delete user \"{{name}}\"",
+      "deleteContent": "Once deleted, this user can no longer sign in and will no longer be visible in the UI"
+    },
+    "modal": {
+      "editTitle": "Edit user \"{{name}}\"",
+      "resetTitle": "Reset password for \"{{name}}\"",
+      "resetTitleFallback": "Reset password",
+      "newPassword": "New password",
+      "newPasswordHint": "Ask the user to sign in again after the reset"
+    },
+    "form": {
+      "username": "Username",
+      "usernamePlaceholder": "Sign-in account",
+      "password": "Initial password",
+      "nickname": "Nickname",
+      "email": "Email",
+      "phone": "Phone",
+      "dept": "Department",
+      "deptHint": "Departments only define organization ownership and do not affect permissions",
+      "roles": "Roles",
+      "rolesHint": "Roles determine menu and action permissions; changes take effect immediately",
+      "noRoles": "No roles available to assign"
+    }
+  },
+  "dept": {
+    "title": "Department Management",
+    "description": "The department tree supports user assignment; deletion is protected by sub-departments and active users",
+    "createRoot": "New Root Department",
+    "addChild": "Add Sub-department",
+    "searchPlaceholder": "Search name / leader",
+    "treeEmpty": "No matching departments",
+    "detail": {
+      "leader": "Leader",
+      "phone": "Phone",
+      "email": "Email",
+      "sort": "Sort order",
+      "children": "Sub-departments"
+    },
+    "empty": {
+      "title": "No department selected",
+      "description": "Select a department on the left to view details"
+    },
+    "toast": {
+      "saved": "Department saved",
+      "created": "Department created",
+      "deleted": "Department deleted"
+    },
+    "confirm": {
+      "deleteTitle": "Delete department \"{{name}}\"",
+      "deleteContent": "Deletion is blocked while sub-departments or users exist under it"
+    },
+    "modal": {
+      "editTitle": "Edit \"{{name}}\""
+    },
+    "form": {
+      "leader": "Leader",
+      "phone": "Phone",
+      "email": "Email",
+      "nameHint": "Names must be unique among sibling departments",
+      "sortHint": "Lower values sort first among siblings"
+    }
+  },
+  "role": {
+    "title": "Role Management",
+    "createRole": "New Role",
+    "searchPlaceholder": "Role name",
+    "tag": {
+      "builtin": "Built-in"
+    },
+    "actions": {
+      "grant": "Grant"
+    },
+    "columns": {
+      "name": "Role name",
+      "userCount": "Users"
+    },
+    "validation": {
+      "codeRequired": "Role code is required",
+      "nameRequired": "Role name is required"
+    },
+    "toast": {
+      "saved": "Role saved",
+      "created": "Role created",
+      "deleted": "Role deleted",
+      "grantSaved": "Permissions granted",
+      "grantLoadFailed": "Failed to load permissions"
+    },
+    "confirm": {
+      "deleteTitle": "Delete role \"{{name}}\"",
+      "deleteContent": "This action cannot be undone",
+      "deleteContentWithUsers": "This role is assigned to {{n}} users. Remove their grants before deleting it"
+    },
+    "modal": {
+      "editTitle": "Edit role \"{{name}}\""
+    },
+    "form": {
+      "code": "Role code",
+      "codeHint": "Built-in role codes cannot be modified",
+      "codePlaceholder": "e.g. auditor",
+      "name": "Role name",
+      "sortHint": "Lower values sort first"
+    },
+    "grant": {
+      "title": "Grant: {{name}}",
+      "titleFallback": "Grant",
+      "description": "Check the permissions this role may exercise; saving takes effect immediately without re-login"
+    }
+  },
+  "permission": {
+    "title": "Permission Management",
+    "description": "Permission codes are the sole basis for API and button visibility; modify with care once published",
+    "createRoot": "New Top-level Node",
+    "addChild": "Add Child Node",
+    "searchPlaceholder": "Search name / code / route",
+    "treeEmpty": "No matching permission nodes",
+    "type": {
+      "catalog": "Catalog",
+      "menu": "Menu",
+      "action": "Action"
+    },
+    "detail": {
+      "route": "Route",
+      "icon": "Icon"
+    },
+    "empty": {
+      "title": "No node selected",
+      "description": "Select a permission node on the left to view details"
+    },
+    "validation": {
+      "routeRequired": "Menu nodes require a route"
+    },
+    "toast": {
+      "saved": "Node saved",
+      "created": "Node created",
+      "deleted": "Node deleted"
+    },
+    "confirm": {
+      "deleteTitle": "Delete permission node \"{{name}}\"",
+      "deleteContent": "Code {{code}} cannot be reused after deletion; deletion is blocked while child nodes exist"
+    },
+    "modal": {
+      "editTitle": "Edit \"{{name}}\""
+    },
+    "form": {
+      "type": "Type",
+      "codeHint": "Format like bi:screen:design, unique across the site",
+      "route": "Route",
+      "routeHint": "Frontend route path for the menu",
+      "icon": "Icon",
+      "iconHint": "Pick one of the built-in icons. Leave empty to fall back by node type (folder for catalog, menu for menu).",
+      "sortHint": "Lower values sort first among siblings"
+    }
+  },
+  "dict": {
+    "title": "Dictionary Management",
+    "description": "Maintain business enums (types + items); business dropdowns consume them via /api/dicts/data/options",
+    "createType": "New Dict Type",
+    "addData": "Add Item",
+    "searchPlaceholder": "Search name / code",
+    "dataHeader": "\"{{name}}\" items",
+    "dataColumns": {
+      "label": "Display name",
+      "value": "Value"
+    },
+    "empty": {
+      "title": "No items yet",
+      "description": "No items configured under \"{{name}}\" yet. Click \"Add Item\" in the top-right corner to add one",
+      "noType": {
+        "title": "No dict type selected",
+        "description": "Click a dict type on the left to view and maintain its enum items"
+      }
+    },
+    "validation": {
+      "labelRequired": "Display name is required",
+      "valueRequired": "Value is required"
+    },
+    "toast": {
+      "typeSaved": "Dict type saved",
+      "typeCreated": "Dict type created",
+      "typeDeleted": "Dict type deleted",
+      "dataSaved": "Item saved",
+      "dataCreated": "Item created",
+      "dataDeleted": "Item deleted"
+    },
+    "typeConfirm": {
+      "deleteTitle": "Delete dict \"{{name}}\"",
+      "deleteContent": "All items under this type will be deleted as well"
+    },
+    "dataConfirm": {
+      "deleteTitle": "Delete item \"{{label}}\"",
+      "deleteContent": "Business dropdowns will no longer show this option after deletion"
+    },
+    "typeModal": {
+      "editTitle": "Edit dict \"{{name}}\""
+    },
+    "dataModal": {
+      "editTitle": "Edit item \"{{label}}\"",
+      "createTitle": "Add item to \"{{name}}\""
+    },
+    "typeForm": {
+      "codeHintEdit": "The code cannot be modified after creation",
+      "codeHintCreate": "Starts with a letter; letters / digits / underscores only"
+    },
+    "dataForm": {
+      "label": "Display name",
+      "value": "Value",
+      "valueHint": "Unique within the type",
+      "sortHint": "Lower values sort first"
+    }
+  },
+  "settings": {
+    "title": "System Settings",
+    "description": "Manage global configuration, Tianditu Token keys and default dashboard runtime parameters",
+    "saveConfig": "Save Changes",
+    "saveSuccess": "Settings saved successfully ({{n}} items)",
+    "saveFailed": "Failed to save settings: {{message}}",
+    "unknownError": "Unknown error",
+    "navAriaLabel": "Settings categories",
+    "common": {
+      "copied": "Copied",
+      "copyFailed": "Copy failed. Please select and copy manually"
+    },
+    "tabs": {
+      "map": "Map & Tianditu",
+      "general": "General & Branding",
+      "screen": "Dashboard Defaults",
+      "license": "License"
+    },
+    "map": {
+      "heading": "Tianditu Service & Token Configuration",
+      "intro": "Configure the browser-side Tianditu (National Catalogue Service For Geographic Information) Token; dashboard map components will use this key to load authoritative tiles by default.",
+      "tokenLabel": "Tianditu service Token",
+      "tokenHint": "Browser Key applied for on the National Catalogue Service For Geographic Information",
+      "tokenPlaceholder": "Enter the Tianditu service Token (32-character string)",
+      "testButton": "Connectivity Test",
+      "testSuccess": "Tianditu Token is alive ({{ms}}ms)",
+      "testFailed": "Tianditu Token validation failed",
+      "testError": "Connectivity check error: {{message}}",
+      "networkFailed": "network connection failed",
+      "helpTitle": " Applying for a Token:",
+      "helpSite": "Tianditu website:",
+      "helpApp": "2. Choose \"Browser-side app\" under [Developer Resources -> Console -> Create New App] to get a Key;",
+      "helpFallback": "3. If left blank, the system will automatically fall back to the free public demo Token preset by the environment.",
+      "defaultLocation": "Default location",
+      "defaultLayer": "Default base map",
+      "defaultFilter": "Default dashboard filter",
+      "layers": {
+        "vector": "Vector basemap",
+        "satellite": "Satellite basemap",
+        "terrain": "Terrain basemap"
+      },
+      "filters": {
+        "darkTech": "Dark Tech",
+        "aurora": "Aurora",
+        "blueMatrix": "Blue Matrix",
+        "blackGold": "Black Gold",
+        "coolGray": "Cool Gray",
+        "satellite": "Satellite",
+        "normal": "Normal"
+      }
+    },
+    "general": {
+      "heading": "General & Branding Preferences",
+      "intro": "Customize the platform title, copyright attribution and global display preferences.",
+      "titleLabel": "Platform title (Title)",
+      "titlePlaceholder": "Main platform title",
+      "copyrightLabel": "Footer copyright (Copyright)",
+      "copyrightPlaceholder": "Copyright attribution"
+    },
+    "screen": {
+      "heading": "Global Dashboard Defaults",
+      "intro": "Pre-filled canvas size, background color and fit mode for new dashboards.",
+      "defaultWidth": "Default canvas width (px)",
+      "defaultHeight": "Default canvas height (px)",
+      "defaultBgColor": "Default background color",
+      "bgColorAriaLabel": "Background color picker",
+      "defaultFitMode": "Default fit mode",
+      "fitMode": {
+        "scale": "Scale to fit, centered",
+        "stretch": "Stretch to fill",
+        "width": "Fit width",
+        "height": "Fit height"
+      }
+    },
+    "license": {
+      "heading": "License Management",
+      "intro": "View license status, import license files, manage the signing public key and machine fingerprint",
+      "loading": "Loading license status...",
+      "loadingShort": "Loading...",
+      "inactive": "Not activated",
+      "noLicenseFile": "No license file imported yet",
+      "edition": {
+        "free": "Free",
+        "professional": "Professional",
+        "enterprise": "Enterprise",
+        "none": "Unlicensed"
+      },
+      "licenseId": "License ID",
+      "expiresAt": "Valid until: {{time}}",
+      "expired": "Expired",
+      "permanent": "Perpetual license",
+      "licensee": "Licensed to: {{name}}",
+      "issuedAt": "Issued at: {{time}}",
+      "quotaHeading": "Quota Limits",
+      "preset": "(preset {{value}})",
+      "featuresHeading": "Licensed Features",
+      "quotas": {
+        "screen": "Dashboards",
+        "template": "Templates",
+        "composite": "Composites",
+        "datasource": "Datasources",
+        "dataset": "Datasets",
+        "member": "Members",
+        "announcement": "Announcements",
+        "assetStorageMB": "Asset storage (MB)",
+        "widgetsPerScreen": "Widgets per dashboard",
+        "minRefreshSec": "Min refresh interval (s)"
+      },
+      "features": {
+        "script_engine": "Script engine",
+        "http_datasource": "HTTP datasources",
+        "screen_export": "Dashboard export",
+        "screen_import": "Dashboard import",
+        "watermark_free": "Watermark removal",
+        "custom_branding": "Custom branding",
+        "open_api": "Open API"
+      },
+      "importHeading": "Import License File",
+      "importIntro": "Paste the full content of the license file obtained from your vendor below; the system will verify the signature and activate it automatically.",
+      "importPlaceholder": "Paste the license file content here...",
+      "importButton": "Import & Activate",
+      "importRequired": "Enter the license file content",
+      "importSuccess": "License file imported and activated",
+      "importFailed": "Import failed",
+      "licenseCopied": "License file copied",
+      "copyLicense": "Copy current license",
+      "fingerprintHeading": "Machine Fingerprint",
+      "fingerprintIntro": "Send this fingerprint to your vendor; they will issue a license file bound to this machine accordingly.",
+      "fingerprintCopied": "Machine fingerprint copied",
+      "pubKeyHeading": "Signing Public Key",
+      "pubKeyIntro": "The public key verifies the Ed25519 signature of license files and must match the lsd issuing side.",
+      "statusLabel": "Status:",
+      "pubKeyConfigured": "Configured",
+      "pubKeyMissing": "Not configured",
+      "updatePubKey": "Update public key",
+      "pubKeyUpdated": "Public key updated",
+      "pubKeyUpdateFailed": "Failed to update the public key",
+      "pubKeyRequired": "Enter the public key content",
+      "pubKeyCopied": "Public key copied",
+      "sha256Label": "SHA-256 fingerprint:",
+      "pubKeyModalTitle": "Update Signing Public Key",
+      "pubKeyModalBody": "Paste the base64 standard encoding of an Ed25519 public key (base64 string of the 32-byte raw key). This key must exactly match the one used by the lsd issuing side, otherwise issued license files will fail verification.",
+      "pubKeyFieldLabel": "Public key (base64)",
+      "pubKeyFieldPlaceholder": "base64-encoded Ed25519 public key"
+    }
+  }
+}

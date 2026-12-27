@@ -1,0 +1,20 @@
+# license web typed SSO configuration. CLI flags and LICENSE_SSO_* override this file.
+# SSO only manages console login and never receives Ed25519 signing material.
+sso:
+  enabled: false
+  providerId: base
+  providerName: Base 统一身份中心
+  issuer: http://127.0.0.1:7802
+  discoveryURL: ""
+  clientID: ls
+  clientSecret: ""
+  redirectURI: http://127.0.0.1:5189/api/auth/sso/base/callback
+  allowedOrigins:
+    - http://127.0.0.1:5189
+  scopes: [openid, profile, email]
+  transactionKey: ""
+  stateTTLSec: 300
+  ticketTTLSec: 60
+  autoProvision: false
+  defaultRole: role-viewer
+  groupRoleMapping: {}

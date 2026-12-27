@@ -1,0 +1,196 @@
+/*
+ * Chestnut 基线样式（随 dist/chestnut.css 一起分发）。
+ *
+ * 刻意不携带 Tailwind preflight 的全局排版 reset：组件库不替宿主应用做排版决策。
+ * 但 preflight 里有两处「组件正确渲染的硬依赖」必须保留（否则对应工具类静默失效）：
+ *   A. 边框基底（border-style: solid + 默认色）——没有它，border-b / border-t 等
+ *      宽度类在 div 上永远画不出线（Modal 头底分隔线、Table 行线、卡片描边会全部消失）；
+ *   B. transform 组装（translate、rotate、scale、skew 的 --tw-* 变量初值）——
+ *      Tailwind 的位移/旋转/缩放工具类只设变量、不设 transform，
+ *      组装规则在 preflight 里；缺它则所有「位移居中 / 旋转 / 缩放」类失效
+ *      （Switch 滑块、Tooltip 居中、下拉箭头展开旋转等）。
+ * 除此之外这里只放最小集合：box-sizing、表单控件字体继承、滚动条 / 选区 /
+ * focus-visible 跟随 token、[hidden] 兜底。宿主应用的 body 底色、字体、行高
+ * 由应用自己设定（参考 tokens.css 的 --font-sans / --bg-canvas / --text-primary）。
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  /* A. 边框基底：没有 border-style: solid，border-b/border-t 等宽度类在 div 上
+     永远画不出来（如 Modal 头底分隔线）；默认色取 border-default，
+     写了 border-line 的地方会显式覆盖 */
+  border-width: 0;
+  border-style: solid;
+  border-color: rgb(var(--border-default));
+
+  /* B. transform 变量初值：Tailwind 的 translate/rotate/skew/scale 工具类
+     （如 .-translate-y-1/2）自带一条
+     `transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(...) ...`
+     的组装声明，但只设置自己那一个变量、不设置其余。若 --tw-translate-x 等无初值，
+     整条 transform 判为非法 → 回退 none → 位移/旋转全部失效。
+     这里补齐初值即可（transform 属性本身由工具类输出，不能放在 * 上，
+     否则会给每个元素创建 transform  containing block，破坏 fixed portal 弹层定位）。 */
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/*
+ * 控件复位（preflight 中组件所依赖的最小子集）：
+ * 组件全部用工具类自带边框/底色/内边距，原生按钮的 ButtonFace 底、
+ * outset 边框、默认 padding 与标题的默认 margin 必须清零，否则无
+ * preflight 的宿主应用里会出现「双层边框 / 灰底按钮 / 标题偏移」。
+ * 与 Tailwind preflight 语义一致，宿主若另有 preflight 可安全叠加。
+ */
+button {
+  appearance: none;
+  background-color: transparent;
+  background-image: none;
+  border: 0 solid transparent;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+h1, h2, h3, h4, h5, h6, p, figure {
+  margin: 0;
+}
+
+/*
+ * 替换元素块级化（同 preflight）：svg 默认 inline，会按父级 line-height
+ * （22px）撑出多余行盒——步进按钮里的 11px 图标因此把按钮撑到 24px，
+ * 顶出输入框边界。块级化后图标高度即盒子高度。
+ */
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+  display: block;
+  vertical-align: middle;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 表格与指标数字列对齐 */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: rgb(var(--b-200));
+  color: rgb(var(--text-primary));
+}
+
+/* 滚动条跟随主题：暗色下用 --scrollbar（深灰蓝），浅色下用冷灰 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--scrollbar)) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--scrollbar));
+  border-radius: var(--r-full);
+}
+
+/*
+ * 隐藏滚动条但保留滚动能力（TabBar 这类横向溢出条专用）。
+ * 页签会随使用越开越多，溢出时用横向滚动而不是换行；滚动条常显会压掉 8px 高度、
+ * 让页签条比同一行的按钮高出一截，因此这里只留滚动行为。
+ * Firefox 走 scrollbar-width、WebKit 走伪元素，两者缺一都会漏出滚动条。
+ */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* 键盘可达性：只在 focus-visible 时画品牌环 */
+:focus-visible {
+  outline: 2px solid var(--brand-ring);
+  outline-offset: 1px;
+}
+
+/* 表单控件的原生日历/下拉箭头跟随明暗，否则暗色下是白底小图标 */
+input[type='date'],
+input[type='time'] {
+  color-scheme: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/*
+ * 明暗 / 品牌切换过渡（DOC-05 §9.12、§11「主题切换 180ms / --ease-in-out」）。
+ *
+ * 触发方式：切换瞬间在 <html> 上挂 .theme-transition，约 180ms 后由 theme.ts 摘掉，
+ * 因此这条规则只在切换窗口内生效，不会污染 hover 等常态过渡。
+ *
+ * 为什么用 !important：组件自身普遍带 `transition-colors duration-150`，
+ * 不加 !important 时它们会赢过这条全局规则，表现为部分元素渐变、部分元素硬切。
+ *
+ * 为什么只列这三个属性：transform / box-shadow 一旦被写进 transition-property，
+ * 下拉、弹窗、抽屉的入场位移会被整体替换成配色过渡，浮层变成"瞬间出现、没有动画"
+ * ——正是 §9.12 明令禁止的那条。
+ */
+:root {
+  /* 时长取 token（--dur-2 = 180ms），不写死数字：§11 调档时只改 tokens.css 一处 */
+  --theme-transition-ms: var(--dur-2);
+}
+
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition-property: background-color, color, border-color !important;
+  transition-duration: var(--theme-transition-ms) !important;
+  transition-timing-function: var(--ease-in-out) !important;
+  transition-delay: 0s !important;
+}
+
+/* 动效可关闭：大面积动画在晕动场景下必须能停 */
+@media (prefers-reduced-motion: reduce) {
+  /* 把时长压到 0ms 而不是再写一条 !important：上面那条选择器比 `*` 更具体，
+     直接覆盖 transition-duration 是压不住的（同等重要性下比的是特异性）。
+     用变量收口，两条分支共用同一条过渡规则，减少一处漏改就漏动画的隐患。 */
+  :root {
+    --theme-transition-ms: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

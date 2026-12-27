@@ -1,0 +1,92 @@
+{
+  "appTitle": "BI Screen System",
+  "actions": {
+    "create": "New",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "OK",
+    "search": "Search",
+    "reset": "Reset",
+    "refresh": "Refresh",
+    "close": "Close",
+    "detail": "Details",
+    "back": "Back",
+    "submit": "Submit",
+    "import": "Import",
+    "export": "Export",
+    "upload": "Upload",
+    "download": "Download",
+    "preview": "Preview",
+    "copy": "Copy",
+    "more": "More",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "retry": "Retry",
+    "design": "Design",
+    "view": "View"
+  },
+  "state": {
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "loading": "Loading…",
+    "empty": "No data",
+    "all": "All",
+    "yes": "Yes",
+    "no": "No",
+    "success": "Success",
+    "failure": "Failed"
+  },
+  "fields": {
+    "name": "Name",
+    "code": "Code",
+    "category": "Category",
+    "status": "Status",
+    "remark": "Remarks",
+    "remarkPlaceholder": "Enter remarks (optional)",
+    "sort": "Sort order",
+    "createdAt": "Created at",
+    "updatedAt": "Updated at",
+    "actions": "Actions",
+    "keyword": "Keyword",
+    "owner": "Owner",
+    "description": "Description"
+  },
+  "confirmDelete": {
+    "title": "Confirm deletion",
+    "content": "This action cannot be undone. Are you sure you want to delete?"
+  },
+  "pager": {
+    "total": "{total} items in total",
+    "quotaClipped": "Showing the first {{limit}} items allowed by your license"
+  },
+  "time": {
+    "justNow": "Just now",
+    "secondsAgo": "{n}s ago",
+    "minutesAgo": "{n} min ago",
+    "hoursAgo": "{n}h ago",
+    "daysAgo": "{n}d ago"
+  },
+  "sidebar": {
+    "brand": "BI Screen System Console"
+  },
+  "breadcrumb": {
+    "ariaLabel": "Breadcrumb"
+  },
+  "unsaved": {
+    "title": "Unsaved changes",
+    "content": "Leaving this page will discard your unsaved changes. Leave anyway?",
+    "leave": "Leave",
+    "stay": "Stay"
+  },
+  "messages": {
+    "saveFailed": "Save failed",
+    "deleteFailed": "Delete failed",
+    "operationFailed": "Operation failed"
+  },
+  "validation": {
+    "nameRequired": "Name is required",
+    "codeRequired": "Code is required"
+  }
+}

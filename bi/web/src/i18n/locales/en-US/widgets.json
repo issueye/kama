@@ -1,0 +1,946 @@
+{
+  "fallback": {
+    "unregistered": "Unregistered widget"
+  },
+  "def": {
+    "text": "Text",
+    "stat": "Stat",
+    "stat-card": "Trend Stat Card",
+    "time": "Time",
+    "time-select": "Time Select",
+    "timer": "Timer",
+    "dataset": "Dataset",
+    "event-pipeline": "Event Pipeline",
+    "tianditu": "Tianditu Map",
+    "line": "Line Chart",
+    "bar": "Bar Chart",
+    "combo": "Combo Chart",
+    "pie": "Pie Chart",
+    "gauge": "Gauge",
+    "funnel": "Funnel Chart",
+    "radar": "Radar Chart",
+    "scatter": "Scatter Chart",
+    "heatmap": "Heatmap",
+    "treemap": "Treemap",
+    "sunburst": "Sunburst",
+    "ranking": "Ranking",
+    "table": "Table",
+    "image": "Image",
+    "iframe": "Web Page",
+    "video": "Video",
+    "title-box": "Title Header",
+    "border": "Border",
+    "decoration": "Decoration Strip",
+    "line-decor": "Line Decor",
+    "ring-decor": "Rotating Ring",
+    "badge-decor": "Status Badge",
+    "base-decor": "Glow Base",
+    "icon": "Icon"
+  },
+  "chart": {
+    "loading": "Loading",
+    "loadFailed": "Data load failed",
+    "mappingHint": "Select bound fields under Data on the right",
+    "empty": "No data",
+    "labelPos2": "Label position",
+    "section": {
+      "axis": "Axis",
+      "series": "Series",
+      "legend": "Legend / Tooltip",
+      "grid": "Grid / DataZoom"
+    },
+    "axis": {
+      "xRotate": "X label rotation",
+      "rotate0": "0° horizontal",
+      "rotate30": "30° tilted",
+      "rotate45": "45° tilted",
+      "rotate90": "90° vertical",
+      "xSplitLine": "X vertical grid lines",
+      "primaryY": "Primary Y axis (left)",
+      "name": "Axis name",
+      "namePlaceholder": "e.g. Sales",
+      "unit": "Value unit suffix",
+      "unitPlaceholder": "e.g. k / %",
+      "splitLine": "Horizontal split lines",
+      "splitLineType": "Split line type",
+      "enableY2": "Enable secondary Y axis (dual axis)",
+      "y2Name": "Right axis name",
+      "y2NamePlaceholder": "e.g. Growth / ratio",
+      "y2Unit": "Right axis unit suffix",
+      "y2UnitPlaceholder": "e.g. %",
+      "y2SplitLine": "Right axis horizontal split lines"
+    },
+    "lineType": {
+      "dashed": "Dashed",
+      "solid": "Solid"
+    },
+    "series": {
+      "smooth": "Smooth curve",
+      "area": "Area gradient fill",
+      "symbolSize": "Symbol size (px, 0 = none)",
+      "scatterSize": "Point size (px, 2~40)",
+      "stack": "Stack series",
+      "horizontal": "Horizontal bars",
+      "rounded": "Rounded bar top",
+      "barMaxWidth": "Max bar width (px)",
+      "dataLabel": "Show value labels",
+      "dataLabelPos": "Label position"
+    },
+    "labelPos": {
+      "top": "Top",
+      "inside": "Inside",
+      "bottom": "Bottom",
+      "right": "Right"
+    },
+    "legend": {
+      "show": "Show legend",
+      "pos": "Legend position",
+      "top": "Top center",
+      "bottom": "Bottom center",
+      "left": "Left vertical",
+      "right": "Right vertical",
+      "orient": "Legend orientation",
+      "horizontal": "Horizontal",
+      "vertical": "Vertical"
+    },
+    "legendShort": {
+      "top": "Top",
+      "bottom": "Bottom",
+      "left": "Left",
+      "right": "Right"
+    },
+    "tooltip": {
+      "trigger": "Tooltip trigger",
+      "triggerAxis": "Axis trigger",
+      "triggerItem": "Item trigger",
+      "pointer": "Axis pointer type",
+      "pointerLine": "Line",
+      "pointerShadow": "Shadow",
+      "pointerCross": "Cross",
+      "pointerNone": "None"
+    },
+    "grid": {
+      "top": "Top margin",
+      "bottom": "Bottom margin",
+      "left": "Left margin",
+      "right": "Right margin",
+      "dataZoom": "Data zoom slider"
+    },
+    "pie": {
+      "radius": "Shape (radius)",
+      "donut": "Donut (48%~72%)",
+      "solid": "Solid pie (70%)",
+      "rose": "Nightingale rose",
+      "centerTotal": "Center total readout",
+      "label": "Sector lead labels",
+      "rounded": "Sector corner radius"
+    }
+  },
+  "stat-card": {
+    "slot": {
+      "valueField": "Core value column",
+      "labelField": "Metric label column (optional)",
+      "compareField": "Compare column (optional)",
+      "trendField": "Trend series column (optional)"
+    }
+  },
+  "title-box": {
+    "slot": {
+      "valueField": "Main title field (Title)",
+      "labelField": "Subtitle field (SubTitle)"
+    }
+  },
+  "badge-decor": {
+    "slot": {
+      "valueField": "Badge text field (Text)"
+    }
+  },
+  "stat": {
+    "mappingHint": "Configure data field mapping on the right",
+    "slot": {
+      "valueField": "Value column",
+      "labelField": "Label column",
+      "compareField": "Compare column"
+    },
+    "config": {
+      "prefix": "Prefix symbol",
+      "prefixPlaceholder": "e.g. ¥ or $",
+      "unit": "Unit suffix",
+      "unitPlaceholder": "e.g. k / visits",
+      "decimals": "Decimal places",
+      "fontStyle": "Number font style",
+      "fontMono": "Tech monospace",
+      "fontHeavy": "Extra-bold",
+      "fontSans": "Modern sans-serif",
+      "grouping": "Thousands separator",
+      "reverseColor": "Reverse up/down colors",
+      "threshold": "Threshold alert colors",
+      "thresholdMax": "Above-max value color",
+      "thresholdMaxColor": "Max highlight color",
+      "thresholdMin": "Below-min value color",
+      "thresholdMinColor": "Min alert color"
+    }
+  },
+  "statCard": {
+    "slot": {
+      "valueField": "Core value column",
+      "labelField": "Metric label column (optional)",
+      "compareField": "Compare column (optional)",
+      "trendField": "Trend series column (optional)"
+    },
+    "icon": {
+      "chart": "Chart",
+      "dashboard": "Dashboard",
+      "user": "User",
+      "database": "Database",
+      "cloud": "Cloud",
+      "shield": "Shield",
+      "time": "Time",
+      "none": "No icon"
+    },
+    "trend": {
+      "area": "Gradient area",
+      "line": "Smooth line",
+      "bar": "Mini bars"
+    },
+    "config": {
+      "icon": "Top-right icon",
+      "iconColor": "Icon color",
+      "unit": "Unit suffix",
+      "unitPlaceholder": "visits / k",
+      "prefix": "Prefix symbol",
+      "prefixPlaceholder": "¥ / $",
+      "decimals": "Decimal places",
+      "compareLabel": "Compare label",
+      "compareLabelPlaceholder": "vs yesterday / YoY",
+      "reverseColor": "Reverse up/down colors",
+      "sparkline": "Sparkline trend",
+      "trendType": "Sparkline style",
+      "trendColor": "Sparkline color"
+    }
+  },
+  "combo": {
+    "slot": {
+      "xField": "X category (jsonPath)",
+      "valueFields": "Measure series (jsonPath)",
+      "seriesField": "Split series (jsonPath, optional)"
+    },
+    "config": {
+      "seriesSection": "Series (bar / line · dual axis)",
+      "seriesEmpty": "Map measure series under the Data tab, or use static sample data first",
+      "bar": "Bar",
+      "line": "Line",
+      "leftAxis": "Left axis",
+      "rightAxis": "Right axis"
+    }
+  },
+  "text": {
+    "config": {
+      "dataTemplate": "Data template ({field} interpolation)",
+      "dataTemplatePlaceholder": "e.g. {start.metric}: {start.count}",
+      "dataTemplateHint": "Reference the first dataset row with {fieldName}; dot paths and indexes are supported (e.g. {start.count}, {trend.0.v}). Missing fields keep the placeholder as-is",
+      "content": "Text content",
+      "align": "Alignment",
+      "letterSpacing": "Letter spacing (px)",
+      "lineHeight": "Line height",
+      "prefixMark": "Tech prefix mark",
+      "prefixColor": "Mark color",
+      "gradient": "Two-tone text gradient",
+      "gradientStart": "Gradient start color",
+      "gradientEnd": "Gradient end color",
+      "gradientDir": "Gradient direction",
+      "glow": "Neon text glow",
+      "glowColor": "Glow color",
+      "glowRadius": "Glow radius (px)",
+      "marquee": "Marquee smooth scrolling",
+      "marqueeSpeed": "Scroll period (s/lap)"
+    },
+    "align": {
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    },
+    "prefix": {
+      "none": "None",
+      "bar": "Tech bar",
+      "dot": "Pulsing dot",
+      "diamond": "Glowing diamond"
+    },
+    "gradDir": {
+      "horizontal": "Horizontal",
+      "vertical": "Vertical"
+    }
+  },
+  "funnel": {
+    "slot": {
+      "nameField": "Stage name (jsonPath)",
+      "valueField": "Stage value (jsonPath)"
+    },
+    "config": {
+      "sort": "Sort order",
+      "sortDesc": "Descending (funnel)",
+      "sortAsc": "Ascending (pyramid)",
+      "sortNone": "Original order",
+      "gap": "Trapezoid gap (px)",
+      "posInside": "Centered (inside)",
+      "posOutside": "Outside lead line",
+      "posRight": "Right side"
+    }
+  },
+  "radar": {
+    "slot": {
+      "xField": "Metric dimension (jsonPath)",
+      "valueFields": "Measure series (jsonPath)"
+    },
+    "config": {
+      "shape": "Radar shape",
+      "polygon": "Polygon",
+      "circle": "Concentric circles",
+      "splitNumber": "Split rings",
+      "lineWidth": "Line width (px)",
+      "areaOpacity": "Fill opacity (0~1)",
+      "radius": "Radar radius (%)"
+    }
+  },
+  "gauge": {
+    "slot": {
+      "valueField": "Measure value (jsonPath)"
+    },
+    "config": {
+      "min": "Range minimum",
+      "max": "Range maximum",
+      "splitNumber": "Tick segments",
+      "progressWidth": "Progress ring width (px)",
+      "color": "Gauge color",
+      "arcDegrees": "Dial arc (90°~360°)",
+      "radius": "Dial radius (%)",
+      "color2": "Gradient secondary color",
+      "roundCap": "Rounded cap",
+      "gradient": "Gradient progress",
+      "showLabel": "Show center label",
+      "showPointer": "Show pointer",
+      "showAxisLabel": "Show tick values"
+    }
+  },
+  "heatmap": {
+    "slot": {
+      "xField": "X category (jsonPath)",
+      "yField": "Y category (jsonPath)",
+      "valueField": "Intensity value (jsonPath)"
+    },
+    "config": {
+      "showValue": "Show cell values",
+      "colorLow": "Color ramp low",
+      "colorHigh": "Color ramp high",
+      "cellBorder": "Cell border (px, 0~4)",
+      "yReverse": "Reverse Y axis (first category on top)"
+    }
+  },
+  "line": {
+    "slot": {
+      "xField": "X category (jsonPath)",
+      "valueFields": "Measure series (jsonPath)",
+      "seriesField": "Split series (jsonPath, optional)"
+    }
+  },
+  "bar": {
+    "slot": {
+      "xField": "X category (jsonPath)",
+      "valueFields": "Measure series (jsonPath)",
+      "seriesField": "Split series (jsonPath, optional)"
+    }
+  },
+  "scatter": {
+    "slot": {
+      "xField": "X field (jsonPath)",
+      "yField": "Y value (jsonPath, numeric X + Y switch to value axes)",
+      "valueFields": "Value series (jsonPath, category mode)",
+      "seriesField": "Split series (jsonPath, optional)"
+    }
+  },
+  "pie": {
+    "slot": {
+      "nameField": "Name dimension (jsonPath)",
+      "valueField": "Value measure (jsonPath)"
+    }
+  },
+  "sunburst": {
+    "slot": {
+      "nameField": "Name dimension (jsonPath)",
+      "valueField": "Value measure (jsonPath)"
+    },
+    "config": {
+      "showName": "Show name labels",
+      "showValue": "Show values under names",
+      "sort": "Sector sort"
+    },
+    "sort": {
+      "desc": "By value descending",
+      "asc": "By value ascending",
+      "none": "Original order"
+    }
+  },
+  "treemap": {
+    "slot": {
+      "nameField": "Name dimension (jsonPath)",
+      "valueField": "Value measure (jsonPath)"
+    },
+    "config": {
+      "showName": "Show name labels",
+      "showValue": "Show values under names",
+      "gap": "Cell gap (px)",
+      "roam": "Zoom & pan (mouse wheel)"
+    }
+  },
+  "ranking": {
+    "slot": {
+      "nameField": "Ranked name",
+      "valueField": "Ranking metric"
+    },
+    "config": {
+      "showTitle": "Show title bar",
+      "titlePlaceholder": "e.g. Outpatient visits TOP8",
+      "unitInHeader": "Unit in title bar",
+      "topN": "Rows to show (Top N)",
+      "unit": "Value unit",
+      "unitPlaceholder": "¥ / times / items",
+      "barHeight": "Bar height (px)",
+      "barColor": "Bar color",
+      "labelInline": "Name on left (single-row layout)",
+      "colorful": "Multi-color per row",
+      "highlightTop3": "Highlight top 3",
+      "showRankBadge": "Show rank number badge",
+      "showPercent": "Show percentage"
+    }
+  },
+  "table": {
+    "slot": {
+      "columns": "Visible columns (none = all)"
+    },
+    "config": {
+      "pageInterval": "Auto carousel interval (s, 0 = off)",
+      "pageSize": "Rows per page",
+      "rowDensity": "Row density",
+      "align": "Cell alignment",
+      "borderStyle": "Table border style",
+      "zebra": "Zebra striping",
+      "showIndex": "Show index column (#)",
+      "headerBg": "Header background",
+      "headerColor": "Header text color"
+    },
+    "density": {
+      "compact": "Compact",
+      "normal": "Normal",
+      "loose": "Loose"
+    },
+    "align": {
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    },
+    "border": {
+      "horizontal": "Horizontal lines only",
+      "grid": "Full grid",
+      "none": "No border"
+    }
+  },
+  "image": {
+    "loadFailed": "Image failed to load",
+    "config": {
+      "asset": "Asset library image",
+      "url": "Image URL",
+      "fit": "Fit mode",
+      "grayscale": "Grayscale filter",
+      "blur": "Blur radius (px)",
+      "brightness": "Brightness (0.2 ~ 2)",
+      "hoverZoom": "Hover zoom effect",
+      "dropShadow": "Glow drop shadow",
+      "shadowColor": "Shadow color",
+      "href": "Click-through link",
+      "openNewTab": "Open in new tab"
+    },
+    "fit": {
+      "cover": "Crop to fill (cover)",
+      "contain": "Fit contained (contain)",
+      "fill": "Stretch to fill (fill)",
+      "none": "Original size (none)"
+    }
+  },
+  "iframe": {
+    "config": {
+      "url": "Page URL",
+      "scrolling": "Scrollbars",
+      "zoom": "Page zoom"
+    },
+    "scrolling": {
+      "auto": "Auto",
+      "yes": "Show",
+      "no": "Hide"
+    }
+  },
+  "video": {
+    "render": {
+      "noUrl": "Configure the video URL on the right"
+    },
+    "config": {
+      "asset": "Asset library video",
+      "url": "Video URL",
+      "poster": "Poster image URL",
+      "fit": "Fit mode",
+      "controls": "Show controls",
+      "autoplay": "Autoplay (muted)",
+      "muted": "Muted",
+      "loop": "Loop"
+    }
+  },
+  "titleBox": {
+    "slot": {
+      "valueField": "Main title field (Title)",
+      "labelField": "Subtitle field (SubTitle)"
+    },
+    "config": {
+      "style": "Header style",
+      "mainTitle": "Main title",
+      "subTitle": "Subtitle",
+      "mainFontSize": "Main title font size (px)",
+      "subFontSize": "Subtitle font size (px)",
+      "color": "Header primary color",
+      "subColor": "Header secondary / glow",
+      "textColor": "Main title text color",
+      "flowAnimation": "Flowing light effect"
+    },
+    "style": {
+      "wings": "1. Mecha Wings (Wings)",
+      "trapezoid": "2. Inverted Trapezoid Seat (Trapezoid)",
+      "arch": "3. Sci-fi Arch Light Bridge (Arch)",
+      "cyber-grid": "4. Cyber Matrix Grid (Cyber Grid)",
+      "glow-line": "5. Aurora Beam (Glow Line)",
+      "minimal": "6. Minimal Dual Track (Minimal)"
+    }
+  },
+  "border": {
+    "config": {
+      "style": "Border style",
+      "animation": "Animation effect",
+      "color": "Border primary color",
+      "subColor": "Secondary / highlight",
+      "bgColor": "Background fill",
+      "title": "Border label text",
+      "titlePlaceholder": "e.g. Live monitoring / Key metrics"
+    },
+    "style": {
+      "corners": "1. Tech Corners",
+      "glow-box": "2. Glow Card",
+      "line-flow": "3. Flowing Light Border",
+      "hud-notch": "4. Angled HUD Frame",
+      "hud-double": "5. Double Mecha Frame",
+      "bracket": "6. Mechanical Brackets",
+      "scanning": "7. Laser Scan Matrix",
+      "gradient-ring": "8. Gradient Halo Frame"
+    },
+    "anim": {
+      "none": "Static",
+      "flow": "Flowing line",
+      "breath": "Breathing glow",
+      "scan": "Laser scan",
+      "rotate": "Rotating halo"
+    }
+  },
+  "decoration": {
+    "config": {
+      "style": "Decoration style",
+      "animation": "Animation effect",
+      "direction": "Layout direction",
+      "flip": "Flip direction",
+      "color": "Primary color",
+      "subColor": "Secondary color",
+      "thickness": "Strip thickness (px)",
+      "count": "Density / segments"
+    },
+    "style": {
+      "hazard": "Hazard stripes",
+      "gradient-bar": "Fading light bar",
+      "segments": "Energy segments",
+      "double-line": "Double line with bead",
+      "chevrons": "Chevrons",
+      "dots": "Rhythm dots",
+      "title-accent": "Title accent bar",
+      "ticks": "Tick ruler"
+    },
+    "anim": {
+      "none": "Static",
+      "flow": "Flowing / scrolling",
+      "breath": "Breathing / wave blink"
+    },
+    "direction": {
+      "horizontal": "Horizontal",
+      "vertical": "Vertical"
+    },
+    "flip": {
+      "none": "No flip",
+      "horizontal": "Flip horizontally",
+      "vertical": "Flip vertically",
+      "both": "Both"
+    }
+  },
+  "lineDecor": {
+    "config": {
+      "style": "Line style",
+      "flowDir": "Flow direction",
+      "flow": "Flow animation",
+      "speed": "Animation speed (s/cycle)",
+      "subColor": "Secondary color (flow/gradient)",
+      "thickness": "Line width (px)"
+    },
+    "style": {
+      "comet": "Comet line",
+      "gradient": "Gradient line",
+      "double": "Parallel double line",
+      "dashed": "Flowing dashes",
+      "arrow": "Arrow stream",
+      "wave": "Wave line"
+    },
+    "dir": {
+      "right": "Roll right",
+      "left": "Roll left",
+      "down": "Roll down",
+      "up": "Roll up"
+    }
+  },
+  "ringDecor": {
+    "config": {
+      "style": "Ring style",
+      "direction": "Rotation direction",
+      "speed": "Rotation period (s/lap)",
+      "color": "Ring primary color",
+      "subColor": "Ring secondary color",
+      "glow": "Edge glow effect"
+    },
+    "style": {
+      "radar": "1. Radar Scan Ring",
+      "gear": "2. Mecha Gear Ring",
+      "concentric": "3. Concentric Scale Rings",
+      "quantum": "4. Quantum Orbit Ring",
+      "hud-gauge": "5. Sci-fi HUD Arc"
+    },
+    "dir": {
+      "clockwise": "Clockwise",
+      "counter": "Counter-clockwise",
+      "dual": "Dual counter-rotating"
+    }
+  },
+  "badgeDecor": {
+    "slot": {
+      "valueField": "Badge text field (Text)"
+    },
+    "config": {
+      "style": "Badge style",
+      "text": "Badge text",
+      "dotMode": "Status indicator",
+      "fontSize": "Font size (px)",
+      "color": "Status primary color",
+      "bgColor": "Background fill",
+      "textColor": "Text color",
+      "presets": "Quick palettes"
+    },
+    "style": {
+      "live": "1. Live Glow Pill",
+      "cyber": "2. Cut-corner Cyber Tag",
+      "tag": "3. Glow Gradient Tag",
+      "outline": "4. Mecha Outline Badge"
+    },
+    "dot": {
+      "pulse": "Pulse",
+      "blink": "Blink",
+      "solid": "Solid",
+      "none": "Hidden"
+    },
+    "preset": {
+      "normal": "Normal",
+      "warning": "Warning",
+      "danger": "Danger",
+      "tech": "Tech"
+    }
+  },
+  "baseDecor": {
+    "config": {
+      "style": "Base style",
+      "color": "Base primary color",
+      "subColor": "Base secondary / gradient",
+      "beamGlow": "Upward holographic beams",
+      "breath": "Breathing float effect"
+    },
+    "style": {
+      "oval-glow": "1. Oval Glow Stage",
+      "grid-plane": "2. Perspective Grid Plane",
+      "hex-platform": "3. Hexagon Mecha Platform",
+      "beam-emitter": "4. Hologram Beam Emitter"
+    }
+  },
+  "icon": {
+    "config": {
+      "picker": "Pick an icon (built-in offline library)",
+      "searchPlaceholder": "Search by name / keyword, e.g. arrow, wifi, factory",
+      "noMatch": "No matching icons",
+      "downloadSvg": "Download current icon SVG",
+      "downloadJson": "Download full icon library JSON",
+      "color": "Icon color",
+      "strokeWidth": "Stroke width (px)",
+      "rotate": "Rotation (0~360°)",
+      "insetRatio": "Inner padding (%)",
+      "bgShape": "Backdrop shape",
+      "bgColor": "Backdrop color",
+      "spin": "Continuous spin animation"
+    },
+    "bgShape": {
+      "none": "None",
+      "circle": "Circle",
+      "rounded": "Rounded rectangle"
+    },
+    "category": {
+      "all": "All",
+      "ui": "Interface",
+      "arrow": "Arrows",
+      "chart": "Charts",
+      "shape": "Shapes",
+      "device": "Media & devices",
+      "comm": "Communication",
+      "weather": "Weather & nature",
+      "business": "Business"
+    }
+  },
+  "dataset": {
+    "loadFailed": "Load failed",
+    "config": {
+      "bind": "Bind dataset",
+      "bindHint": "Choose a dataset maintained on the platform",
+      "bindPlaceholder": "— Select a dataset —",
+      "autoLoad": "Auto load",
+      "paramsTitle": "Dataset parameter defaults:",
+      "paramValuePlaceholder": "Enter parameter value",
+      "fieldsTitle": "Field config",
+      "resetFields": "Reset to default",
+      "fieldsHint": "Adjust order, display names and visibility; downstream widgets reading via this component consume it accordingly",
+      "moveUp": "Move up {{name}}",
+      "moveDown": "Move down {{name}}",
+      "labelPlaceholder": "Display name (empty = default)",
+      "noSplit": "No split",
+      "splitByIndex": "Split array into columns",
+      "show": "Show {{name}}",
+      "hide": "Hide {{name}}",
+      "allHidden": "All fields hidden; downstream widgets will receive 0 columns"
+    }
+  },
+  "eventPipeline": {
+    "tab": {
+      "rules": "Rules ({{count}})",
+      "monitor": "Live monitor"
+    },
+    "rules": {
+      "title": "Pipeline routing rules",
+      "add": "New rule",
+      "empty": "No pipeline rules yet. Click \"New rule\" to add an event flow"
+    },
+    "rule": {
+      "edit": "Edit rule: {{name}}",
+      "name": "Rule name",
+      "condition": "Condition script (optional)",
+      "conditionHint": "Actions run only when it returns true, e.g. packet.eventType === 'click'",
+      "source": "1. Source widgets",
+      "deselectAll": "Deselect all",
+      "listenAll": "Listen to all (*)",
+      "eventTypes": "2. Event types",
+      "allEvents": "All events (*)",
+      "actions": "3. Action pipeline ({{count}})",
+      "addAction": "Add action",
+      "step": "Step #{{n}}",
+      "targetPlaceholder": "— Select target widget —",
+      "toastPlaceholder": "Toast message content...",
+      "urlPlaceholder": "https://... link URL",
+      "windowBlank": "Open in new window",
+      "windowSelf": "Open in current window",
+      "httpUrlPlaceholder": "https://... request URL",
+      "bodyPlaceholder": "Request body JSON, e.g. {\"key\": \"value\"}",
+      "successPlaceholder": "Success toast (optional); a successful request can refresh target widgets",
+      "scriptPlaceholder": "ctx.show('WIDGET_ID'); ctx.toast('Hello');\nAvailable: ctx.widget / ctx.packet / ctx.state"
+    },
+    "event": {
+      "click": "OnClick (Click)",
+      "dblclick": "OnDblClick (Double click)",
+      "mouseenter": "OnMouseEnter (Enter)",
+      "mouseleave": "OnMouseLeave (Leave)",
+      "change": "OnChange (Change)",
+      "timer": "OnTimer (Timer)",
+      "dataLoaded": "OnDataLoaded (Data ready)"
+    },
+    "action": {
+      "toggle": "Toggle visibility (Toggle)",
+      "show": "Show target widget (Show)",
+      "hide": "Hide target widget (Hide)",
+      "refresh": "Reload data (Refresh)",
+      "openUrl": "Open external link (Open URL)",
+      "toast": "Show toast message (Toast)",
+      "httpRequest": "Send HTTP request (HTTP Request)",
+      "customScript": "Run custom script (JavaScript)"
+    },
+    "toast": {
+      "info": "Info",
+      "success": "Success",
+      "warning": "Warning",
+      "error": "Error"
+    },
+    "monitor": {
+      "title": "Live event stream (last 50)",
+      "clear": "Clear log",
+      "empty": "No events captured yet. Trigger any widget event and it will appear here in real time",
+      "source": "Source:"
+    }
+  },
+  "time": {
+    "config": {
+      "part": "Displayed content",
+      "layout": "Layout",
+      "showDate": "Show date",
+      "showWeekday": "Show weekday",
+      "showSeconds": "Show seconds",
+      "showIcon": "Leading clock icon",
+      "fontSize": "Time font size (px)",
+      "timeColor": "Time highlight color",
+      "partHint": "Part split: add multiple time widgets, each showing another part, to compose layouts freely."
+    },
+    "part": {
+      "clock": "Clock (full)",
+      "year": "Year (YYYY)",
+      "month": "Month (MM)",
+      "day": "Day (DD)",
+      "hour": "Hour (HH)",
+      "minute": "Minute (mm)",
+      "second": "Second (ss)",
+      "weekday": "Weekday"
+    },
+    "layout": {
+      "stacked": "Stacked",
+      "inline": "Inline single row",
+      "badge": "Capsule badge"
+    }
+  },
+  "timeSelect": {
+    "config": {
+      "style": "Button style",
+      "defaultValue": "Default selection",
+      "options": "Quick options ({{count}})",
+      "add": "Add",
+      "valueHint": "value is the change event payload.value (usable as a dataset parameter)",
+      "labelPlaceholder": "Display name",
+      "color": "Highlight color",
+      "fontSize": "Font size (px)",
+      "activeBg": "Active background"
+    },
+    "style": {
+      "capsule": "Capsule",
+      "flat": "Flat",
+      "outline": "Outlined card"
+    }
+  },
+  "timer": {
+    "config": {
+      "enabled": "Enable timer",
+      "repeat": "Repeat",
+      "interval": "Interval (ms)",
+      "targets": "Bound refresh targets ({{count}})",
+      "targetsHint": "When the timer fires, the selected widgets are notified in batch to reload data:",
+      "noTargets": "No other widgets on the canvas"
+    }
+  },
+  "tianditu": {
+    "slot": {
+      "xField": "Place name (Name)",
+      "lngField": "Longitude (Lng)",
+      "latField": "Latitude (Lat)",
+      "valueField": "Value / bubble size (Value)",
+      "toLngField": "Target longitude (ToLng)",
+      "toLatField": "Target latitude (ToLat)"
+    },
+    "render": {
+      "tileError": "Tianditu tiles are limited (configure a valid Token in System Settings)"
+    },
+    "config": {
+      "baseSection": "Tianditu base map & tech filters",
+      "layer": "Base map layer",
+      "filter": "Screen filter theme",
+      "annotation": "Roads & place-name annotation",
+      "tokenHint": "The Tianditu token is managed globally under System Management -> System Settings",
+      "centerSection": "Initial center & interaction",
+      "presetLocation": "Preset location",
+      "presetHint": "Quickly jump to the nation or a city center",
+      "centerLng": "Center longitude (Lng)",
+      "centerLat": "Center latitude (Lat)",
+      "zoom": "Zoom level (1~18)",
+      "draggable": "Allow mouse drag panning",
+      "zoomable": "Allow wheel zooming",
+      "scatterSection": "Scatter point layer",
+      "pointColor": "Point color",
+      "rippleColor": "Ripple color",
+      "minSize": "Min size (px)",
+      "maxSize": "Max size (px)",
+      "ripple": "Breathing ripple animation",
+      "showLabel": "Show place-name labels",
+      "showTooltip": "Show tooltips",
+      "flightSection": "Flight line layer",
+      "flightColor": "Flight line color"
+    },
+    "layer": {
+      "vec": "Vector base map",
+      "img": "Satellite imagery",
+      "ter": "Terrain base map"
+    },
+    "filter": {
+      "dark-tech": "Dark Tech",
+      "aurora": "Aurora Night",
+      "blue-matrix": "Blue Matrix",
+      "black-gold": "Black Gold",
+      "gray": "Minimal Cool Gray",
+      "satellite": "Satellite Natural",
+      "normal": "Natural Color"
+    },
+    "city": {
+      "china": " China overview",
+      "beijing": " Beijing",
+      "shanghai": " Shanghai",
+      "guangzhou": " Guangzhou",
+      "shenzhen": " Shenzhen",
+      "hangzhou": " Hangzhou",
+      "nanjing": " Nanjing",
+      "suzhou": " Suzhou",
+      "chengdu": " Chengdu",
+      "chongqing": " Chongqing",
+      "wuhan": " Wuhan",
+      "xian": " Xi'an",
+      "changsha": " Changsha",
+      "zhengzhou": " Zhengzhou",
+      "tianjin": " Tianjin",
+      "hefei": " Hefei",
+      "fuzhou": " Fuzhou",
+      "xiamen": " Xiamen",
+      "jinan": " Jinan",
+      "qingdao": " Qingdao",
+      "kunming": " Kunming",
+      "guiyang": " Guiyang",
+      "shenyang": " Shenyang",
+      "dalian": " Dalian",
+      "harbin": " Harbin",
+      "changchun": " Changchun",
+      "nanning": " Nanning",
+      "haikou": " Haikou",
+      "lanzhou": " Lanzhou",
+      "urumqi": " Urumqi",
+      "lhasa": " Lhasa",
+      "yinchuan": " Yinchuan",
+      "xining": " Xining",
+      "hohhot": " Hohhot",
+      "hongkong": " Hong Kong",
+      "macau": " Macau",
+      "custom": " Custom coordinates"
+    }
+  }
+}

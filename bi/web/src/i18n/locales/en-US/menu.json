@@ -1,0 +1,18 @@
+{
+  "dashboard": "Home",
+  "bi": "Dashboards",
+  "bi:datasource": "Data Sources",
+  "bi:dataset": "Datasets",
+  "bi:screen": "Screens",
+  "bi:template": "Templates",
+  "bi:composite": "Composites",
+  "bi:asset": "Assets",
+  "bi:announce": "Announcements",
+  "system": "System",
+  "system:user": "Users",
+  "system:dept": "Departments",
+  "system:role": "Roles",
+  "system:permission": "Permissions",
+  "system:dict": "Dictionaries",
+  "system:setting": "Settings"
+}

@@ -1,0 +1,946 @@
+{
+  "fallback": {
+    "unregistered": "未注册组件"
+  },
+  "def": {
+    "text": "文本",
+    "stat": "指标卡",
+    "stat-card": "复合指标卡",
+    "time": "时间",
+    "time-select": "时间选择",
+    "timer": "定时器",
+    "dataset": "数据集",
+    "event-pipeline": "事件管线",
+    "tianditu": "天地图",
+    "line": "折线图",
+    "bar": "柱状图",
+    "combo": "复合图表",
+    "pie": "饼图",
+    "gauge": "仪表盘",
+    "funnel": "漏斗图",
+    "radar": "雷达图",
+    "scatter": "散点图",
+    "heatmap": "热力图",
+    "treemap": "矩形树图",
+    "sunburst": "旭日图",
+    "ranking": "排行榜",
+    "table": "表格",
+    "image": "图片",
+    "iframe": "网页容器",
+    "video": "视频",
+    "title-box": "标题头饰",
+    "border": "边框",
+    "decoration": "装饰条纹",
+    "line-decor": "线条装饰",
+    "ring-decor": "旋转光环",
+    "badge-decor": "状态徽章",
+    "base-decor": "发光底座",
+    "icon": "图标"
+  },
+  "chart": {
+    "loading": "加载中",
+    "loadFailed": "取数失败",
+    "mappingHint": "请在右侧「数据」中选择绑定字段",
+    "empty": "暂无数据",
+    "labelPos2": "标签展示位置",
+    "section": {
+      "axis": "坐标轴 (Axis)",
+      "series": "系列图形 (Series)",
+      "legend": "图例与提示 (Legend / Tooltip)",
+      "grid": "网格与边距 (Grid / DataZoom)"
+    },
+    "axis": {
+      "xRotate": "X 轴标签旋转",
+      "rotate0": "0° 水平",
+      "rotate30": "30° 倾斜",
+      "rotate45": "45° 倾斜",
+      "rotate90": "90° 垂直",
+      "xSplitLine": "X 轴垂直网格线",
+      "primaryY": "主 Y 轴（左轴）",
+      "name": "轴名称",
+      "namePlaceholder": "如：销售额",
+      "unit": "数值单位后缀",
+      "unitPlaceholder": "如：万元 / %",
+      "splitLine": "水平参考分割线",
+      "splitLineType": "参考线型",
+      "enableY2": "启用右侧第二 Y 轴（双轴图）",
+      "y2Name": "右轴名称",
+      "y2NamePlaceholder": "如：增速 / 比率",
+      "y2Unit": "右轴单位后缀",
+      "y2UnitPlaceholder": "如：%",
+      "y2SplitLine": "右轴水平参考线"
+    },
+    "lineType": {
+      "dashed": "虚线 (Dashed)",
+      "solid": "实线 (Solid)"
+    },
+    "series": {
+      "smooth": "平滑曲线 (Smooth)",
+      "area": "面积渐变填充 (Area)",
+      "symbolSize": "拐点大小 (px, 0无拐点)",
+      "scatterSize": "散点大小 (px, 2~40)",
+      "stack": "多系列堆叠模式 (Stack)",
+      "horizontal": "横向条形图 (Horizontal)",
+      "rounded": "柱条顶部圆角",
+      "barMaxWidth": "柱条最大宽度 (px)",
+      "dataLabel": "显示数据数值标签 (Label)",
+      "dataLabelPos": "标签展示位置"
+    },
+    "labelPos": {
+      "top": "上方 (Top)",
+      "inside": "内部 (Inside)",
+      "bottom": "下方 (Bottom)",
+      "right": "右侧 (Right)"
+    },
+    "legend": {
+      "show": "显示图例 (Legend)",
+      "pos": "图例展示位置",
+      "top": "顶部居中",
+      "bottom": "底部居中",
+      "left": "左侧垂直",
+      "right": "右侧垂直",
+      "orient": "图例排列方向",
+      "horizontal": "水平横排",
+      "vertical": "垂直竖排"
+    },
+    "legendShort": {
+      "top": "顶部",
+      "bottom": "底部",
+      "left": "左侧",
+      "right": "右侧"
+    },
+    "tooltip": {
+      "trigger": "Tooltip 触发方式",
+      "triggerAxis": "坐标轴触发 (axis)",
+      "triggerItem": "数据项触发 (item)",
+      "pointer": "指示器类型",
+      "pointerLine": "直线指示 (line)",
+      "pointerShadow": "阴影指示 (shadow)",
+      "pointerCross": "十字准星 (cross)",
+      "pointerNone": "无指示器 (none)"
+    },
+    "grid": {
+      "top": "上边距",
+      "bottom": "下边距",
+      "left": "左边距",
+      "right": "右边距",
+      "dataZoom": "缩放滑动条 (DataZoom)"
+    },
+    "pie": {
+      "radius": "呈现形态 (Radius)",
+      "donut": "环形甜甜圈 (48%~72%)",
+      "solid": "标准实心饼图 (70%)",
+      "rose": "南丁格尔玫瑰图 (Rose)",
+      "centerTotal": "中心总计读数 (Total)",
+      "label": "扇区引线标签 (Label)",
+      "rounded": "扇区圆角效果 (BorderRadius)"
+    }
+  },
+  "stat-card": {
+    "slot": {
+      "valueField": "核心数值列",
+      "labelField": "指标名列（可选）",
+      "compareField": "同环比列（可选）",
+      "trendField": "趋势序列列（可选）"
+    }
+  },
+  "title-box": {
+    "slot": {
+      "valueField": "主标题字段 (Title)",
+      "labelField": "副标题字段 (SubTitle)"
+    }
+  },
+  "badge-decor": {
+    "slot": {
+      "valueField": "徽章文本字段 (Text)"
+    }
+  },
+  "stat": {
+    "mappingHint": "请在右侧配置数据字段映射",
+    "slot": {
+      "valueField": "数值列",
+      "labelField": "标签列",
+      "compareField": "同比列"
+    },
+    "config": {
+      "prefix": "前缀符号",
+      "prefixPlaceholder": "如：¥ 或 $",
+      "unit": "单位后缀",
+      "unitPlaceholder": "如：万元 / 人次",
+      "decimals": "小数保留位数",
+      "fontStyle": "数字字体形态",
+      "fontMono": "科技等宽 (Mono)",
+      "fontHeavy": "超粗黑体 (Heavy)",
+      "fontSans": "现代无衬线 (Sans)",
+      "grouping": "千分位逗号分隔",
+      "reverseColor": "涨跌色彩反转 (红涨绿跌)",
+      "threshold": "阈值变色告警",
+      "thresholdMax": "超上限值变色",
+      "thresholdMaxColor": "上限高亮色",
+      "thresholdMin": "低于下限值变色",
+      "thresholdMinColor": "下限告警色"
+    }
+  },
+  "statCard": {
+    "slot": {
+      "valueField": "核心数值列",
+      "labelField": "指标名列（可选）",
+      "compareField": "同环比列（可选）",
+      "trendField": "趋势序列列（可选）"
+    },
+    "icon": {
+      "chart": "图表 (chart)",
+      "dashboard": "仪表盘 (dashboard)",
+      "user": "用户 (user)",
+      "database": "数据库 (database)",
+      "cloud": "云端 (cloud)",
+      "shield": "盾牌 (shield)",
+      "time": "时间 (time)",
+      "none": "无图标"
+    },
+    "trend": {
+      "area": "渐变面积 (Area)",
+      "line": "平滑折线 (Line)",
+      "bar": "微型柱状 (Bar)"
+    },
+    "config": {
+      "icon": "右上图标",
+      "iconColor": "图标主色",
+      "unit": "单位后缀",
+      "unitPlaceholder": "人次 / 万元",
+      "prefix": "前缀符号",
+      "prefixPlaceholder": "¥ / $",
+      "decimals": "小数位数",
+      "compareLabel": "同环比标签",
+      "compareLabelPlaceholder": "较昨日 / 同比",
+      "reverseColor": "涨跌色彩反转 (涨红跌绿)",
+      "sparkline": "微趋势图 (Sparkline)",
+      "trendType": "趋势微图样式",
+      "trendColor": "微图主题色"
+    }
+  },
+  "combo": {
+    "slot": {
+      "xField": "X 轴类目 (jsonPath)",
+      "valueFields": "度量系列 (jsonPath)",
+      "seriesField": "拆分系列 (jsonPath，可选)"
+    },
+    "config": {
+      "seriesSection": "系列配置（柱 / 线 · 双轴）",
+      "seriesEmpty": "请在「数据」页签映射度量系列，或先使用静态示例数据",
+      "bar": "柱状",
+      "line": "折线",
+      "leftAxis": "左轴",
+      "rightAxis": "右轴"
+    }
+  },
+  "text": {
+    "config": {
+      "dataTemplate": "数据模板（{字段} 插值）",
+      "dataTemplatePlaceholder": "如：{start.metric}：{start.count}",
+      "dataTemplateHint": "以 {字段名} 引用数据集首行，支持点路径与下标（如 {start.count}、{trend.0.v}）；字段缺失时占位符原样显示",
+      "content": "文本内容",
+      "align": "对齐方式",
+      "letterSpacing": "字间距 (px)",
+      "lineHeight": "文本行高",
+      "prefixMark": "前置科技修饰标",
+      "prefixColor": "修饰标颜色",
+      "gradient": "双色文字渐变",
+      "gradientStart": "渐变起始色",
+      "gradientEnd": "渐变结束色",
+      "gradientDir": "渐变方向",
+      "glow": "文字霓虹发光",
+      "glowColor": "发光颜色",
+      "glowRadius": "发光半径 (px)",
+      "marquee": "跑马灯平滑滚动",
+      "marqueeSpeed": "滚动周期 (秒/趟)"
+    },
+    "align": {
+      "left": "左对齐 (Left)",
+      "center": "居中对齐 (Center)",
+      "right": "右对齐 (Right)"
+    },
+    "prefix": {
+      "none": "无修饰标",
+      "bar": "科技竖条 (Bar)",
+      "dot": "呼吸光点 (Dot)",
+      "diamond": "发光菱形 (Diamond)"
+    },
+    "gradDir": {
+      "horizontal": "水平渐变 (横向)",
+      "vertical": "垂直渐变 (纵向)"
+    }
+  },
+  "funnel": {
+    "slot": {
+      "nameField": "阶段名称 (jsonPath)",
+      "valueField": "阶段数值 (jsonPath)"
+    },
+    "config": {
+      "sort": "排序方式",
+      "sortDesc": "降序 (漏斗形)",
+      "sortAsc": "升序 (金字塔形)",
+      "sortNone": "原始顺序",
+      "gap": "梯形间距 (px)",
+      "posInside": "居中显示 (inside)",
+      "posOutside": "外部引线 (outside)",
+      "posRight": "右侧显示 (right)"
+    }
+  },
+  "radar": {
+    "slot": {
+      "xField": "指标维度 (jsonPath)",
+      "valueFields": "度量系列 (jsonPath)"
+    },
+    "config": {
+      "shape": "雷达轴形状",
+      "polygon": "多边形 (Polygon)",
+      "circle": "同心圆 (Circle)",
+      "splitNumber": "刻度分圈数",
+      "lineWidth": "线条粗细 (px)",
+      "areaOpacity": "填充透明度 (0~1)",
+      "radius": "雷达半径占比 (%)"
+    }
+  },
+  "gauge": {
+    "slot": {
+      "valueField": "度量数值 (jsonPath)"
+    },
+    "config": {
+      "min": "量程最小值",
+      "max": "量程最大值",
+      "splitNumber": "刻度分段数",
+      "progressWidth": "进度环宽度 (px)",
+      "color": "仪表主色",
+      "arcDegrees": "表盘弧度 (90°~360°)",
+      "radius": "表盘半径占比 (%)",
+      "color2": "渐变副色",
+      "roundCap": "圆头端点",
+      "gradient": "渐变进度条",
+      "showLabel": "显示中心标签",
+      "showPointer": "显示物理指针",
+      "showAxisLabel": "显示刻度数值"
+    }
+  },
+  "heatmap": {
+    "slot": {
+      "xField": "X 轴类目 (jsonPath)",
+      "yField": "Y 轴类目 (jsonPath)",
+      "valueField": "强度数值 (jsonPath)"
+    },
+    "config": {
+      "showValue": "单元格显示数值",
+      "colorLow": "色带低值色",
+      "colorHigh": "色带高值色",
+      "cellBorder": "单元格描边 (px, 0~4)",
+      "yReverse": "Y 轴反向（首类目在顶部）"
+    }
+  },
+  "line": {
+    "slot": {
+      "xField": "X 轴类目 (jsonPath)",
+      "valueFields": "度量系列 (jsonPath)",
+      "seriesField": "拆分系列 (jsonPath，可选)"
+    }
+  },
+  "bar": {
+    "slot": {
+      "xField": "X 轴类目 (jsonPath)",
+      "valueFields": "度量系列 (jsonPath)",
+      "seriesField": "拆分系列 (jsonPath，可选)"
+    }
+  },
+  "scatter": {
+    "slot": {
+      "xField": "X 轴字段 (jsonPath)",
+      "yField": "Y 轴数值 (jsonPath，与 X 均为数值列 → 数值坐标轴模式)",
+      "valueFields": "数值系列 (jsonPath，类目模式)",
+      "seriesField": "拆分系列 (jsonPath，可选)"
+    }
+  },
+  "pie": {
+    "slot": {
+      "nameField": "名称维度 (jsonPath)",
+      "valueField": "数值度量 (jsonPath)"
+    }
+  },
+  "sunburst": {
+    "slot": {
+      "nameField": "名称维度 (jsonPath)",
+      "valueField": "数值度量 (jsonPath)"
+    },
+    "config": {
+      "showName": "显示名称标签",
+      "showValue": "名称下显示数值",
+      "sort": "扇形排序"
+    },
+    "sort": {
+      "desc": "按值降序",
+      "asc": "按值升序",
+      "none": "原始顺序"
+    }
+  },
+  "treemap": {
+    "slot": {
+      "nameField": "名称维度 (jsonPath)",
+      "valueField": "数值度量 (jsonPath)"
+    },
+    "config": {
+      "showName": "显示名称标签",
+      "showValue": "名称下显示数值",
+      "gap": "单元格间隙 (px)",
+      "roam": "缩放漫游 (滚轮缩放)"
+    }
+  },
+  "ranking": {
+    "slot": {
+      "nameField": "排名对象",
+      "valueField": "排名指标"
+    },
+    "config": {
+      "showTitle": "显示标题栏",
+      "titlePlaceholder": "如：科室门诊量 TOP8",
+      "unitInHeader": "单位并入标题栏",
+      "topN": "展示条数 (Top N)",
+      "unit": "数值单位",
+      "unitPlaceholder": "元 / 次 / 个",
+      "barHeight": "进度条高度 (px)",
+      "barColor": "进度条颜色",
+      "labelInline": "名称居左（单行布局）",
+      "colorful": "多色逐行取色模式",
+      "highlightTop3": "前三名金银铜高亮",
+      "showRankBadge": "显示排名数字角标",
+      "showPercent": "显示占比百分比"
+    }
+  },
+  "table": {
+    "slot": {
+      "columns": "展示列（不选=全部）"
+    },
+    "config": {
+      "pageInterval": "自动轮播间隔 (秒, 0关闭)",
+      "pageSize": "每页展示行数",
+      "rowDensity": "行高密度",
+      "align": "单元格对齐",
+      "borderStyle": "表格边框风格",
+      "zebra": "斑马纹隔行变色",
+      "showIndex": "显示序号列 (#)",
+      "headerBg": "表头背景色",
+      "headerColor": "表头文字色"
+    },
+    "density": {
+      "compact": "紧凑 (Compact)",
+      "normal": "适中 (Normal)",
+      "loose": "宽松 (Loose)"
+    },
+    "align": {
+      "left": "左对齐",
+      "center": "居中对齐",
+      "right": "右对齐"
+    },
+    "border": {
+      "horizontal": "仅横向分割线",
+      "grid": "全网格边框",
+      "none": "无边框"
+    }
+  },
+  "image": {
+    "loadFailed": "图片加载失败",
+    "config": {
+      "asset": "资源库图片",
+      "url": "图片地址 URL",
+      "fit": "缩放适应方式",
+      "grayscale": "黑白灰度滤镜",
+      "blur": "模糊半径 (px)",
+      "brightness": "亮度 (0.2 ~ 2)",
+      "hoverZoom": "悬停放大动效 (Hover)",
+      "dropShadow": "发光投影阴影",
+      "shadowColor": "投影颜色",
+      "href": "点击跳转链接",
+      "openNewTab": "在新标签页中打开"
+    },
+    "fit": {
+      "cover": "裁剪填充 (cover)",
+      "contain": "等比缩放 (contain)",
+      "fill": "拉伸铺满 (fill)",
+      "none": "原始尺寸 (none)"
+    }
+  },
+  "iframe": {
+    "config": {
+      "url": "网页 URL",
+      "scrolling": "滚动条控制",
+      "zoom": "网页缩放比例"
+    },
+    "scrolling": {
+      "auto": "自动 (Auto)",
+      "yes": "显示 (Yes)",
+      "no": "隐藏 (No)"
+    }
+  },
+  "video": {
+    "render": {
+      "noUrl": "请在右侧配置视频地址"
+    },
+    "config": {
+      "asset": "资源库视频",
+      "url": "视频地址 URL",
+      "poster": "封面图 URL",
+      "fit": "缩放适应方式",
+      "controls": "显示控制条",
+      "autoplay": "自动播放（需静音）",
+      "muted": "静音",
+      "loop": "循环播放"
+    }
+  },
+  "titleBox": {
+    "slot": {
+      "valueField": "主标题字段 (Title)",
+      "labelField": "副标题字段 (SubTitle)"
+    },
+    "config": {
+      "style": "头饰造型",
+      "mainTitle": "主标题内容",
+      "subTitle": "副标题内容",
+      "mainFontSize": "主标题字号 (px)",
+      "subFontSize": "副标题字号 (px)",
+      "color": "头饰主色",
+      "subColor": "头饰副色 / 辉光",
+      "textColor": "主标题文本色",
+      "flowAnimation": "流光动效"
+    },
+    "style": {
+      "wings": "1. 双翼机甲展开 (Wings)",
+      "trapezoid": "2. 倒梯形悬浮座 (Trapezoid)",
+      "arch": "3. 拱形科幻光桥 (Arch)",
+      "cyber-grid": "4. 赛博矩阵网格 (Cyber Grid)",
+      "glow-line": "5. 极光贯穿光束 (Glow Line)",
+      "minimal": "6. 极简双轨科技 (Minimal)"
+    }
+  },
+  "border": {
+    "config": {
+      "style": "边框样式",
+      "animation": "动画动效",
+      "color": "边框主色",
+      "subColor": "副色调 / 高亮",
+      "bgColor": "背景填充色",
+      "title": "边框标签文本",
+      "titlePlaceholder": "如：实时监控 / 核心指标"
+    },
+    "style": {
+      "corners": "1. 科技折角标",
+      "glow-box": "2. 微光发光卡片",
+      "line-flow": "3. 流动光带边框",
+      "hud-notch": "4. 斜切科幻 HUD 框",
+      "hud-double": "5. 双层机甲折角框",
+      "bracket": "6. 左右机械括号框",
+      "scanning": "7. 激光扫描矩阵框",
+      "gradient-ring": "8. 科技渐变光环框"
+    },
+    "anim": {
+      "none": "无动画 (Static)",
+      "flow": "流光线条 (Flowing Line)",
+      "breath": "呼吸微光 (Breathing Glow)",
+      "scan": "激光扫描 (Laser Scan)",
+      "rotate": "光圈旋转 (Rotating Halo)"
+    }
+  },
+  "decoration": {
+    "config": {
+      "style": "装饰样式",
+      "animation": "动画动效",
+      "direction": "排版方向",
+      "flip": "翻转方向",
+      "color": "主色调",
+      "subColor": "副色调",
+      "thickness": "条带厚度 (px)",
+      "count": "密度 / 分段数"
+    },
+    "style": {
+      "hazard": "警示斜纹",
+      "gradient-bar": "渐隐光带",
+      "segments": "能量分段条",
+      "double-line": "双线夹珠",
+      "chevrons": "箭头纹",
+      "dots": "节奏点阵",
+      "title-accent": "标题饰条",
+      "ticks": "刻度尺条"
+    },
+    "anim": {
+      "none": "静态 (无动画)",
+      "flow": "流动 / 滚动",
+      "breath": "呼吸 / 波次闪烁"
+    },
+    "direction": {
+      "horizontal": "横向",
+      "vertical": "纵向"
+    },
+    "flip": {
+      "none": "不翻转",
+      "horizontal": "左右翻转",
+      "vertical": "上下翻转",
+      "both": "水平 + 垂直"
+    }
+  },
+  "lineDecor": {
+    "config": {
+      "style": "线条风格",
+      "flowDir": "流动方向",
+      "flow": "流动动画",
+      "speed": "动画速度 (秒/周期)",
+      "subColor": "副色调 (流光/渐变)",
+      "thickness": "线条粗细 (px)"
+    },
+    "style": {
+      "comet": "流光线",
+      "gradient": "渐变线",
+      "double": "平行双线",
+      "dashed": "流动虚线",
+      "arrow": "箭头流线",
+      "wave": "波浪线"
+    },
+    "dir": {
+      "right": "向右翻滚",
+      "left": "向左翻滚",
+      "down": "向下翻滚",
+      "up": "向上翻滚"
+    }
+  },
+  "ringDecor": {
+    "config": {
+      "style": "光环造型",
+      "direction": "旋转方向",
+      "speed": "旋转周期 (秒/圈)",
+      "color": "光环主色",
+      "subColor": "光环副色",
+      "glow": "边缘辉光特效"
+    },
+    "style": {
+      "radar": "1. 雷达网格扫描环 (Radar)",
+      "gear": "2. 机甲齿轮旋转环 (Gear)",
+      "concentric": "3. 多层同心刻度环 (Concentric)",
+      "quantum": "4. 量子粒子轨道环 (Quantum)",
+      "hud-gauge": "5. 科幻仪表弧光环 (HUD Gauge)"
+    },
+    "dir": {
+      "clockwise": "顺时针旋转",
+      "counter": "逆时针旋转",
+      "dual": "双向反向对转"
+    }
+  },
+  "badgeDecor": {
+    "slot": {
+      "valueField": "徽章文本字段 (Text)"
+    },
+    "config": {
+      "style": "徽章外观",
+      "text": "徽章文本",
+      "dotMode": "状态指示灯",
+      "fontSize": "文字大小 (px)",
+      "color": "状态主色",
+      "bgColor": "背景填充色",
+      "textColor": "文字颜色",
+      "presets": "快速色系"
+    },
+    "style": {
+      "live": "1. 呼吸发光胶囊 (Live Pill)",
+      "cyber": "2. 切角战术卡片 (Cyber Tag)",
+      "tag": "3. 微光渐变标签 (Glow Tag)",
+      "outline": "4. 机甲描边徽标 (Mecha Outline)"
+    },
+    "dot": {
+      "pulse": "呼吸脉冲 (Pulse)",
+      "blink": "快速闪烁 (Blink)",
+      "solid": "常亮显示 (Solid)",
+      "none": "不显示指示灯 (None)"
+    },
+    "preset": {
+      "normal": "正常",
+      "warning": "预警",
+      "danger": "危险",
+      "tech": "科技"
+    }
+  },
+  "baseDecor": {
+    "config": {
+      "style": "底座造型",
+      "color": "底座主色",
+      "subColor": "底座副色 / 渐变",
+      "beamGlow": "向上散射全息光束",
+      "breath": "呼吸浮动动效"
+    },
+    "style": {
+      "oval-glow": "1. 透视椭圆发光台 (Oval Glow)",
+      "grid-plane": "2. 空间透视网格 (Grid Plane)",
+      "hex-platform": "3. 六边形机甲台 (Hex Platform)",
+      "beam-emitter": "4. 全息光柱发射台 (Beam Emitter)"
+    }
+  },
+  "icon": {
+    "config": {
+      "picker": "选择图标（内置离线库）",
+      "searchPlaceholder": "搜索：名称 / 中文关键词，如 箭头、wifi、工厂",
+      "noMatch": "未找到匹配图标",
+      "downloadSvg": "下载当前图标 SVG",
+      "downloadJson": "下载完整图标库 JSON",
+      "color": "图标主色",
+      "strokeWidth": "线宽 (px)",
+      "rotate": "旋转角度 (0~360°)",
+      "insetRatio": "内部留白 (%)",
+      "bgShape": "底衬形状",
+      "bgColor": "底衬颜色",
+      "spin": "持续旋转动画"
+    },
+    "bgShape": {
+      "none": "无底衬",
+      "circle": "圆形底衬",
+      "rounded": "圆角矩形底衬"
+    },
+    "category": {
+      "all": "全部",
+      "ui": "界面系统",
+      "arrow": "方向箭头",
+      "chart": "数据图表",
+      "shape": "形状符号",
+      "device": "媒体设备",
+      "comm": "通信连接",
+      "weather": "天气自然",
+      "business": "业务场景"
+    }
+  },
+  "dataset": {
+    "loadFailed": "加载失败",
+    "config": {
+      "bind": "绑定数据集",
+      "bindHint": "选择平台中维护的数据集",
+      "bindPlaceholder": "— 请选择数据集 —",
+      "autoLoad": "自动加载 (AutoLoad)",
+      "paramsTitle": "数据集参数默认值:",
+      "paramValuePlaceholder": "输入参数值",
+      "fieldsTitle": "字段配置",
+      "resetFields": "恢复默认",
+      "fieldsHint": "调整顺序、展示名与显隐；经本组件取数的下游组件按此消费",
+      "moveUp": "上移 {{name}}",
+      "moveDown": "下移 {{name}}",
+      "labelPlaceholder": "展示名（留空用默认）",
+      "noSplit": "不拆分",
+      "splitByIndex": "数组拆为多列",
+      "show": "显示 {{name}}",
+      "hide": "隐藏 {{name}}",
+      "allHidden": "所有字段均已隐藏，下游组件将得到 0 列结果"
+    }
+  },
+  "eventPipeline": {
+    "tab": {
+      "rules": "规则流 ({{count}})",
+      "monitor": "实时监视器"
+    },
+    "rules": {
+      "title": "管线路由规则",
+      "add": "新建规则",
+      "empty": "暂无管线规则，点击「新建规则」添加事件分发流"
+    },
+    "rule": {
+      "edit": "编辑规则: {{name}}",
+      "name": "规则名称",
+      "condition": "条件脚本（可选）",
+      "conditionHint": "返回真才执行动作；如 packet.eventType === 'click'",
+      "source": "1. 来源组件 (Source)",
+      "deselectAll": "取消全部",
+      "listenAll": "监听全部 (*)",
+      "eventTypes": "2. 事件类型 (Event Types)",
+      "allEvents": "全部事件 (*)",
+      "actions": "3. 动作流水线 (Actions: {{count}})",
+      "addAction": "添加动作",
+      "step": "步骤 #{{n}}",
+      "targetPlaceholder": "— 选择目标组件 —",
+      "toastPlaceholder": "提示消息内容...",
+      "urlPlaceholder": "https://... 链接地址",
+      "windowBlank": "新窗口打开",
+      "windowSelf": "当前窗口打开",
+      "httpUrlPlaceholder": "https://... 请求地址",
+      "bodyPlaceholder": "请求体 JSON，如 {\"key\": \"value\"}",
+      "successPlaceholder": "成功后提示语（可选），请求成功可联动刷新目标组件",
+      "scriptPlaceholder": "ctx.show('组件ID'); ctx.toast('你好');\n可用：ctx.widget / ctx.packet / ctx.state"
+    },
+    "event": {
+      "click": "OnClick (单击)",
+      "dblclick": "OnDblClick (双击)",
+      "mouseenter": "OnMouseEnter (移入)",
+      "mouseleave": "OnMouseLeave (移出)",
+      "change": "OnChange (改变)",
+      "timer": "OnTimer (定时)",
+      "dataLoaded": "OnDataLoaded (数据就绪)"
+    },
+    "action": {
+      "toggle": "切换组件显隐 (Toggle)",
+      "show": "显示目标组件 (Show)",
+      "hide": "隐藏目标组件 (Hide)",
+      "refresh": "重新拉取数据 (Refresh)",
+      "openUrl": "打开外部链接 (Open URL)",
+      "toast": "弹出提示消息 (Toast)",
+      "httpRequest": "发送网络请求 (HTTP Request)",
+      "customScript": "执行自定义脚本 (JavaScript)"
+    },
+    "toast": {
+      "info": "提示 (info)",
+      "success": "成功 (success)",
+      "warning": "警告 (warning)",
+      "error": "错误 (error)"
+    },
+    "monitor": {
+      "title": "实时事件流记录 (最新50条)",
+      "clear": "清空记录",
+      "empty": "暂无捕获的事件，触发任意组件事件后此处将实时显示",
+      "source": "源:"
+    }
+  },
+  "time": {
+    "config": {
+      "part": "显示内容",
+      "layout": "排版布局",
+      "showDate": "显示年月日",
+      "showWeekday": "显示星期",
+      "showSeconds": "显示秒数",
+      "showIcon": "前置时钟图标",
+      "fontSize": "时间字号 (px)",
+      "timeColor": "时间高亮颜色",
+      "partHint": "已拆分部件：可添加多个时间组件分别显示其他部件，自由拼装版面。"
+    },
+    "part": {
+      "clock": "时钟（完整模式）",
+      "year": "年 (YYYY)",
+      "month": "月 (MM)",
+      "day": "日 (DD)",
+      "hour": "时 (HH)",
+      "minute": "分 (mm)",
+      "second": "秒 (ss)",
+      "weekday": "星期 (Weekday)"
+    },
+    "layout": {
+      "stacked": "上下堆叠 (Stacked)",
+      "inline": "水平单行 (Inline)",
+      "badge": "胶囊状态徽章 (Badge)"
+    }
+  },
+  "timeSelect": {
+    "config": {
+      "style": "按钮样式",
+      "defaultValue": "默认选中项",
+      "options": "快捷选项 ({{count}})",
+      "add": "添加",
+      "valueHint": "value 为 change 事件 payload.value（可作数据集参数值）",
+      "labelPlaceholder": "显示名",
+      "color": "高亮主色",
+      "fontSize": "字体大小 (px)",
+      "activeBg": "激活背景色"
+    },
+    "style": {
+      "capsule": "胶囊圆角 (capsule)",
+      "flat": "扁平无框 (flat)",
+      "outline": "描边卡片 (outline)"
+    }
+  },
+  "timer": {
+    "config": {
+      "enabled": "启用定时器",
+      "repeat": "循环执行",
+      "interval": "间隔时间 (ms)",
+      "targets": "绑定刷新组件 ({{count}})",
+      "targetsHint": "定时触发时，将自动批量通知以下选中的组件重新拉取数据：",
+      "noTargets": "画布暂无其他组件"
+    }
+  },
+  "tianditu": {
+    "slot": {
+      "xField": "地名/名称 (Name)",
+      "lngField": "经度 (Lng)",
+      "latField": "纬度 (Lat)",
+      "valueField": "数值/气泡大小 (Value)",
+      "toLngField": "终点经度 (ToLng)",
+      "toLatField": "终点纬度 (ToLat)"
+    },
+    "render": {
+      "tileError": "天地图瓦片加载受限 (请在【系统设置】中配置有效 Token)"
+    },
+    "config": {
+      "baseSection": "天地图底图与科技滤镜",
+      "layer": "底图图层",
+      "filter": "科技大屏滤镜",
+      "annotation": "路网与地名注记 (Annotation)",
+      "tokenHint": "天地图 Token 密钥已由【系统管理 -&gt; 系统设置】全局统一管理",
+      "centerSection": "初始中心点与交互控制",
+      "presetLocation": "默认定位地址 (Preset Location)",
+      "presetHint": "快速定位到全国或省市中心",
+      "centerLng": "中心经度 (Lng)",
+      "centerLat": "中心纬度 (Lat)",
+      "zoom": "缩放级别 (1~18)",
+      "draggable": "允许鼠标拖拽平移",
+      "zoomable": "允许滚轮缩放",
+      "scatterSection": "散点打点图层 (Scatter)",
+      "pointColor": "散点主色",
+      "rippleColor": "波纹颜色",
+      "minSize": "最小尺寸 (px)",
+      "maxSize": "最大尺寸 (px)",
+      "ripple": "呼吸波纹动画",
+      "showLabel": "显示地名标签",
+      "showTooltip": "显示气泡提示 (Tooltip)",
+      "flightSection": "流动飞线图层 (Flight Line)",
+      "flightColor": "飞线颜色"
+    },
+    "layer": {
+      "vec": "矢量底图 (Vector)",
+      "img": "影像底图 (Satellite)",
+      "ter": "地形底图 (Terrain)"
+    },
+    "filter": {
+      "dark-tech": "深色科技 (Dark Tech)",
+      "aurora": "暗夜极光 (Aurora)",
+      "blue-matrix": "深蓝矩阵 (Blue Matrix)",
+      "black-gold": "黑金科技 (Black Gold)",
+      "gray": "极简冷灰 (Cool Gray)",
+      "satellite": "卫星原色 (Satellite)",
+      "normal": "自然原色 (Normal)"
+    },
+    "city": {
+      "china": " 全国总览 (China)",
+      "beijing": " 北京市 (Beijing)",
+      "shanghai": " 上海市 (Shanghai)",
+      "guangzhou": " 广州市 (Guangzhou)",
+      "shenzhen": " 深圳市 (Shenzhen)",
+      "hangzhou": " 杭州市 (Hangzhou)",
+      "nanjing": " 南京市 (Nanjing)",
+      "suzhou": " 苏州市 (Suzhou)",
+      "chengdu": " 成都市 (Chengdu)",
+      "chongqing": " 重庆市 (Chongqing)",
+      "wuhan": " 武汉市 (Wuhan)",
+      "xian": " 西安市 (Xi'an)",
+      "changsha": " 长沙市 (Changsha)",
+      "zhengzhou": " 郑州市 (Zhengzhou)",
+      "tianjin": " 天津市 (Tianjin)",
+      "hefei": " 合肥市 (Hefei)",
+      "fuzhou": " 福州市 (Fuzhou)",
+      "xiamen": " 厦门市 (Xiamen)",
+      "jinan": " 济南市 (Jinan)",
+      "qingdao": " 青岛市 (Qingdao)",
+      "kunming": " 昆明市 (Kunming)",
+      "guiyang": " 贵阳市 (Guiyang)",
+      "shenyang": " 沈阳市 (Shenyang)",
+      "dalian": " 大连市 (Dalian)",
+      "harbin": " 哈尔滨 (Harbin)",
+      "changchun": " 长春市 (Changchun)",
+      "nanning": " 南宁市 (Nanning)",
+      "haikou": " 海口市 (Haikou)",
+      "lanzhou": " 兰州市 (Lanzhou)",
+      "urumqi": " 乌鲁木齐 (Urumqi)",
+      "lhasa": " 拉萨市 (Lhasa)",
+      "yinchuan": " 银川市 (Yinchuan)",
+      "xining": " 西宁市 (Xining)",
+      "hohhot": " 呼和浩特 (Hohhot)",
+      "hongkong": " 香港 (Hong Kong)",
+      "macau": " 澳门 (Macau)",
+      "custom": " 自定义坐标 (Custom)"
+    }
+  }
+}

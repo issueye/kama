@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#071224"/>
+      <stop offset="1" stop-color="#0b1e3a"/>
+    </linearGradient>
+    <radialGradient id="src" cx=".5" cy="1.15" r="1">
+      <stop offset="0" stop-color="#2ea8ff" stop-opacity=".3"/>
+      <stop offset=".55" stop-color="#2ea8ff" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#2ea8ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#base)"/>
+  <g fill="none" stroke="#4fb6ff">
+    <ellipse cx="960" cy="1240" rx="360" ry="300" stroke-opacity=".22" stroke-width="2"/>
+    <ellipse cx="960" cy="1240" rx="560" ry="470" stroke-opacity=".17"/>
+    <ellipse cx="960" cy="1240" rx="780" ry="650" stroke-opacity=".13"/>
+    <ellipse cx="960" cy="1240" rx="1020" ry="840" stroke-opacity=".1"/>
+    <ellipse cx="960" cy="1240" rx="1280" ry="1050" stroke-opacity=".08"/>
+    <ellipse cx="960" cy="1240" rx="1560" ry="1280" stroke-opacity=".06"/>
+  </g>
+  <rect width="1920" height="1080" fill="url(#src)"/>
+</svg>

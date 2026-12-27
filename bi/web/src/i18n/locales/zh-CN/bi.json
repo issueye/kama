@@ -1,0 +1,520 @@
+{
+  "screenList": {
+    "title": "大屏",
+    "createScreen": "新建大屏",
+    "editScreen": "编辑大屏",
+    "createAndDesign": "创建并进入设计器",
+    "viewToggle": "视图切换",
+    "viewCard": "卡片视图",
+    "viewTable": "表格视图",
+    "searchNamePlaceholder": "大屏名称",
+    "categoryPlaceholder": "如 运营监控",
+    "categoryPlaceholderShort": "如 销售",
+    "col": {
+      "canvas": "画布",
+      "widgets": "组件"
+    },
+    "status": {
+      "draft": "草稿",
+      "published": "已发布",
+      "offline": "已下线"
+    },
+    "preset": {
+      "fhd": "1920 × 1080（全高清）",
+      "meeting": "1366 × 768（会议屏）",
+      "ultrawide": "2560 × 1080（超宽）",
+      "fourK": "3840 × 2160（4K）"
+    },
+    "fit": {
+      "scale": "等比缩放",
+      "width": "宽度铺满",
+      "height": "高度铺满",
+      "stretch": "拉伸铺满"
+    },
+    "theme": {
+      "dark": "深色",
+      "light": "浅色"
+    },
+    "field": {
+      "preset": "尺寸预设",
+      "width": "宽度",
+      "height": "高度",
+      "bgColor": "背景色",
+      "fitMode": "适配模式",
+      "fitModeHint": "投放时如何铺满屏幕",
+      "theme": "主题",
+      "refreshInterval": "刷新间隔（秒）",
+      "refreshIntervalHint": "0 表示不自动刷新",
+      "thumb": "简介图",
+      "thumbHint": "列表卡片封面，png / jpg / gif / webp，≤5MB",
+      "tplName": "模板名称"
+    },
+    "thumbPreviewAlt": "简介图预览",
+    "noCover": "暂无封面",
+    "changeImage": "更换图片",
+    "uploadImage": "上传图片",
+    "removeImage": "移除",
+    "pendingThumb": "{{name}}（保存后生效）",
+    "widgetCountSummary": "{{count}} 个组件 · {{time}}",
+    "openDesigner": "进入「{{name}}」设计器",
+    "moreActions": "「{{name}}」更多操作",
+    "empty": {
+      "title": "还没有大屏",
+      "description": "从一块空白画布开始，拖拽组件搭建驾驶舱"
+    },
+    "actions": {
+      "deliver": "投放",
+      "copyLink": "复制投放链接",
+      "publish": "发布",
+      "offline": "下线",
+      "backToDraft": "转回草稿",
+      "saveAsTemplate": "另存为模板"
+    },
+    "saveAsTemplateTitle": "另存为模板 · {{name}}",
+    "saveAsTemplateBtn": "保存为模板",
+    "tplNameDefault": "{{name}}-模板",
+    "tplNamePlaceholder": "如：销售驾驶舱模板",
+    "copied": "已复制为「{{name}}-副本」",
+    "exported": "已导出「{{name}}」",
+    "imported": "已导入为「{{name}}」",
+    "linkCopied": "投放链接已复制到剪贴板",
+    "published": "大屏已发布",
+    "offlined": "大屏已下线",
+    "backToDraftDone": "已转回草稿",
+    "created": "大屏已创建",
+    "updated": "大屏已更新",
+    "deleted": "大屏已删除",
+    "savedAsTemplate": "已另存为模板「{{name}}」",
+    "confirmDelete": {
+      "title": "删除大屏「{{name}}」",
+      "content": "共 {{count}} 个组件将一并删除"
+    },
+    "error": {
+      "nameRequired": "请填写大屏名称",
+      "sizeRequired": "请填写画布宽高",
+      "create": "创建失败",
+      "operation": "操作失败",
+      "save": "保存失败",
+      "copy": "复制失败",
+      "copyLink": "复制失败，请手动复制",
+      "delete": "删除失败",
+      "export": "导出失败",
+      "import": "导入失败",
+      "invalidImportFile": "文件格式不正确：缺少 version 字段（应为 \"1\"）",
+      "thumbType": "仅支持 png / jpg / gif / webp 图片",
+      "thumbSize": "图片不能超过 5MB",
+      "tplNameRequired": "请填写模板名称",
+      "saveTemplate": "另存失败",
+      "publishTokenMissing": "该大屏尚未发布，发布后才能复制投放链接"
+    }
+  },
+  "datasource": {
+    "title": "数据源管理",
+    "createDatasource": "新建数据源",
+    "editTitle": "编辑数据源「{{name}}」",
+    "description": "建议为数据源配置只读账号，平台执行的 SQL 均为 SELECT",
+    "searchNamePlaceholder": "数据源名称",
+    "col": {
+      "type": "类型",
+      "target": "连接目标",
+      "datasets": "数据集"
+    },
+    "actions": {
+      "test": "测试",
+      "testConnection": "测试连接"
+    },
+    "field": {
+      "type": "类型",
+      "typeHint": "切换类型后请重新填写连接信息",
+      "baseUrlHint": "如 https://api.example.com 或 http://127.0.0.1:8080",
+      "tokenHintEdit": "留空表示不修改已存 Token；自动注入 Bearer 鉴权头",
+      "tokenHintCreate": "可选；自动注入 Authorization: Bearer <Token> 头部",
+      "tokenPlaceholder": "Bearer Token 或 API Key",
+      "headers": "默认请求头 (Headers)",
+      "headersHint": "JSON 格式，例如 {\"Accept\": \"application/json\"}",
+      "file": "数据库文件",
+      "fileHint": "相对后端工作目录的路径，如 data/demo.db",
+      "host": "主机",
+      "port": "端口",
+      "username": "账号",
+      "password": "口令",
+      "passwordEditHint": "留空表示不修改已存口令",
+      "database": "数据库",
+      "schemaHint": "通常留空",
+      "extraParams": "附加参数",
+      "extraParamsHint": "形如 charset=utf8mb4&parseTime=True"
+    },
+    "validation": {
+      "name": "名称必填",
+      "filePath": "文件路径必填",
+      "baseUrl": "Base URL 必填",
+      "host": "主机必填",
+      "port": "端口必填",
+      "username": "账号必填",
+      "database": "数据库名必填",
+      "password": "口令必填"
+    },
+    "testing": "正在测试连接…",
+    "testSuccess": "「{{name}}」连接成功 · {{ms}}ms",
+    "testFailed": "「{{name}}」连接失败：{{reason}}",
+    "connectSuccess": "连接成功 · {{ms}}ms{{info}}",
+    "connectFailed": "连接失败：{{reason}}",
+    "unknownReason": "未知原因",
+    "enabled": "已启用",
+    "disabled": "已禁用",
+    "saved": "数据源已保存",
+    "created": "数据源已创建",
+    "deleted": "数据源已删除",
+    "refUnknown": "若干",
+    "confirmDelete": {
+      "title": "删除数据源「{{name}}」",
+      "referenced": "该数据源被 {{count}} 个数据集引用，删除会先被拒绝",
+      "content": "删除后依赖它的数据集将无法取数"
+    },
+    "error": {
+      "save": "保存失败",
+      "test": "测试失败",
+      "operation": "操作失败",
+      "referenced": "删除失败：被 {{count}} 个数据集引用，请先处理",
+      "delete": "删除失败"
+    }
+  },
+  "dataset": {
+    "title": "数据集",
+    "createDataset": "新建数据集",
+    "searchNamePlaceholder": "数据集名称",
+    "col": {
+      "datasource": "数据源",
+      "params": "参数",
+      "fields": "字段"
+    },
+    "paramCount": "{{count}} 项",
+    "fieldCount": "{{count}} 列",
+    "enabled": "已启用",
+    "disabled": "已禁用",
+    "deleted": "数据集已删除",
+    "refUnknown": "若干",
+    "confirmDelete": {
+      "title": "删除数据集「{{name}}」",
+      "content": "删除后引用它的组件将取不到数，请先在大屏中解绑"
+    },
+    "empty": {
+      "title": "还没有数据集",
+      "description": "数据集是一条只读 SQL，是大屏组件取数的来源"
+    },
+    "error": {
+      "referenced": "删除失败：被 {{count}} 个组件引用",
+      "delete": "删除失败",
+      "operation": "操作失败"
+    }
+  },
+  "datasetEdit": {
+    "createTitle": "新建数据集",
+    "editTitle": "编辑数据集「{{name}}」",
+    "runDebug": "运行调试 (Run)",
+    "runTest": "运行测试",
+    "analyzeFields": "解析字段",
+    "section": {
+      "script": "JavaScript 脚本代码",
+      "http": "API 请求配置 (URL / JSON)",
+      "sql": "SQL 语句"
+    },
+    "insertTemplate": "+ 插入常用脚本模板",
+    "templateInserted": "已插入模板「{{name}}」",
+    "tpl": {
+      "mockTrend": "1. Mock 月度趋势数据",
+      "httpApi": "2. 外部 HTTP API 请求与清洗",
+      "aggregate": "3. 多品类聚合与比率计算",
+      "singleObject": "4. 返回单个对象（指标卡）",
+      "dbQuery": "5. 查询数据库数据源 (db.query)"
+    },
+    "hint": {
+      "script": "支持 ES5.1+ / http.get / db.query / console.log，可返回数组或对象",
+      "http": "支持相对路径 /v1/xxx?city=:city 或 JSON 请求配置",
+      "sql": "仅允许单条 SELECT / WITH，:name 为参数占位"
+    },
+    "scriptPlaceholder": "// 支持 return 对象数组 / 单个对象 / 二维数组 / db.query 查库，示例：\nconst base = Number(params.base || 100);\nreturn [\n  { name: '华东', value: base * 2 },\n  { name: '华北', value: base * 1.5 }\n];\n\n// 返回单个对象（指标卡）示例：\n// return { title: '总销售额', value: base * 100 };\n\n// 查询数据库数据源示例：\n// const r = db.query(2, 'SELECT month, amount FROM sales WHERE year = :year', { year: 2026 });\n// return r.rows;",
+    "httpPlaceholder": "/v1/sales/overview?year=:year\n\n// 或 JSON 格式:\n{\n  \"url\": \"/v1/sales/overview?year=:year\",\n  \"method\": \"GET\",\n  \"dataPath\": \"data.list\"\n}",
+    "sqlPlaceholder": "SELECT year, amount\nFROM sales\nWHERE year = :year",
+    "consoleOutput": "Console 控制台输出",
+    "logCount": "{{count}} 条日志",
+    "fieldsTitle": "字段",
+    "fieldsTitleWithCount": "字段（{{count}}）",
+    "fieldsHint": "保存时按当前列表落库，供组件字段映射使用",
+    "noFields": "还没有字段 · 点击「{{action}}」自动推断",
+    "previewTitle": "数据预览与测试结果",
+    "previewHint": "最多 50 行",
+    "emptyResult": "查询结果为空",
+    "previewEmpty": {
+      "script": "点击右上角「运行调试」执行脚本并查看结果",
+      "preview": "点击右上角「预览」查看前 50 行数据"
+    },
+    "basicInfo": "基本信息",
+    "namePlaceholder": "如：月度销售额",
+    "field": {
+      "datasource": "数据源"
+    },
+    "datasourcePlaceholder": "请选择数据源",
+    "remarkPlaceholder": "选填",
+    "paramsTitle": "入参声明",
+    "paramsHint": "在脚本中可通过 params.name 读取",
+    "addParam": "+ 添加",
+    "noParams": "无入参 · 脚本可自包含生成数据",
+    "paramNamePlaceholder": "参数名 (英文)",
+    "paramLabelPlaceholder": "显示标签",
+    "paramDefaultPlaceholder": "默认值",
+    "requiredLabel": "必填",
+    "required": {
+      "name": "名称",
+      "datasource": "数据源",
+      "script": "脚本代码"
+    },
+    "testSuccess": "执行成功 ({{ms}}ms)",
+    "fieldsDetected": "识别到 {{count}} 个字段",
+    "saved": "数据集已保存",
+    "created": "数据集已创建",
+    "error": {
+      "selectDatasource": "请先选择数据源",
+      "scriptRequired": "请输入脚本代码",
+      "sqlRequired": "请输入 SQL",
+      "analyze": "字段识别失败",
+      "scriptRun": "脚本执行异常",
+      "run": "执行失败",
+      "missingParams": "必填参数未填：{{names}}",
+      "fillRequired": "请填写：{{names}}",
+      "preview": "预览失败",
+      "save": "保存失败"
+    }
+  },
+  "template": {
+    "title": "模板管理",
+    "description": "从大屏沉淀整屏模板，或一键用模板创建新大屏",
+    "viewToggle": "视图切换",
+    "viewCard": "卡片视图",
+    "viewTable": "表格视图",
+    "searchNamePlaceholder": "模板名称",
+    "theme": {
+      "dark": "深色",
+      "light": "浅色"
+    },
+    "col": {
+      "theme": "主题",
+      "canvas": "画布",
+      "widgets": "组件"
+    },
+    "createScreen": "建屏",
+    "moreActions": "「{{name}}」更多操作",
+    "previewAria": "预览「{{name}}」",
+    "previewTitle": "预览 · {{name}}",
+    "useThisTemplate": "用此模板建屏",
+    "useTemplateTitle": "用模板新建大屏",
+    "createAndDesign": "创建并进入设计器",
+    "field": {
+      "newName": "新大屏名称"
+    },
+    "newNamePlaceholder": "如：销售大屏 01",
+    "newNameDefault": "{{name}}-新建",
+    "uncategorized": "未分类",
+    "cardMeta": "{{category}} · {{count}} 个组件 · {{time}}",
+    "created": "已用模板创建大屏「{{name}}」",
+    "deleted": "模板已删除",
+    "empty": {
+      "title": "还没有模板",
+      "description": "在大屏列表点击「另存为模板」，把可复用整屏沉淀到这里"
+    },
+    "confirmDelete": {
+      "title": "删除模板「{{name}}」",
+      "content": "模板快照将被移除，已用该模板创建的大屏不受影响"
+    },
+    "error": {
+      "load": "模板加载失败",
+      "nameRequired": "请填写新大屏名称",
+      "create": "建屏失败",
+      "delete": "删除失败"
+    }
+  },
+  "composite": {
+    "title": "组合管理",
+    "description": "维护可复用的多组件片段，拖入画布即整组落点",
+    "viewToggle": "视图切换",
+    "viewCard": "卡片视图",
+    "viewTable": "表格视图",
+    "searchNamePlaceholder": "组合名称",
+    "col": {
+      "bbox": "包围盒",
+      "widgets": "组件"
+    },
+    "rename": "重命名",
+    "moreActions": "「{{name}}」更多操作",
+    "previewAria": "预览「{{name}}」",
+    "previewTitle": "预览 · {{name}}",
+    "editTitle": "编辑组合",
+    "field": {
+      "name": "组合名称"
+    },
+    "categoryPlaceholder": "如 指标",
+    "uncategorized": "未分类",
+    "cardMeta": "{{category}} · {{count}} 个组件 · {{time}}",
+    "updated": "组合已更新",
+    "deleted": "组合已删除",
+    "empty": {
+      "title": "还没有组合",
+      "description": "在设计器中多选组件，点顶栏「另存为组合」沉淀可复用片段"
+    },
+    "confirmDelete": {
+      "title": "删除组合「{{name}}」",
+      "content": "组合定义将被移除，画布上已拖入的组件不受影响"
+    },
+    "error": {
+      "load": "组合加载失败",
+      "nameRequired": "请填写组合名称",
+      "save": "保存失败",
+      "delete": "删除失败"
+    }
+  },
+  "announce": {
+    "title": "公告管理",
+    "description": "发布面向大屏投放页的滚动通知条，发布后自动推送到圈选的大屏，无需刷新",
+    "createAnnouncement": "新建公告",
+    "editTitle": "编辑公告",
+    "publish": "发布",
+    "statusAll": "全部状态",
+    "statusDisabled": "停用",
+    "searchTitlePlaceholder": "公告标题",
+    "field": {
+      "title": "公告标题",
+      "content": "滚动内容",
+      "scope": "展示范围",
+      "position": "展示位置",
+      "screens": "圈选大屏",
+      "bgColor": "背景颜色",
+      "textColor": "文字颜色",
+      "fontSize": "字号（{{size}}px）",
+      "speed": "滚动一圈秒数（{{speed}}s）",
+      "startAt": "开始时间（可空 = 立即）",
+      "endAt": "结束时间（可空 = 长期）",
+      "sort": "展示顺序（小者在前）"
+    },
+    "titlePlaceholder": "如 系统维护通知",
+    "contentPlaceholder": "将滚动展示的文字，建议控制在 200 字内",
+    "scopeAll": "全部大屏",
+    "scopeSpecifiedRadio": "指定大屏",
+    "scopeSpecified": "指定 {{count}} 块大屏",
+    "positionTop": "画布顶部",
+    "positionBottom": "画布底部",
+    "noScreens": "暂无可选大屏",
+    "selectedCount": "已选 {{count}} 块",
+    "col": {
+      "title": "标题",
+      "content": "内容",
+      "scope": "展示范围",
+      "position": "位置",
+      "window": "生效时间"
+    },
+    "positionTopShort": "顶部",
+    "positionBottomShort": "底部",
+    "alwaysActive": "长期生效",
+    "untilNow": "至今",
+    "noLimit": "不限",
+    "statusActive": "启用中",
+    "statusInactive": "已停用",
+    "moreActions": "「{{name}}」更多操作",
+    "updated": "公告已更新，投放页将自动生效",
+    "published": "公告已发布，投放页将自动生效",
+    "enabled": "公告已启用",
+    "disabled": "公告已停用",
+    "deleted": "公告已删除",
+    "empty": {
+      "title": "还没有公告",
+      "description": "新建公告并圈选大屏后，投放页顶部将以滚动条自动展示"
+    },
+    "confirmDelete": {
+      "title": "删除公告「{{name}}」",
+      "content": "删除后投放页的滚动条将自动消失"
+    },
+    "error": {
+      "loadScreens": "大屏清单加载失败",
+      "titleRequired": "请填写公告标题",
+      "contentRequired": "请填写公告内容",
+      "screenRequired": "指定大屏范围时请至少选择 1 块大屏",
+      "timeRange": "结束时间不能早于开始时间",
+      "save": "保存失败",
+      "operation": "操作失败",
+      "delete": "删除失败"
+    }
+  },
+  "asset": {
+    "title": "资源管理",
+    "description": "统一管理大屏使用的图片、视频与音频，上传后通过 URL 直接访问",
+    "uploadAsset": "上传资源",
+    "viewToggle": "视图切换",
+    "viewCard": "卡片视图",
+    "viewTable": "表格视图",
+    "searchNamePlaceholder": "资源名称",
+    "kindAll": "全部类型",
+    "kind": {
+      "image": "图片",
+      "video": "视频",
+      "audio": "音频"
+    },
+    "col": {
+      "kind": "类型",
+      "size": "大小",
+      "uploadedAt": "上传时间"
+    },
+    "copyUrl": "复制 URL",
+    "clickToCopyUrl": "点击复制 URL",
+    "urlCopied": "URL 已复制",
+    "copyFailedManual": "复制失败，请手动复制：{{url}}",
+    "uploaded": "「{{name}}」上传成功",
+    "renamed": "资源已重命名",
+    "rename": "重命名",
+    "renameTitle": "重命名资源",
+    "field": {
+      "name": "资源名称"
+    },
+    "previewTitle": "预览 · {{name}}",
+    "previewAria": "预览「{{name}}」",
+    "moreActions": "「{{name}}」更多操作",
+    "deleted": "资源已删除",
+    "empty": {
+      "title": "还没有资源",
+      "description": "上传图片 / 视频 / 音频后，即可在设计器图片、视频组件与画布背景中下拉选用"
+    },
+    "confirmDelete": {
+      "title": "删除资源「{{name}}」",
+      "content": "记录与磁盘文件将被移除，已引用该 URL 的大屏会失效，请先确认引用情况"
+    },
+    "error": {
+      "unsupportedType": "仅支持图片（png/jpg/gif/webp）、视频（mp4/webm）、音频（mp3/wav/ogg）",
+      "tooLarge": "文件超出 {{size}} 上限",
+      "upload": "上传失败",
+      "nameRequired": "请填写资源名称",
+      "rename": "重命名失败",
+      "delete": "删除失败"
+    }
+  },
+  "screenView": {
+    "loading": "正在加载大屏数据...",
+    "backToDesigner": "返回设计器",
+    "retry": "重试加载",
+    "backToList": "返回大屏列表",
+    "refresh": "刷新",
+    "refreshData": "刷新数据",
+    "fullscreen": "全屏",
+    "fullscreenTitle": "全屏投屏 (F11)",
+    "exitFullscreen": "退出全屏",
+    "hideToolbar": "隐藏控制条",
+    "announcement": "平台公告",
+    "error": {
+      "invalidId": "无效的大屏标识",
+      "loadFailed": "加载大屏失败",
+      "loadFailedDetail": "加载大屏失败，请检查网络或联系管理员",
+      "title": "大屏加载失败",
+      "unpublishedTitle": "大屏暂未对外投放",
+      "unpublishedDesc": "该大屏目前处于草稿或下线状态，只有已发布的大屏才可进行投屏展示。",
+      "linkInvalidTitle": "投放链接无效或已下线",
+      "linkInvalidDesc": "该投放链接的令牌无效，或大屏已下线。请联系大屏管理员重新获取投放链接。"
+    }
+  }
+}

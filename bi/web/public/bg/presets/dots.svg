@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#091628"/>
+      <stop offset="1" stop-color="#0a1f38"/>
+    </linearGradient>
+    <pattern id="dots" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.6" fill="#7ab8ff" fill-opacity=".16"/>
+    </pattern>
+    <radialGradient id="fade" cx=".5" cy=".45" r=".75">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="m"><rect width="1920" height="1080" fill="url(#fade)"/></mask>
+    <radialGradient id="glow" cx=".5" cy="0" r=".8">
+      <stop offset="0" stop-color="#1c5aa8" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#1c5aa8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#base)"/>
+  <rect width="1920" height="1080" fill="url(#dots)" mask="url(#m)"/>
+  <rect width="1920" height="1080" fill="url(#glow)"/>
+</svg>

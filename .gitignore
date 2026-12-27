@@ -1,0 +1,45 @@
+# ---- 构建产物 ----
+bin/
+server/bin/
+server/data/
+*/server/data/
+
+# 初始化向导写出的数据库覆盖配置（含口令，0600）
+server/configs/db.generated.yaml
+*/server/configs/db.generated.yaml
+*/server/configs/config.local.yaml
+
+# 前端依赖与库构建产物
+node_modules/
+frontend/chestnut/dist/
+frontend/chestnut/dist-demo/
+frontend/admin-web/dist/
+
+# 内嵌前端构建产物：两个宿主统一只保留 .gitkeep 占位（go:embed all:dist 在空目录上编译失败），
+# 构建顺序恒为「前端 → 单二进制」，避免源仓库里 index.html 被跟踪而过期的半跟踪状态。
+*/server/internal/static/dist/*
+!*/server/internal/static/dist/.gitkeep
+
+# 签发密钥（Ed25519 私钥/公钥文件，严禁入库）
+license/keys/
+license/server/keys/
+*.key
+
+# ---- 环境 / 系统 ----
+*.log
+*.db
+*.exe
+*.test
+*.out
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 本机智能体工具状态
+.zcode/
+.commandcode/
+
+# 任务看板（本机工作产物，不入库）
+*/.work/*
+.work/

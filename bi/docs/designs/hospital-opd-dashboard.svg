@@ -1,0 +1,700 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <title>医院门诊综合运行监测大屏 · UI 设计稿</title>
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#071231"/>
+      <stop offset="0.5" stop-color="#050C22"/>
+      <stop offset="1" stop-color="#040918"/>
+    </linearGradient>
+    <radialGradient id="centerGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#1B4A8F" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#1B4A8F" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vig" cx="0.5" cy="0.42" r="0.75">
+      <stop offset="0" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="0.72" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#010409" stop-opacity="0.55"/>
+    </radialGradient>
+    <linearGradient id="headerLineGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00E5FF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#00E5FF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#00E5FF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wingGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00E5FF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#00E5FF" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#7FCBFF"/>
+    </linearGradient>
+    <linearGradient id="panelStroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2E7BDC" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#123C7A" stop-opacity="0.4"/>
+    </linearGradient>
+    <linearGradient id="barGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1E6FFF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#00E5FF" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="barTop1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF6E3C" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFB03A" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="barGradV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7FE9FF"/>
+      <stop offset="0.22" stop-color="#00E5FF"/>
+      <stop offset="1" stop-color="#1E6FFF" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="barGradVOrange" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD9A0"/>
+      <stop offset="0.22" stop-color="#FFB03A"/>
+      <stop offset="1" stop-color="#FF6E3C" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#00E5FF" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#00E5FF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0C2352" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#081735" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2EE6A8"/>
+      <stop offset="1" stop-color="#00E5FF"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0 H0 V40" fill="none" stroke="#3E6FA8" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+    <filter id="fGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="fGlowBig" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#2FA8FF" flood-opacity="0.55"/>
+    </filter>
+
+    <!-- 侧栏面板外框（470 × 300） -->
+    <g id="panelChrome">
+      <rect x="0.5" y="0.5" width="469" height="299" rx="8" fill="#0A1D42" fill-opacity="0.55" stroke="url(#panelStroke)" stroke-width="1"/>
+      <path d="M2 18 V8 Q2 2 8 2 H18" fill="none" stroke="#35C6FF" stroke-width="2" opacity="0.9"/>
+      <path d="M452 2 H462 Q468 2 468 8 V18" fill="none" stroke="#35C6FF" stroke-width="2" opacity="0.9"/>
+      <path d="M2 282 V292 Q2 298 8 298 H18" fill="none" stroke="#35C6FF" stroke-width="2" opacity="0.9"/>
+      <path d="M452 298 H462 Q468 298 468 292 V282" fill="none" stroke="#35C6FF" stroke-width="2" opacity="0.9"/>
+      <path d="M21 38 L27 22 L34 22 L28 38 Z" fill="url(#barGrad)"/>
+      <line x1="18" y1="48" x2="452" y2="48" stroke="#2E6FD6" stroke-opacity="0.35"/>
+      <line x1="18" y1="48" x2="150" y2="48" stroke="#00E5FF" stroke-width="2" stroke-opacity="0.85"/>
+      <circle cx="150" cy="48" r="2.5" fill="#00E5FF"/>
+    </g>
+  </defs>
+
+  <!-- ===================== 背景层 ===================== -->
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#bgGrad)"/>
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#grid)"/>
+  <ellipse cx="960" cy="620" rx="760" ry="430" fill="url(#centerGlow)"/>
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#vig)"/>
+
+  <!-- 漂浮粒子 -->
+  <g>
+    <circle cx="120" cy="180" r="2" fill="#35C6FF" opacity="0.5"/>
+    <circle cx="250" cy="560" r="2.5" fill="#2EE6A8" opacity="0.35"/>
+    <circle cx="420" cy="900" r="2" fill="#35C6FF" opacity="0.4"/>
+    <circle cx="700" cy="170" r="1.5" fill="#7FE9FF" opacity="0.5"/>
+    <circle cx="1240" cy="920" r="2" fill="#FFB03A" opacity="0.4"/>
+    <circle cx="1500" cy="240" r="2" fill="#35C6FF" opacity="0.45"/>
+    <circle cx="1800" cy="700" r="2.5" fill="#2EE6A8" opacity="0.3"/>
+    <circle cx="1650" cy="980" r="1.5" fill="#7FE9FF" opacity="0.5"/>
+    <circle cx="960" cy="120" r="2" fill="#7FE9FF" opacity="0.6"/>
+    <circle cx="60" cy="700" r="1.5" fill="#35C6FF" opacity="0.4"/>
+    <circle cx="1870" cy="420" r="2" fill="#35C6FF" opacity="0.4"/>
+    <circle cx="520" cy="1040" r="2" fill="#2EE6A8" opacity="0.3"/>
+    <path d="M296 316 h8 M300 312 v8" stroke="#35C6FF" stroke-width="1.4" opacity="0.5"/>
+    <path d="M1616 556 h8 M1620 552 v8" stroke="#2EE6A8" stroke-width="1.4" opacity="0.45"/>
+  </g>
+
+  <!-- ===================== 头部 ===================== -->
+  <g>
+    <rect x="0" y="0" width="1920" height="112" fill="#061027" opacity="0.88"/>
+    <path d="M0 0 H360 L316 46 H0 Z" fill="#0E2A55" opacity="0.35"/>
+    <path d="M1920 0 H1560 L1604 46 H1920 Z" fill="#0E2A55" opacity="0.35"/>
+    <rect x="0" y="110" width="1920" height="2" fill="url(#headerLineGrad)"/>
+
+    <path d="M51 33 H59 V41 H67 V49 H59 V57 H51 V49 H43 V41 H51 Z" fill="#2EE6A8" opacity="0.9"/>
+    <text x="78" y="52" font-size="17" fill="#D9ECFF" letter-spacing="2">××市第一人民医院</text>
+    <text x="78" y="76" font-size="10.5" fill="#4E7EC4" letter-spacing="1">HIS · EMR · LIS 数据实时接入</text>
+
+    <text x="1882" y="46" text-anchor="end" font-size="14" fill="#9DC1EE" letter-spacing="1">2026-08-31 星期一</text>
+    <text x="1882" y="80" text-anchor="end" font-size="26" fill="#7FE9FF" letter-spacing="2" font-family="Consolas,'Courier New',monospace">16:32:08</text>
+
+    <g>
+      <path d="M541 52 L548 45 L555 52 L548 59 Z" fill="#00E5FF"/>
+      <line x1="562" y1="52" x2="646" y2="52" stroke="url(#wingGrad)" stroke-width="2"/>
+      <path d="M652 46 H680 L672 58 H644 Z" fill="#16407C"/>
+    </g>
+    <g transform="translate(1920 0) scale(-1 1)">
+      <path d="M541 52 L548 45 L555 52 L548 59 Z" fill="#00E5FF"/>
+      <line x1="562" y1="52" x2="646" y2="52" stroke="url(#wingGrad)" stroke-width="2"/>
+      <path d="M652 46 H680 L672 58 H644 Z" fill="#16407C"/>
+    </g>
+
+    <text x="960" y="64" text-anchor="middle" font-size="40" font-weight="bold" fill="url(#titleGrad)" letter-spacing="8" filter="url(#fGlowBig)">医院门诊综合运行监测大屏</text>
+    <text x="960" y="92" text-anchor="middle" font-size="11" fill="#4E7EC4" letter-spacing="5">OUTPATIENT REAL-TIME MONITORING CENTER</text>
+  </g>
+
+  <!-- ===================== 中栏 KPI 指标卡（stat 组件） ===================== -->
+  <!-- 卡1 今日挂号总量 -->
+  <g transform="translate(530,122)">
+    <rect x="0.5" y="0.5" width="158" height="109" rx="8" fill="url(#cardBg)" stroke="#2E6FD6" stroke-opacity="0.4"/>
+    <path d="M1 12 V1 H12" fill="none" stroke="#00E5FF" stroke-width="2" opacity="0.85"/>
+    <path d="M147 109 H158 V98" fill="none" stroke="#00E5FF" stroke-width="2" opacity="0.85"/>
+    <rect x="45" y="0" width="69" height="3" rx="1.5" fill="#00E5FF" opacity="0.9"/>
+    <text x="14" y="28" font-size="13" fill="#8FB2DE">今日挂号总量</text>
+    <circle cx="134" cy="30" r="13" fill="#00E5FF" fill-opacity="0.12" stroke="#00E5FF" stroke-opacity="0.55" stroke-width="1.2"/>
+    <rect x="128.5" y="24.5" width="11" height="13" rx="2" fill="none" stroke="#00E5FF" stroke-width="1.5"/>
+    <path d="M131.5 29 h5 M131.5 33 h5" stroke="#00E5FF" stroke-width="1.4"/>
+    <text x="14" y="70" font-size="30" font-weight="bold" fill="#FFFFFF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">12,847<tspan font-size="12" font-weight="normal" fill="#7FA6D9" dx="5">人次</tspan></text>
+    <path d="M14 95 l4.5 -6.5 L23 95 Z" fill="#2EE6A8"/>
+    <text x="27" y="95" font-size="12" fill="#2EE6A8">12.4%<tspan fill="#5E86C4"> 较昨日</tspan></text>
+  </g>
+  <!-- 卡2 当前在诊人数 -->
+  <g transform="translate(705,122)">
+    <rect x="0.5" y="0.5" width="158" height="109" rx="8" fill="url(#cardBg)" stroke="#2E6FD6" stroke-opacity="0.4"/>
+    <path d="M1 12 V1 H12" fill="none" stroke="#2EE6A8" stroke-width="2" opacity="0.85"/>
+    <path d="M147 109 H158 V98" fill="none" stroke="#2EE6A8" stroke-width="2" opacity="0.85"/>
+    <rect x="45" y="0" width="69" height="3" rx="1.5" fill="#2EE6A8" opacity="0.9"/>
+    <text x="14" y="28" font-size="13" fill="#8FB2DE">当前在诊人数</text>
+    <circle cx="134" cy="30" r="13" fill="#2EE6A8" fill-opacity="0.12" stroke="#2EE6A8" stroke-opacity="0.55" stroke-width="1.2"/>
+    <circle cx="134" cy="25.5" r="3.5" fill="none" stroke="#2EE6A8" stroke-width="1.5"/>
+    <path d="M127 38 a7 6.5 0 0 1 14 0" fill="none" stroke="#2EE6A8" stroke-width="1.5"/>
+    <text x="14" y="70" font-size="30" font-weight="bold" fill="#FFFFFF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">1,286<tspan font-size="12" font-weight="normal" fill="#7FA6D9" dx="5">人</tspan></text>
+    <path d="M14 95 l4.5 -6.5 L23 95 Z" fill="#2EE6A8"/>
+    <text x="27" y="95" font-size="12" fill="#2EE6A8">3.2%<tspan fill="#5E86C4"> 较昨日</tspan></text>
+  </g>
+  <!-- 卡3 出诊医生 -->
+  <g transform="translate(880,122)">
+    <rect x="0.5" y="0.5" width="158" height="109" rx="8" fill="url(#cardBg)" stroke="#2E6FD6" stroke-opacity="0.4"/>
+    <path d="M1 12 V1 H12" fill="none" stroke="#8A7BFF" stroke-width="2" opacity="0.85"/>
+    <path d="M147 109 H158 V98" fill="none" stroke="#8A7BFF" stroke-width="2" opacity="0.85"/>
+    <rect x="45" y="0" width="69" height="3" rx="1.5" fill="#8A7BFF" opacity="0.9"/>
+    <text x="14" y="28" font-size="13" fill="#8FB2DE">出诊医生</text>
+    <circle cx="134" cy="30" r="13" fill="#8A7BFF" fill-opacity="0.12" stroke="#8A7BFF" stroke-opacity="0.55" stroke-width="1.2"/>
+    <circle cx="131" cy="26.5" r="3.2" fill="none" stroke="#8A7BFF" stroke-width="1.4"/>
+    <path d="M124.5 38 a6.5 6 0 0 1 13 0" fill="none" stroke="#8A7BFF" stroke-width="1.4"/>
+    <path d="M143 21.5 v7 M139.5 25 h7" stroke="#8A7BFF" stroke-width="1.4"/>
+    <text x="14" y="70" font-size="30" font-weight="bold" fill="#FFFFFF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">216<tspan font-size="12" font-weight="normal" fill="#7FA6D9" dx="5">人</tspan></text>
+    <text x="14" y="93" font-size="11" fill="#8FB2DE">出诊率</text>
+    <rect x="52" y="86" width="60" height="5" rx="2.5" fill="#0C2448"/>
+    <rect x="52" y="86" width="56" height="5" rx="2.5" fill="#8A7BFF"/>
+    <text x="118" y="93" font-size="12" font-weight="bold" fill="#B9A8FF">92.6%</text>
+  </g>
+  <!-- 卡4 平均候诊时长 -->
+  <g transform="translate(1055,122)">
+    <rect x="0.5" y="0.5" width="158" height="109" rx="8" fill="url(#cardBg)" stroke="#2E6FD6" stroke-opacity="0.4"/>
+    <path d="M1 12 V1 H12" fill="none" stroke="#FFB03A" stroke-width="2" opacity="0.85"/>
+    <path d="M147 109 H158 V98" fill="none" stroke="#FFB03A" stroke-width="2" opacity="0.85"/>
+    <rect x="45" y="0" width="69" height="3" rx="1.5" fill="#FFB03A" opacity="0.9"/>
+    <text x="14" y="28" font-size="13" fill="#8FB2DE">平均候诊时长</text>
+    <circle cx="134" cy="30" r="13" fill="#FFB03A" fill-opacity="0.12" stroke="#FFB03A" stroke-opacity="0.55" stroke-width="1.2"/>
+    <circle cx="134" cy="30" r="7.5" fill="none" stroke="#FFB03A" stroke-width="1.5"/>
+    <path d="M134 24.5 V30 L138.5 32.5" fill="none" stroke="#FFB03A" stroke-width="1.5"/>
+    <text x="14" y="70" font-size="30" font-weight="bold" fill="#FFFFFF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">18.6<tspan font-size="12" font-weight="normal" fill="#7FA6D9" dx="5">分钟</tspan></text>
+    <path d="M14 88.5 l4.5 6.5 L23 88.5 Z" fill="#2EE6A8"/>
+    <text x="27" y="95" font-size="12" fill="#2EE6A8">8.1%<tspan fill="#5E86C4"> 候诊缩短</tspan></text>
+  </g>
+  <!-- 卡5 今日处方量 -->
+  <g transform="translate(1230,122)">
+    <rect x="0.5" y="0.5" width="158" height="109" rx="8" fill="url(#cardBg)" stroke="#2E6FD6" stroke-opacity="0.4"/>
+    <path d="M1 12 V1 H12" fill="none" stroke="#FF6E9C" stroke-width="2" opacity="0.85"/>
+    <path d="M147 109 H158 V98" fill="none" stroke="#FF6E9C" stroke-width="2" opacity="0.85"/>
+    <rect x="45" y="0" width="69" height="3" rx="1.5" fill="#FF6E9C" opacity="0.9"/>
+    <text x="14" y="28" font-size="13" fill="#8FB2DE">今日处方量</text>
+    <circle cx="134" cy="30" r="13" fill="#FF6E9C" fill-opacity="0.12" stroke="#FF6E9C" stroke-opacity="0.55" stroke-width="1.2"/>
+    <g transform="rotate(-25 134 30.5)">
+      <rect x="126" y="26" width="16" height="9" rx="4.5" fill="none" stroke="#FF6E9C" stroke-width="1.5"/>
+      <path d="M134 26.8 V34.2" stroke="#FF6E9C" stroke-width="1.3"/>
+    </g>
+    <text x="14" y="70" font-size="30" font-weight="bold" fill="#FFFFFF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">6,432<tspan font-size="12" font-weight="normal" fill="#7FA6D9" dx="5">张</tspan></text>
+    <path d="M14 95 l4.5 -6.5 L23 95 Z" fill="#FFB03A"/>
+    <text x="27" y="95" font-size="12" fill="#FFB03A">9.8%<tspan fill="#5E86C4"> 较昨日</tspan></text>
+  </g>
+
+  <!-- ===================== 左1 · 科室门诊量 TOP8（ranking/bar 组件） ===================== -->
+  <g transform="translate(30,122)">
+    <use href="#panelChrome" xlink:href="#panelChrome"/>
+    <text x="48" y="40" font-size="19" font-weight="bold" fill="#EAF6FF" letter-spacing="1.5">科室门诊量 TOP8</text>
+    <text x="452" y="39" text-anchor="end" font-size="11" fill="#5E86C4">单位：人次</text>
+    <g>
+      <rect x="118" y="78" width="290" height="10" rx="5" fill="#FFFFFF" opacity="0.04"/>
+      <rect x="118" y="105" width="290" height="10" rx="5" fill="#FFFFFF" opacity="0.04"/>
+      <rect x="118" y="132" width="290" height="10" rx="5" fill="#FFFFFF" opacity="0.04"/>
+      <rect x="118" y="159" width="290" height="10" rx="5" fill="#FFFFFF" opacity="0.04"/>
+      <rect x="118" y="186" width="290" height="10" rx="5" fill="#FFFFFF" opacity="0.04"/>
+      <rect x="118" y="213" width="290" height="10" rx="5" fill="#FFFFFF" opacity="0.04"/>
+      <rect x="118" y="240" width="290" height="10" rx="5" fill="#FFFFFF" opacity="0.04"/>
+      <rect x="118" y="267" width="290" height="10" rx="5" fill="#FFFFFF" opacity="0.04"/>
+      <rect x="118" y="78" width="290" height="10" rx="5" fill="url(#barTop1)"/>
+      <rect x="118" y="105" width="253" height="10" rx="5" fill="url(#barGrad)"/>
+      <rect x="118" y="132" width="224" height="10" rx="5" fill="url(#barGrad)"/>
+      <rect x="118" y="159" width="193" height="10" rx="5" fill="url(#barGrad)"/>
+      <rect x="118" y="186" width="172" height="10" rx="5" fill="#2E6FD6" opacity="0.6"/>
+      <rect x="118" y="213" width="152" height="10" rx="5" fill="#2E6FD6" opacity="0.55"/>
+      <rect x="118" y="240" width="128" height="10" rx="5" fill="#2E6FD6" opacity="0.5"/>
+      <rect x="118" y="267" width="113" height="10" rx="5" fill="#2E6FD6" opacity="0.45"/>
+      <text x="36" y="87" font-size="13" fill="#B9D4F5">内科</text>
+      <text x="36" y="114" font-size="13" fill="#B9D4F5">儿科</text>
+      <text x="36" y="141" font-size="13" fill="#B9D4F5">妇产科</text>
+      <text x="36" y="168" font-size="13" fill="#B9D4F5">骨科</text>
+      <text x="36" y="195" font-size="13" fill="#B9D4F5">外科</text>
+      <text x="36" y="222" font-size="13" fill="#B9D4F5">心血管</text>
+      <text x="36" y="249" font-size="13" fill="#B9D4F5">眼科</text>
+      <text x="36" y="276" font-size="13" fill="#B9D4F5">耳鼻喉</text>
+      <text x="416" y="87" font-size="11.5" font-weight="bold" fill="#FFC46B" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">3,286</text>
+      <text x="379" y="114" font-size="11.5" font-weight="bold" fill="#9CD8FF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">2,864</text>
+      <text x="350" y="141" font-size="11.5" font-weight="bold" fill="#9CD8FF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">2,543</text>
+      <text x="319" y="168" font-size="11.5" font-weight="bold" fill="#9CD8FF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">2,187</text>
+      <text x="298" y="195" font-size="11.5" font-weight="bold" fill="#9CD8FF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">1,954</text>
+      <text x="278" y="222" font-size="11.5" font-weight="bold" fill="#9CD8FF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">1,721</text>
+      <text x="254" y="249" font-size="11.5" font-weight="bold" fill="#9CD8FF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">1,456</text>
+      <text x="239" y="276" font-size="11.5" font-weight="bold" fill="#9CD8FF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">1,287</text>
+    </g>
+  </g>
+
+  <!-- ===================== 左2 · 24小时门诊量趋势（line 组件） ===================== -->
+  <g transform="translate(30,442)">
+    <use href="#panelChrome" xlink:href="#panelChrome"/>
+    <text x="48" y="40" font-size="19" font-weight="bold" fill="#EAF6FF" letter-spacing="1.5">24小时门诊量趋势</text>
+    <rect x="282" y="30" width="14" height="5" rx="2" fill="#00E5FF" opacity="0.9"/>
+    <text x="301" y="39" font-size="11" fill="#9DC1EE">挂号量</text>
+    <line x1="352" y1="33" x2="378" y2="33" stroke="#FFB03A" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <text x="384" y="39" font-size="11" fill="#9DC1EE">就诊量</text>
+    <g stroke="#3E6FA8" stroke-opacity="0.2" stroke-dasharray="3 4">
+      <line x1="44" y1="80" x2="446" y2="80"/>
+      <line x1="44" y1="127" x2="446" y2="127"/>
+      <line x1="44" y1="174" x2="446" y2="174"/>
+      <line x1="44" y1="221" x2="446" y2="221"/>
+    </g>
+    <line x1="44" y1="268" x2="446" y2="268" stroke="#2E5A94" stroke-opacity="0.6"/>
+    <g font-size="10.5" fill="#6E8FBF" text-anchor="end">
+      <text x="38" y="272">0</text>
+      <text x="38" y="225">400</text>
+      <text x="38" y="178">800</text>
+      <text x="38" y="131">1,200</text>
+      <text x="38" y="84">1,600</text>
+    </g>
+    <g font-size="10.5" fill="#6E8FBF" text-anchor="middle">
+      <text x="44" y="284">0:00</text>
+      <text x="94" y="284">3:00</text>
+      <text x="145" y="284">6:00</text>
+      <text x="195" y="284">9:00</text>
+      <text x="245" y="284">12:00</text>
+      <text x="295" y="284">15:00</text>
+      <text x="346" y="284">18:00</text>
+      <text x="396" y="284">21:00</text>
+      <text x="446" y="284">24:00</text>
+    </g>
+    <line x1="195" y1="96" x2="195" y2="268" stroke="#00E5FF" stroke-opacity="0.25" stroke-dasharray="3 4"/>
+    <text x="195" y="76" text-anchor="middle" font-size="11" fill="#7FE9FF">峰值 1,520</text>
+    <path d="M44 255 Q94 261 119.5 248 Q145 235 170 162 Q195 89 220 101.5 Q245 114 270 136 Q295 158 320.5 176.5 Q346 195 371 213.5 Q396 232 421 243 L446 254 L446 268 L44 268 Z" fill="url(#areaGrad)"/>
+    <path d="M44 257 Q94 262 119.5 251 Q145 240 170 177 Q195 114 220 121.5 Q245 129 270 148 Q295 167 320.5 184 Q346 201 371 217.5 Q396 234 421 245 L446 256" fill="none" stroke="#FFB03A" stroke-width="2" stroke-dasharray="5 4"/>
+    <g fill="#FFB03A">
+      <circle cx="44" cy="257" r="2.2"/><circle cx="94" cy="262" r="2.2"/><circle cx="145" cy="240" r="2.2"/><circle cx="195" cy="114" r="2.2"/><circle cx="245" cy="129" r="2.2"/><circle cx="295" cy="167" r="2.2"/><circle cx="346" cy="201" r="2.2"/><circle cx="396" cy="234" r="2.2"/><circle cx="446" cy="256" r="2.2"/>
+    </g>
+    <path d="M44 255 Q94 261 119.5 248 Q145 235 170 162 Q195 89 220 101.5 Q245 114 270 136 Q295 158 320.5 176.5 Q346 195 371 213.5 Q396 232 421 243 L446 254" fill="none" stroke="#00E5FF" stroke-width="2.5" filter="url(#fGlow)"/>
+    <g fill="#00E5FF" stroke="#04122E" stroke-width="1">
+      <circle cx="44" cy="255" r="3"/><circle cx="94" cy="261" r="3"/><circle cx="145" cy="235" r="3"/><circle cx="245" cy="114" r="3"/><circle cx="295" cy="158" r="3"/><circle cx="346" cy="195" r="3"/><circle cx="396" cy="232" r="3"/><circle cx="421" cy="243" r="3" fill="none" stroke="none"/><circle cx="446" cy="254" r="3"/>
+    </g>
+    <circle cx="195" cy="89" r="4.5" fill="#00E5FF" stroke="#04122E" stroke-width="1" filter="url(#fGlow)"/>
+  </g>
+
+  <!-- ===================== 左3 · 患者年龄结构（pie 组件） ===================== -->
+  <g transform="translate(30,762)">
+    <use href="#panelChrome" xlink:href="#panelChrome"/>
+    <text x="48" y="40" font-size="19" font-weight="bold" fill="#EAF6FF" letter-spacing="1.5">患者结构分析 · 年龄分布</text>
+    <g fill="none" stroke-width="24">
+      <circle cx="140" cy="185" r="72" stroke="#35C6FF" stroke-dasharray="60.3 452.4" transform="rotate(0 140 185)"/>
+      <circle cx="140" cy="185" r="72" stroke="#2EE6A8" stroke-dasharray="101.1 452.4" transform="rotate(50.4 140 185)"/>
+      <circle cx="140" cy="185" r="72" stroke="#FFB03A" stroke-dasharray="114.6 452.4" transform="rotate(133.2 140 185)"/>
+      <circle cx="140" cy="185" r="72" stroke="#FF6E9C" stroke-dasharray="92 452.4" transform="rotate(226.8 140 185)"/>
+      <circle cx="140" cy="185" r="72" stroke="#8A7BFF" stroke-dasharray="69.4 452.4" transform="rotate(302.4 140 185)"/>
+    </g>
+    <text x="140" y="182" text-anchor="middle" font-size="24" font-weight="bold" fill="#FFFFFF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">12,847</text>
+    <text x="140" y="205" text-anchor="middle" font-size="11.5" fill="#8FB2DE">今日挂号患者</text>
+    <g font-size="13" fill="#C7DCFF">
+      <circle cx="274" cy="87.5" r="5" fill="#35C6FF"/><text x="288" y="92">0-17岁</text>
+      <circle cx="274" cy="125.5" r="5" fill="#2EE6A8"/><text x="288" y="130">18-35岁</text>
+      <circle cx="274" cy="163.5" r="5" fill="#FFB03A"/><text x="288" y="168">36-50岁</text>
+      <circle cx="274" cy="201.5" r="5" fill="#FF6E9C"/><text x="288" y="206">51-65岁</text>
+      <circle cx="274" cy="239.5" r="5" fill="#8A7BFF"/><text x="288" y="244">65岁以上</text>
+    </g>
+    <g font-size="15" font-weight="bold" text-anchor="end" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">
+      <text x="452" y="92" fill="#35C6FF">14%</text>
+      <text x="452" y="130" fill="#2EE6A8">23%</text>
+      <text x="452" y="168" fill="#FFB03A">26%</text>
+      <text x="452" y="206" fill="#FF6E9C">21%</text>
+      <text x="452" y="244" fill="#8A7BFF">16%</text>
+    </g>
+  </g>
+
+  <!-- ===================== 中 · 近7日门诊量与预约占比（bar + line 组合） ===================== -->
+  <g transform="translate(530,252)">
+    <rect x="0.5" y="0.5" width="859" height="379" rx="8" fill="#0A1D42" fill-opacity="0.55" stroke="url(#panelStroke)" stroke-width="1"/>
+    <path d="M2 18 V8 Q2 2 8 2 H18" fill="none" stroke="#35C6FF" stroke-width="2" opacity="0.9"/>
+    <path d="M842 2 H852 Q858 2 858 8 V18" fill="none" stroke="#35C6FF" stroke-width="2" opacity="0.9"/>
+    <path d="M2 362 V372 Q2 378 8 378 H18" fill="none" stroke="#35C6FF" stroke-width="2" opacity="0.9"/>
+    <path d="M842 378 H852 Q858 378 858 372 V362" fill="none" stroke="#35C6FF" stroke-width="2" opacity="0.9"/>
+    <path d="M21 38 L27 22 L34 22 L28 38 Z" fill="url(#barGrad)"/>
+    <line x1="18" y1="48" x2="842" y2="48" stroke="#2E6FD6" stroke-opacity="0.35"/>
+    <line x1="18" y1="48" x2="168" y2="48" stroke="#00E5FF" stroke-width="2" stroke-opacity="0.85"/>
+    <circle cx="168" cy="48" r="2.5" fill="#00E5FF"/>
+    <text x="48" y="40" font-size="19" font-weight="bold" fill="#EAF6FF" letter-spacing="1.5">近7日门诊量与预约占比趋势</text>
+    <rect x="618" y="32" width="16" height="10" rx="2" fill="#1E9BFF"/>
+    <text x="640" y="41" font-size="12" fill="#9DC1EE">门诊量</text>
+    <line x1="700" y1="37" x2="726" y2="37" stroke="#2EE6A8" stroke-width="3"/>
+    <text x="732" y="41" font-size="12" fill="#9DC1EE">预约占比</text>
+
+    <g stroke="#3E6FA8" stroke-opacity="0.2" stroke-dasharray="3 4">
+      <line x1="80" y1="68" x2="810" y2="68"/>
+      <line x1="80" y1="128" x2="810" y2="128"/>
+      <line x1="80" y1="188" x2="810" y2="188"/>
+      <line x1="80" y1="248" x2="810" y2="248"/>
+    </g>
+    <line x1="80" y1="308" x2="810" y2="308" stroke="#2E5A94" stroke-opacity="0.7"/>
+    <g font-size="11" fill="#6E8FBF" text-anchor="end">
+      <text x="72" y="312">0</text>
+      <text x="72" y="252">3,500</text>
+      <text x="72" y="192">7,000</text>
+      <text x="72" y="132">10,500</text>
+      <text x="72" y="72">14,000</text>
+    </g>
+    <g font-size="11" fill="#6E8FBF" text-anchor="start">
+      <text x="820" y="312">0%</text>
+      <text x="820" y="252">25%</text>
+      <text x="820" y="192">50%</text>
+      <text x="820" y="132">75%</text>
+      <text x="820" y="72">100%</text>
+    </g>
+    <g font-size="12" fill="#8FB2DE" text-anchor="middle">
+      <text x="132" y="330">08-25</text>
+      <text x="236" y="330">08-26</text>
+      <text x="341" y="330">08-27</text>
+      <text x="445" y="330">08-28</text>
+      <text x="549" y="330">08-29</text>
+      <text x="654" y="330">08-30</text>
+      <text x="758" y="330" fill="#FFC46B" font-weight="bold">08-31</text>
+    </g>
+
+    <g>
+      <rect x="110" y="139" width="44" height="169" fill="url(#barGradV)"/>
+      <rect x="214" y="129" width="44" height="179" fill="url(#barGradV)"/>
+      <rect x="319" y="115" width="44" height="193" fill="url(#barGradV)"/>
+      <rect x="423" y="122" width="44" height="186" fill="url(#barGradV)"/>
+      <rect x="527" y="103" width="44" height="205" fill="url(#barGradV)"/>
+      <rect x="632" y="95" width="44" height="213" fill="url(#barGradV)"/>
+      <rect x="736" y="88" width="44" height="220" fill="url(#barGradVOrange)"/>
+      <rect x="110" y="139" width="44" height="3" fill="#8FE9FF" opacity="0.9"/>
+      <rect x="214" y="129" width="44" height="3" fill="#8FE9FF" opacity="0.9"/>
+      <rect x="319" y="115" width="44" height="3" fill="#8FE9FF" opacity="0.9"/>
+      <rect x="423" y="122" width="44" height="3" fill="#8FE9FF" opacity="0.9"/>
+      <rect x="527" y="103" width="44" height="3" fill="#8FE9FF" opacity="0.9"/>
+      <rect x="632" y="95" width="44" height="3" fill="#8FE9FF" opacity="0.9"/>
+      <rect x="736" y="88" width="44" height="3" fill="#FFD9A0"/>
+    </g>
+    <g font-size="11" fill="#D9F4FF" fill-opacity="0.9" text-anchor="middle" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">
+      <text x="132" y="157">9,860</text>
+      <text x="236" y="147">10,420</text>
+      <text x="341" y="133">11,260</text>
+      <text x="445" y="140">10,840</text>
+      <text x="549" y="121">11,980</text>
+      <text x="654" y="113">12,430</text>
+      <text x="758" y="106" fill="#FFFFFF" font-weight="bold">12,847</text>
+    </g>
+    <polyline points="132,154 236,145 341,138 445,150 549,130 654,126 758,121" fill="none" stroke="#2EE6A8" stroke-width="3" filter="url(#fGlow)"/>
+    <g fill="#06142E" stroke="#2EE6A8" stroke-width="2">
+      <circle cx="132" cy="154" r="4"/><circle cx="236" cy="145" r="4"/><circle cx="341" cy="138" r="4"/><circle cx="445" cy="150" r="4"/><circle cx="549" cy="130" r="4"/><circle cx="654" cy="126" r="4"/>
+    </g>
+    <circle cx="758" cy="121" r="4" fill="#2EE6A8" stroke="#2EE6A8" stroke-width="2"/>
+    <g font-size="11.5" fill="#2EE6A8" text-anchor="middle" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">
+      <text x="132" y="141">64%</text>
+      <text x="236" y="132">68%</text>
+      <text x="341" y="125">71%</text>
+      <text x="445" y="137">66%</text>
+      <text x="549" y="117">74%</text>
+      <text x="654" y="113">76%</text>
+      <text x="758" y="108">78%</text>
+    </g>
+  </g>
+
+  <!-- ===================== 中下 · 实时候诊叫号队列（table 组件） ===================== -->
+  <g transform="translate(530,652)">
+    <rect x="0.5" y="0.5" width="859" height="409" rx="8" fill="#0A1D42" fill-opacity="0.55" stroke="url(#panelStroke)" stroke-width="1"/>
+    <path d="M2 18 V8 Q2 2 8 2 H18" fill="none" stroke="#35C6FF" stroke-width="2" opacity="0.9"/>
+    <path d="M842 2 H852 Q858 2 858 8 V18" fill="none" stroke="#35C6FF" stroke-width="2" opacity="0.9"/>
+    <path d="M2 392 V402 Q2 408 8 408 H18" fill="none" stroke="#35C6FF" stroke-width="2" opacity="0.9"/>
+    <path d="M842 408 H852 Q858 408 858 402 V392" fill="none" stroke="#35C6FF" stroke-width="2" opacity="0.9"/>
+    <path d="M21 38 L27 22 L34 22 L28 38 Z" fill="url(#barGrad)"/>
+    <line x1="18" y1="48" x2="842" y2="48" stroke="#2E6FD6" stroke-opacity="0.35"/>
+    <line x1="18" y1="48" x2="168" y2="48" stroke="#00E5FF" stroke-width="2" stroke-opacity="0.85"/>
+    <circle cx="168" cy="48" r="2.5" fill="#00E5FF"/>
+    <text x="48" y="40" font-size="19" font-weight="bold" fill="#EAF6FF" letter-spacing="1.5">实时候诊叫号队列</text>
+    <rect x="610" y="24" width="52" height="20" rx="10" fill="#FF5A6E" fill-opacity="0.14" stroke="#FF5A6E" stroke-opacity="0.5"/>
+    <text x="636" y="38" text-anchor="middle" font-size="11" font-weight="bold" fill="#FF8A97" letter-spacing="1">LIVE</text>
+    <text x="842" y="38" text-anchor="end" font-size="11" fill="#5E86C4">更新于 16:32:08 · 每5秒自动刷新</text>
+
+    <rect x="16" y="58" width="828" height="30" fill="#2E6FD6" fill-opacity="0.15"/>
+    <g font-size="12.5" fill="#7FA6D9">
+      <text x="38" y="78">科室</text>
+      <text x="160" y="78">诊室</text>
+      <text x="272" y="78">患者</text>
+      <text x="382" y="78">号别</text>
+      <text x="470" y="78">前方候诊</text>
+      <text x="582" y="78">预计叫号</text>
+      <text x="804" y="78" text-anchor="middle">状态</text>
+    </g>
+
+    <g fill="#FFFFFF" fill-opacity="0.025">
+      <rect x="16" y="96" width="828" height="40"/>
+      <rect x="16" y="182" width="828" height="40"/>
+      <rect x="16" y="268" width="828" height="40"/>
+      <rect x="16" y="354" width="828" height="40"/>
+    </g>
+
+    <!-- 行 1 -->
+    <circle cx="26" cy="117" r="4" fill="#00E5FF"/>
+    <text x="38" y="122" font-size="13" fill="#C7DCFF">内科</text>
+    <text x="160" y="122" font-size="13" fill="#9DC1EE">3诊室</text>
+    <text x="272" y="122" font-size="13" fill="#C7DCFF">张*明</text>
+    <text x="382" y="122" font-size="13.5" font-weight="bold" fill="#7FE9FF" font-family="Consolas,monospace">A047</text>
+    <text x="470" y="122" font-size="13" fill="#C7DCFF">3 人</text>
+    <text x="582" y="122" font-size="13" fill="#9DC1EE" font-family="Consolas,monospace">16:40</text>
+    <rect x="772" y="105" width="64" height="22" rx="11" fill="#2EE6A8" fill-opacity="0.12" stroke="#2EE6A8" stroke-opacity="0.55"/>
+    <text x="804" y="120" text-anchor="middle" font-size="11.5" fill="#2EE6A8">就诊中</text>
+    <!-- 行 2 -->
+    <circle cx="26" cy="160" r="4" fill="#2EE6A8"/>
+    <text x="38" y="165" font-size="13" fill="#C7DCFF">儿科</text>
+    <text x="160" y="165" font-size="13" fill="#9DC1EE">2诊室</text>
+    <text x="272" y="165" font-size="13" fill="#C7DCFF">王*芳</text>
+    <text x="382" y="165" font-size="13.5" font-weight="bold" fill="#7FE9FF" font-family="Consolas,monospace">B012</text>
+    <text x="470" y="165" font-size="13" fill="#C7DCFF">5 人</text>
+    <text x="582" y="165" font-size="13" fill="#9DC1EE" font-family="Consolas,monospace">16:46</text>
+    <rect x="772" y="148" width="64" height="22" rx="11" fill="#35C6FF" fill-opacity="0.12" stroke="#35C6FF" stroke-opacity="0.55"/>
+    <text x="804" y="163" text-anchor="middle" font-size="11.5" fill="#35C6FF">候诊中</text>
+    <!-- 行 3 -->
+    <circle cx="26" cy="203" r="4" fill="#FFB03A"/>
+    <text x="38" y="208" font-size="13" fill="#C7DCFF">骨科</text>
+    <text x="160" y="208" font-size="13" fill="#9DC1EE">1诊室</text>
+    <text x="272" y="208" font-size="13" fill="#C7DCFF">李*强</text>
+    <text x="382" y="208" font-size="13.5" font-weight="bold" fill="#7FE9FF" font-family="Consolas,monospace">C028</text>
+    <text x="470" y="208" font-size="13" fill="#C7DCFF">2 人</text>
+    <text x="582" y="208" font-size="13" fill="#9DC1EE" font-family="Consolas,monospace">16:35</text>
+    <rect x="772" y="191" width="64" height="22" rx="11" fill="#2EE6A8" fill-opacity="0.12" stroke="#2EE6A8" stroke-opacity="0.55"/>
+    <text x="804" y="206" text-anchor="middle" font-size="11.5" fill="#2EE6A8">就诊中</text>
+    <!-- 行 4 -->
+    <circle cx="26" cy="246" r="4" fill="#FF6E9C"/>
+    <text x="38" y="251" font-size="13" fill="#C7DCFF">妇产科</text>
+    <text x="160" y="251" font-size="13" fill="#9DC1EE">4诊室</text>
+    <text x="272" y="251" font-size="13" fill="#C7DCFF">刘*敏</text>
+    <text x="382" y="251" font-size="13.5" font-weight="bold" fill="#7FE9FF" font-family="Consolas,monospace">D063</text>
+    <text x="470" y="251" font-size="13" fill="#FFC46B">8 人</text>
+    <text x="582" y="251" font-size="13" fill="#9DC1EE" font-family="Consolas,monospace">17:02</text>
+    <rect x="765" y="234" width="78" height="22" rx="11" fill="#FFB03A" fill-opacity="0.12" stroke="#FFB03A" stroke-opacity="0.55"/>
+    <text x="804" y="249" text-anchor="middle" font-size="11.5" fill="#FFB03A">拥挤预警</text>
+    <!-- 行 5 -->
+    <circle cx="26" cy="289" r="4" fill="#8A7BFF"/>
+    <text x="38" y="294" font-size="13" fill="#C7DCFF">眼科</text>
+    <text x="160" y="294" font-size="13" fill="#9DC1EE">2诊室</text>
+    <text x="272" y="294" font-size="13" fill="#C7DCFF">陈*静</text>
+    <text x="382" y="294" font-size="13.5" font-weight="bold" fill="#7FE9FF" font-family="Consolas,monospace">E019</text>
+    <text x="470" y="294" font-size="13" fill="#C7DCFF">1 人</text>
+    <text x="582" y="294" font-size="13" fill="#9DC1EE" font-family="Consolas,monospace">16:33</text>
+    <rect x="765" y="277" width="78" height="22" rx="11" fill="#FF6E9C" fill-opacity="0.12" stroke="#FF6E9C" stroke-opacity="0.55"/>
+    <text x="804" y="292" text-anchor="middle" font-size="11.5" fill="#FF6E9C">即将就诊</text>
+    <!-- 行 6 -->
+    <circle cx="26" cy="332" r="4" fill="#35C6FF"/>
+    <text x="38" y="337" font-size="13" fill="#C7DCFF">耳鼻喉科</text>
+    <text x="160" y="337" font-size="13" fill="#9DC1EE">3诊室</text>
+    <text x="272" y="337" font-size="13" fill="#C7DCFF">杨*军</text>
+    <text x="382" y="337" font-size="13.5" font-weight="bold" fill="#7FE9FF" font-family="Consolas,monospace">F041</text>
+    <text x="470" y="337" font-size="13" fill="#C7DCFF">6 人</text>
+    <text x="582" y="337" font-size="13" fill="#9DC1EE" font-family="Consolas,monospace">16:51</text>
+    <rect x="772" y="320" width="64" height="22" rx="11" fill="#35C6FF" fill-opacity="0.12" stroke="#35C6FF" stroke-opacity="0.55"/>
+    <text x="804" y="335" text-anchor="middle" font-size="11.5" fill="#35C6FF">候诊中</text>
+    <!-- 行 7 -->
+    <circle cx="26" cy="375" r="4" fill="#FFB03A"/>
+    <text x="38" y="380" font-size="13" fill="#C7DCFF">皮肤科</text>
+    <text x="160" y="380" font-size="13" fill="#9DC1EE">1诊室</text>
+    <text x="272" y="380" font-size="13" fill="#C7DCFF">赵*磊</text>
+    <text x="382" y="380" font-size="13.5" font-weight="bold" fill="#7FE9FF" font-family="Consolas,monospace">G007</text>
+    <text x="470" y="380" font-size="13" fill="#C7DCFF">2 人</text>
+    <text x="582" y="380" font-size="13" fill="#9DC1EE" font-family="Consolas,monospace">16:36</text>
+    <rect x="772" y="363" width="64" height="22" rx="11" fill="#35C6FF" fill-opacity="0.12" stroke="#35C6FF" stroke-opacity="0.55"/>
+    <text x="804" y="378" text-anchor="middle" font-size="11.5" fill="#35C6FF">候诊中</text>
+
+    <text x="430" y="408" text-anchor="middle" font-size="12" fill="#7FA6D9">当前叫号 <tspan font-weight="bold" fill="#7FE9FF">A047 · 内科 3 诊室</tspan>　·　平均候诊 <tspan font-weight="bold" fill="#7FE9FF">18.6 分钟</tspan>　·　今日已叫号 <tspan font-weight="bold" fill="#7FE9FF">9,214 号</tspan></text>
+  </g>
+
+  <!-- ===================== 右1 · 门诊服务满意度（gauge 组件） ===================== -->
+  <g transform="translate(1420,122)">
+    <use href="#panelChrome" xlink:href="#panelChrome"/>
+    <text x="48" y="40" font-size="19" font-weight="bold" fill="#EAF6FF" letter-spacing="1.5">门诊服务满意度</text>
+    <text x="452" y="39" text-anchor="end" font-size="11" fill="#5E86C4">本年度</text>
+    <path d="M115 208 A120 120 0 0 1 355 208" fill="none" stroke="#16345E" stroke-width="18" stroke-linecap="round"/>
+    <path d="M115 208 A120 120 0 0 1 354.5 196.5" fill="none" stroke="url(#gaugeGrad)" stroke-width="18" stroke-linecap="round" filter="url(#fGlow)"/>
+    <g stroke="#4E7EC4" stroke-width="2" stroke-opacity="0.55">
+      <line x1="103" y1="208" x2="95" y2="208"/>
+      <line x1="120.7" y1="142" x2="113.8" y2="138"/>
+      <line x1="169" y1="93.7" x2="165" y2="86.8"/>
+      <line x1="235" y1="76" x2="235" y2="68"/>
+      <line x1="301" y1="93.7" x2="305" y2="86.8"/>
+      <line x1="349.3" y1="142" x2="356.2" y2="138"/>
+      <line x1="367" y1="208" x2="375" y2="208"/>
+    </g>
+    <circle cx="354.5" cy="196.5" r="5" fill="#2EE6A8" filter="url(#fGlow)"/>
+    <text x="115" y="230" text-anchor="middle" font-size="10" fill="#4E7EC4">0</text>
+    <text x="355" y="230" text-anchor="middle" font-size="10" fill="#4E7EC4">100</text>
+    <text x="235" y="200" text-anchor="middle" font-size="42" font-weight="bold" fill="url(#titleGrad)" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif" filter="url(#fGlowBig)">96.8<tspan font-size="15" fill="#7FA6D9" dx="3">分</tspan></text>
+    <text x="235" y="226" text-anchor="middle" font-size="13" fill="#8FB2DE" letter-spacing="3">综合满意度</text>
+    <g>
+      <rect x="20" y="252" width="134" height="30" rx="6" fill="#0D2350" fill-opacity="0.6" stroke="#2E6FD6" stroke-opacity="0.35"/>
+      <text x="32" y="271" font-size="12" fill="#8FB2DE">服务态度</text>
+      <text x="142" y="271" text-anchor="end" font-size="14" font-weight="bold" fill="#7FE9FF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">97.2</text>
+      <rect x="168" y="252" width="134" height="30" rx="6" fill="#0D2350" fill-opacity="0.6" stroke="#2E6FD6" stroke-opacity="0.35"/>
+      <text x="180" y="271" font-size="12" fill="#8FB2DE">就诊效率</text>
+      <text x="290" y="271" text-anchor="end" font-size="14" font-weight="bold" fill="#7FE9FF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">95.4</text>
+      <rect x="316" y="252" width="134" height="30" rx="6" fill="#0D2350" fill-opacity="0.6" stroke="#2E6FD6" stroke-opacity="0.35"/>
+      <text x="328" y="271" font-size="12" fill="#8FB2DE">环境卫生</text>
+      <text x="438" y="271" text-anchor="end" font-size="14" font-weight="bold" fill="#7FE9FF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">97.9</text>
+    </g>
+  </g>
+
+  <!-- ===================== 右2 · 科室候诊实况排行（ranking 组件） ===================== -->
+  <g transform="translate(1420,442)">
+    <use href="#panelChrome" xlink:href="#panelChrome"/>
+    <text x="48" y="40" font-size="19" font-weight="bold" fill="#EAF6FF" letter-spacing="1.5">科室候诊实况排行</text>
+    <text x="452" y="39" text-anchor="end" font-size="11" fill="#5E86C4">截止 16:32</text>
+    <g font-size="12" fill="#6E8FBF">
+      <text x="46" y="74" text-anchor="middle">排名</text>
+      <text x="66" y="74">科室</text>
+      <text x="150" y="74">候诊人数</text>
+      <text x="322" y="74">平均等待</text>
+      <text x="419" y="74" text-anchor="middle">负荷</text>
+    </g>
+    <line x1="28" y1="84" x2="442" y2="84" stroke="#2E6FD6" stroke-opacity="0.3"/>
+    <g fill="#FFFFFF" fill-opacity="0.025">
+      <rect x="28" y="100" width="414" height="26"/>
+      <rect x="28" y="154" width="414" height="26"/>
+      <rect x="28" y="208" width="414" height="26"/>
+      <rect x="28" y="262" width="414" height="26"/>
+    </g>
+    <!-- 1 儿科 -->
+    <circle cx="46" cy="113" r="9" fill="#FFB03A"/><text x="46" y="117.5" text-anchor="middle" font-size="11" font-weight="bold" fill="#051225">1</text>
+    <text x="66" y="117.5" font-size="13" fill="#C7DCFF">儿科</text>
+    <rect x="150" y="109" width="130" height="8" rx="4" fill="#0C2448"/>
+    <rect x="150" y="109" width="130" height="8" rx="4" fill="url(#barTop1)"/>
+    <text x="288" y="117.5" font-size="12" font-weight="bold" fill="#FFC46B" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">128人</text>
+    <text x="322" y="117.5" font-size="12" fill="#C7DCFF">32分</text>
+    <rect x="386" y="102" width="66" height="22" rx="11" fill="#FFB03A" fill-opacity="0.12" stroke="#FFB03A" stroke-opacity="0.55"/>
+    <text x="419" y="117" text-anchor="middle" font-size="11" fill="#FFB03A">繁忙</text>
+    <!-- 2 妇产科 -->
+    <circle cx="46" cy="140" r="9" fill="#9FB6D9"/><text x="46" y="144.5" text-anchor="middle" font-size="11" font-weight="bold" fill="#051225">2</text>
+    <text x="66" y="144.5" font-size="13" fill="#C7DCFF">妇产科</text>
+    <rect x="150" y="136" width="130" height="8" rx="4" fill="#0C2448"/>
+    <rect x="150" y="136" width="98" height="8" rx="4" fill="url(#barTop1)"/>
+    <text x="256" y="144.5" font-size="12" font-weight="bold" fill="#FFC46B" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">96人</text>
+    <text x="322" y="144.5" font-size="12" fill="#C7DCFF">28分</text>
+    <rect x="386" y="129" width="66" height="22" rx="11" fill="#FFB03A" fill-opacity="0.12" stroke="#FFB03A" stroke-opacity="0.55"/>
+    <text x="419" y="144" text-anchor="middle" font-size="11" fill="#FFB03A">繁忙</text>
+    <!-- 3 内科 -->
+    <circle cx="46" cy="167" r="9" fill="#C87E4F"/><text x="46" y="171.5" text-anchor="middle" font-size="11" font-weight="bold" fill="#051225">3</text>
+    <text x="66" y="171.5" font-size="13" fill="#C7DCFF">内科</text>
+    <rect x="150" y="163" width="130" height="8" rx="4" fill="#0C2448"/>
+    <rect x="150" y="163" width="74" height="8" rx="4" fill="url(#barGrad)"/>
+    <text x="232" y="171.5" font-size="12" font-weight="bold" fill="#9CD8FF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">87人</text>
+    <text x="322" y="171.5" font-size="12" fill="#C7DCFF">22分</text>
+    <rect x="386" y="156" width="66" height="22" rx="11" fill="#2EE6A8" fill-opacity="0.12" stroke="#2EE6A8" stroke-opacity="0.55"/>
+    <text x="419" y="171" text-anchor="middle" font-size="11" fill="#2EE6A8">正常</text>
+    <!-- 4 骨科 -->
+    <circle cx="46" cy="194" r="9" fill="#12325E" stroke="#2E5A94"/><text x="46" y="198.5" text-anchor="middle" font-size="11" fill="#7FA6D9">4</text>
+    <text x="66" y="198.5" font-size="13" fill="#C7DCFF">骨科</text>
+    <rect x="150" y="190" width="130" height="8" rx="4" fill="#0C2448"/>
+    <rect x="150" y="190" width="54" height="8" rx="4" fill="url(#barGrad)"/>
+    <text x="212" y="198.5" font-size="12" font-weight="bold" fill="#9CD8FF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">64人</text>
+    <text x="322" y="198.5" font-size="12" fill="#C7DCFF">19分</text>
+    <rect x="386" y="183" width="66" height="22" rx="11" fill="#2EE6A8" fill-opacity="0.12" stroke="#2EE6A8" stroke-opacity="0.55"/>
+    <text x="419" y="198" text-anchor="middle" font-size="11" fill="#2EE6A8">正常</text>
+    <!-- 5 眼科 -->
+    <circle cx="46" cy="221" r="9" fill="#12325E" stroke="#2E5A94"/><text x="46" y="225.5" text-anchor="middle" font-size="11" fill="#7FA6D9">5</text>
+    <text x="66" y="225.5" font-size="13" fill="#C7DCFF">眼科</text>
+    <rect x="150" y="217" width="130" height="8" rx="4" fill="#0C2448"/>
+    <rect x="150" y="217" width="35" height="8" rx="4" fill="url(#barGrad)"/>
+    <text x="193" y="225.5" font-size="12" font-weight="bold" fill="#9CD8FF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">41人</text>
+    <text x="322" y="225.5" font-size="12" fill="#C7DCFF">15分</text>
+    <rect x="386" y="210" width="66" height="22" rx="11" fill="#2EE6A8" fill-opacity="0.12" stroke="#2EE6A8" stroke-opacity="0.55"/>
+    <text x="419" y="225" text-anchor="middle" font-size="11" fill="#2EE6A8">正常</text>
+    <!-- 6 耳鼻喉 -->
+    <circle cx="46" cy="248" r="9" fill="#12325E" stroke="#2E5A94"/><text x="46" y="252.5" text-anchor="middle" font-size="11" fill="#7FA6D9">6</text>
+    <text x="66" y="252.5" font-size="13" fill="#C7DCFF">耳鼻喉</text>
+    <rect x="150" y="244" width="130" height="8" rx="4" fill="#0C2448"/>
+    <rect x="150" y="244" width="30" height="8" rx="4" fill="url(#barGrad)"/>
+    <text x="188" y="252.5" font-size="12" font-weight="bold" fill="#9CD8FF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">35人</text>
+    <text x="322" y="252.5" font-size="12" fill="#C7DCFF">12分</text>
+    <rect x="386" y="237" width="66" height="22" rx="11" fill="#35C6FF" fill-opacity="0.12" stroke="#35C6FF" stroke-opacity="0.55"/>
+    <text x="419" y="252" text-anchor="middle" font-size="11" fill="#35C6FF">舒适</text>
+    <!-- 7 皮肤科 -->
+    <circle cx="46" cy="275" r="9" fill="#12325E" stroke="#2E5A94"/><text x="46" y="279.5" text-anchor="middle" font-size="11" fill="#7FA6D9">7</text>
+    <text x="66" y="279.5" font-size="13" fill="#C7DCFF">皮肤科</text>
+    <rect x="150" y="271" width="130" height="8" rx="4" fill="#0C2448"/>
+    <rect x="150" y="271" width="19" height="8" rx="4" fill="url(#barGrad)"/>
+    <text x="177" y="279.5" font-size="12" font-weight="bold" fill="#9CD8FF" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif">22人</text>
+    <text x="322" y="279.5" font-size="12" fill="#C7DCFF">9分</text>
+    <rect x="386" y="264" width="66" height="22" rx="11" fill="#35C6FF" fill-opacity="0.12" stroke="#35C6FF" stroke-opacity="0.55"/>
+    <text x="419" y="279" text-anchor="middle" font-size="11" fill="#35C6FF">舒适</text>
+  </g>
+
+  <!-- ===================== 右3 · 门诊服务能力雷达（radar 组件） ===================== -->
+  <g transform="translate(1420,762)">
+    <use href="#panelChrome" xlink:href="#panelChrome"/>
+    <text x="48" y="40" font-size="19" font-weight="bold" fill="#EAF6FF" letter-spacing="1.5">门诊服务能力雷达</text>
+    <text x="452" y="39" text-anchor="end" font-size="11" fill="#5E86C4">本季度评测</text>
+    <g fill="none" stroke="#2E6FD6" stroke-opacity="0.3">
+      <polygon points="235,141.7 263.8,158.3 263.8,191.7 235,208.3 206.2,191.7 206.2,158.3"/>
+      <polygon points="235,108.3 292.8,141.7 292.8,208.3 235,241.7 177.2,208.3 177.2,141.7"/>
+    </g>
+    <polygon points="235,75 321.6,125 321.6,225 235,275 148.4,225 148.4,125" fill="none" stroke="#2E6FD6" stroke-opacity="0.55"/>
+    <g stroke="#2E6FD6" stroke-opacity="0.4">
+      <line x1="235" y1="175" x2="235" y2="75"/>
+      <line x1="235" y1="175" x2="321.6" y2="125"/>
+      <line x1="235" y1="175" x2="321.6" y2="225"/>
+      <line x1="235" y1="175" x2="235" y2="275"/>
+      <line x1="235" y1="175" x2="148.4" y2="225"/>
+      <line x1="235" y1="175" x2="148.4" y2="125"/>
+    </g>
+    <polygon points="235,83 318.1,127 316.4,222 235,260 157.1,220 151,126.5" fill="#00E5FF" fill-opacity="0.18" stroke="#00E5FF" stroke-width="2" filter="url(#fGlow)"/>
+    <g fill="#00E5FF">
+      <circle cx="235" cy="83" r="3.5"/><circle cx="318.1" cy="127" r="3.5"/><circle cx="316.4" cy="222" r="3.5"/><circle cx="235" cy="260" r="3.5"/><circle cx="157.1" cy="220" r="3.5"/><circle cx="151" cy="126.5" r="3.5"/>
+    </g>
+    <circle cx="235" cy="175" r="3" fill="#35C6FF"/>
+    <g font-size="12" fill="#9DC1EE">
+      <text x="235" y="62" text-anchor="middle">接诊效率 92</text>
+      <text x="331" y="120" text-anchor="start">服务态度 96</text>
+      <text x="331" y="238" text-anchor="start">医疗质量 94</text>
+      <text x="235" y="292" text-anchor="middle">等候时长 85</text>
+      <text x="139" y="238" text-anchor="end">环境设施 90</text>
+      <text x="139" y="120" text-anchor="end">信息化 97</text>
+    </g>
+  </g>
+
+  <!-- ===================== 屏幕四角装饰与页脚 ===================== -->
+  <g fill="none" stroke="#35C6FF" stroke-width="2.5" opacity="0.85">
+    <path d="M14 44 V14 H44"/>
+    <path d="M1876 14 H1906 V44"/>
+    <path d="M14 1036 V1066 H44"/>
+    <path d="M1876 1066 H1906 V1036"/>
+  </g>
+  <g fill="none" stroke="#35C6FF" stroke-width="1" opacity="0.35">
+    <path d="M22 52 V22 H52"/>
+    <path d="M1868 22 H1898 V52"/>
+    <path d="M22 1028 V1058 H52"/>
+    <path d="M1868 1058 H1898 V1028"/>
+  </g>
+  <text x="960" y="1073" text-anchor="middle" font-size="10" letter-spacing="3" fill="#3E5F94" opacity="0.8">BI SMART HOSPITAL DATA CENTER</text>
+</svg>

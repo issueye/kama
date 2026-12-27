@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>授权管理系统</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235D99EC' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='10' rx='2'/%3E%3Ccircle cx='12' cy='16' r='1.6'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E" />
+    <script>
+      // 首帧预着色：与 chestnut 组件库主题共用同一存储键（chestnut.theme），避免 React 接管前后颜色跳变。
+      // 解析规则必须与 chestnut 的 effectiveMode() / applyTheme() 逐条一致：auto 只跟随系统偏好
+      // （系统没有「护眼」偏好，因此 auto 永远解析不出 eye），只有显式选择才可能是 eye；
+      // color-scheme 只接受 light / dark。品牌 / 色彩预设 / 圆角 / 字体四者都要白名单校验后才落
+      // data-*，漏掉任一维度会在首屏跳色或让该维度静默失效（appearance.css 认的是这些属性）。
+      (function () {
+        var MODES = ['light', 'dark', 'eye'];
+        var BRANDS = ['blue', 'orange', 'pink'];
+        var PALETTES = ['default', 'violet', 'teal', 'rose', 'amber', 'cyan'];
+        var RADII = ['none', 'subtle', 'medium', 'large'];
+        var FONTS = ['sans', 'serif'];
+        var HEADER_LAYOUTS = ['segmented', 'continuous'];
+        var saved = {};
+        try {
+          saved = JSON.parse(localStorage.getItem('chestnut.theme') || '{}');
+        } catch (e) {
+          saved = {};
+        }
+        var pick = function (list, value, fallback) {
+          return list.indexOf(value) >= 0 ? value : fallback;
+        };
+        var headerHeight = Number(saved.headerHeight);
+        if (!Number.isFinite(headerHeight)) headerHeight = 56;
+        headerHeight = Math.max(44, Math.min(80, Math.round(headerHeight)));
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var auto = saved.auto === undefined ? true : saved.auto === true;
+        var mode = auto ? (prefersDark ? 'dark' : 'light') : pick(MODES, saved.mode, 'light');
+        var root = document.documentElement;
+        root.dataset.brand = pick(BRANDS, saved.brand, 'blue');
+        root.dataset.mode = mode;
+        root.dataset.palette = pick(PALETTES, saved.palette, 'default');
+        root.dataset.radius = pick(RADII, saved.radius, 'large');
+        root.dataset.font = pick(FONTS, saved.font, 'sans');
+        root.dataset.headerLayout = pick(HEADER_LAYOUTS, saved.headerLayout, 'segmented');
+        root.style.setProperty('--h-header', headerHeight + 'px');
+        root.style.colorScheme = mode === 'dark' ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

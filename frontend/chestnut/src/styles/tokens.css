@@ -1,0 +1,372 @@
+/* Chestnut UI 设计 token —— 与 Aluka Cloud 设计体系（docs/05-ued-spec.md）同源，由上游 bi/scripts/gen-tokens.mjs 产出。
+   请勿手改单个色值；如需调整色相/明度，回到上游生成脚本重跑后整文件同步。
+   模式：data-mode="light" | "dark" | "eye"（护眼 = 暖米黄，浅色系第三档）；品牌：data-brand="blue" | "orange" | "pink"。
+   约定：所有颜色变量值为 "R G B" 三元组，Tailwind 以 rgb(var(--x) / <alpha-value>) 消费，
+   因此 bg-brand/60 这类透明度写法可用。 */
+
+:root {
+  /* ---------- 1. 原始色板：与明暗模式无关 ---------- */
+  /* brand · blue */
+  --blue-50: 239 245 253; /* #EFF5FD */
+  --blue-100: 221 233 251; /* #DDE9FB */
+  --blue-200: 189 213 247; /* #BDD5F7 */
+  --blue-300: 143 184 242; /* #8FB8F2 */
+  --blue-400: 93 153 236; /* #5D99EC */
+  --blue-500: 26 108 224; /* #1A6CE0 */
+  --blue-600: 22 93 192; /* #165DC0 */
+  --blue-700: 18 75 155; /* #124B9B */
+  --blue-800: 14 58 119; /* #0E3A77 */
+  --blue-900: 11 46 96; /* #0B2E60 */
+  --blue-950: 8 33 68; /* #082144 */
+
+  /* brand · orange */
+  --orange-50: 254 244 238; /* #FEF4EE */
+  --orange-100: 253 232 219; /* #FDE8DB */
+  --orange-200: 250 211 186; /* #FAD3BA */
+  --orange-300: 247 180 138; /* #F7B48A */
+  --orange-400: 243 146 86; /* #F39256 */
+  --orange-500: 239 108 26; /* #EF6C1A */
+  --orange-600: 215 91 15; /* #D75B0F */
+  --orange-700: 172 73 12; /* #AC490C */
+  --orange-800: 138 59 10; /* #8A3B0A */
+  --orange-900: 110 47 8; /* #6E2F08 */
+  --orange-950: 76 33 5; /* #4C2105 */
+
+  /* brand · pink */
+  --pink-50: 253 240 245; /* #FDF0F5 */
+  --pink-100: 250 222 233; /* #FADEE9 */
+  --pink-200: 245 191 212; /* #F5BFD4 */
+  --pink-300: 238 148 182; /* #EE94B6 */
+  --pink-400: 230 99 149; /* #E66395 */
+  --pink-500: 224 66 127; /* #E0427F */
+  --pink-600: 215 35 104; /* #D72368 */
+  --pink-700: 175 29 85; /* #AF1D55 */
+  --pink-800: 140 23 68; /* #8C1744 */
+  --pink-900: 110 18 53; /* #6E1235 */
+  --pink-950: 79 13 38; /* #4F0D26 */
+
+  /* ---------- 2. 中性阶（冷灰，带 4% 蓝相，不用纯灰） ---------- */
+  --n-50: 250 250 251; /* #FAFAFB */
+  --n-100: 244 245 246; /* #F4F5F6 */
+  --n-200: 231 233 235; /* #E7E9EB */
+  --n-300: 216 219 223; /* #D8DBDF */
+  --n-400: 185 190 198; /* #B9BEC6 */
+  --n-500: 151 159 170; /* #979FAA */
+  --n-600: 112 123 137; /* #707B89 */
+  --n-700: 88 97 108; /* #58616C */
+  --n-800: 64 70 79; /* #40464F */
+  --n-900: 46 50 56; /* #2E3238 */
+  --n-950: 31 34 38; /* #1F2226 */
+
+  /* ---------- 2b. 护眼模式暖中性阶（与 n-* 逐档等明度，色相转暖 ~36°） ---------- */
+  --e-50: 254 252 246; /* #FEFCF6 */
+  --e-100: 246 240 226; /* #F6F0E2 */
+  --e-200: 237 229 211; /* #EDE5D3 */
+  --e-300: 224 213 190; /* #E0D5BE */
+  --e-400: 201 185 155; /* #C9B99B */
+  --e-500: 171 152 115; /* #AB9873 */
+  --e-600: 138 120 87; /* #8A7857 */
+  --e-700: 107 92 66; /* #6B5C42 */
+  --e-800: 75 65 48; /* #4B4130 */
+  --e-900: 54 47 36; /* #362F24 */
+  --e-950: 36 31 24; /* #241F18 */
+
+  /* ---------- 3. 暗色面（深灰蓝，禁止纯黑 #000） ---------- */
+  --d-0: 12 16 21; /* #0C1015 */
+  --d-1: 16 21 27; /* #10151B */
+  --d-2: 21 27 35; /* #151B23 */
+  --d-3: 26 34 45; /* #1A222D */
+  --d-4: 34 44 58; /* #222C3A */
+  --d-5: 43 56 74; /* #2B384A */
+  --d-6: 53 68 90; /* #35445A */
+
+  /* ---------- 4. 语义色（状态色，不随品牌漂移） ---------- */
+  --success-50: 237 252 247; /* #EDFCF7 */
+  --success-100: 211 248 234; /* #D3F8EA */
+  --success-500: 24 149 103; /* #189567 */
+  --success-600: 21 127 88; /* #157F58 */
+  --success-700: 17 105 73; /* #116949 */
+  --success-300-on-dark: 132 235 197; /* #84EBC5 */
+  --success-400-on-dark: 97 229 181; /* #61E5B5 */
+  --warning-50: 254 247 235; /* #FEF7EB */
+  --warning-100: 253 236 206; /* #FDECCE */
+  --warning-500: 220 143 9; /* #DC8F09 */
+  --warning-600: 186 121 8; /* #BA7908 */
+  --warning-700: 152 98 6; /* #986206 */
+  --warning-300-on-dark: 250 205 128; /* #FACD80 */
+  --warning-400-on-dark: 248 190 89; /* #F8BE59 */
+  --danger-50: 253 242 241; /* #FDF2F1 */
+  --danger-100: 251 220 219; /* #FBDCDB */
+  --danger-500: 213 36 26; /* #D5241A */
+  --danger-600: 186 31 23; /* #BA1F17 */
+  --danger-700: 154 26 19; /* #9A1A13 */
+  --danger-300-on-dark: 239 133 128; /* #EF8580 */
+  --danger-400-on-dark: 235 99 92; /* #EB635C */
+  --info-50: 237 244 252; /* #EDF4FC */
+  --info-100: 216 231 249; /* #D8E7F9 */
+  --info-500: 31 107 193; /* #1F6BC1 */
+  --info-600: 26 90 162; /* #1A5AA2 */
+  --info-700: 21 73 132; /* #154984 */
+  --info-300-on-dark: 128 178 234; /* #80B2EA */
+  --info-400-on-dark: 93 156 229; /* #5D9CE5 */
+
+  /* ---------- 5. 几何 / 排版 / 动效 token（两模式共用） ---------- */
+  --r-xs: 2px; --r-sm: 4px; --r-md: 6px; --r-lg: 8px; --r-xl: 12px; --r-full: 999px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px;
+  --h-ctrl-sm: 28px; --h-ctrl: 32px; --h-ctrl-lg: 36px; --h-row: 40px; --h-header: 56px;
+  --fs-10: 10px; --fs-11: 11px; --fs-12: 12px; --fs-13: 13px; --fs-14: 14px; --fs-16: 16px; --fs-18: 18px; --fs-20: 20px; --fs-24: 24px; --fs-30: 30px;
+  --dur-1: 120ms; --dur-2: 180ms; --dur-3: 240ms; --dur-4: 360ms;
+  --ease-out: cubic-bezier(.22,.61,.36,1); --ease-in-out: cubic-bezier(.4,0,.2,1); --ease-spring: cubic-bezier(.34,1.32,.64,1);
+  --z-sticky: 100; --z-drawer: 900; --z-modal: 1000; --z-popover: 1050; --z-toast: 1100; --z-guides: 1200;
+  --font-sans: "PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono: "JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+
+/* ---------- 6. 语义层：模式 × 品牌 正交 ---------- */
+/* 浅色模式 */
+:root,
+:root[data-mode="light"] {
+  --bg-canvas: var(--n-100);
+  --bg-surface: 255 255 255;
+  --bg-raised: 255 255 255;
+  --bg-sunken: var(--n-50);
+  --bg-hover: var(--n-100);
+  --bg-active: var(--n-200);
+  --bg-mask: 15 20 28 / .45;
+  --bg-selected: var(--b-50);
+  --text-primary: var(--n-950);
+  --text-secondary: var(--n-700);
+  --text-tertiary: var(--n-600);
+  --text-disabled: var(--n-400);
+  --text-inverse: 255 255 255;
+  --text-link: var(--b-700);
+  --text-brand: var(--b-700);
+  --border-subtle: var(--n-200);
+  --border-default: var(--n-200);
+  --border-strong: var(--n-300);
+  --border-focus: var(--b-500);
+  --brand-fg: 255 255 255;
+  --brand-bg: var(--b-solid);
+  --brand-bg-hover: var(--b-solid-hover);
+  --brand-bg-active: var(--b-solid-press);
+  --brand-subtle-bg: var(--b-50);
+  --brand-subtle-fg: var(--b-700);
+  --brand-ring: rgb(var(--b-500) / .28);
+  --tip-bg: var(--n-950);
+  --tip-fg: 255 255 255;
+  --thumb: 255 255 255;
+  --shadow-color: 30 38 50;
+  --scrollbar: var(--n-300);
+  --success-fg: var(--success-700);
+  --success-bg: var(--success-50);
+  --success-border: var(--success-100);
+  --success-solid: var(--success-600);
+  --success-solid-hover: var(--success-700);
+  --warning-fg: var(--warning-700);
+  --warning-bg: var(--warning-50);
+  --warning-border: var(--warning-100);
+  --warning-solid: var(--warning-700);
+  --warning-solid-hover: var(--warning-700);
+  --danger-fg: var(--danger-700);
+  --danger-bg: var(--danger-50);
+  --danger-border: var(--danger-100);
+  --danger-solid: var(--danger-600);
+  --danger-solid-hover: var(--danger-700);
+  --info-fg: var(--info-700);
+  --info-bg: var(--info-50);
+  --info-border: var(--info-100);
+  --info-solid: var(--info-600);
+  --info-solid-hover: var(--info-700);
+  --on-solid: 255 255 255;
+}
+
+/* 深色模式 */
+:root[data-mode="dark"] {
+  --bg-canvas: var(--d-1);
+  --bg-surface: var(--d-2);
+  --bg-raised: var(--d-3);
+  --bg-sunken: var(--d-0);
+  --bg-hover: var(--d-3);
+  --bg-active: var(--d-4);
+  --bg-mask: 6 9 14 / .62;
+  --bg-selected: var(--b-950);
+  --text-primary: var(--n-50);
+  --text-secondary: var(--n-300);
+  --text-tertiary: var(--n-400);
+  --text-disabled: var(--n-600);
+  --text-inverse: var(--n-950);
+  --text-link: var(--b-300);
+  --text-brand: var(--b-300);
+  --border-subtle: var(--d-3);
+  --border-default: var(--d-4);
+  --border-strong: var(--d-5);
+  --border-focus: var(--b-400);
+  --brand-fg: var(--d-0);
+  --brand-bg: var(--b-solid-on-dark);
+  --brand-bg-hover: var(--b-solid-on-dark-hover);
+  --brand-bg-active: var(--b-solid-on-dark-press);
+  --brand-subtle-bg: var(--b-950);
+  --brand-subtle-fg: var(--b-300);
+  --brand-ring: rgb(var(--b-400) / .35);
+  --tip-bg: var(--d-6);
+  --tip-fg: var(--n-50);
+  --thumb: var(--n-300);
+  --shadow-color: 0 0 0;
+  --scrollbar: var(--d-5);
+  --success-fg: var(--success-300-on-dark);
+  --success-bg: 21 47 46; /* #152F2E = d-2 + 状态色 16% */
+  --success-border: 30 84 75; /* #1E544B */
+  --success-solid: var(--success-300-on-dark); /* #84EBC5 亮档底 + 深墨字 */
+  --success-solid-hover: var(--success-400-on-dark);
+  --warning-fg: var(--warning-300-on-dark);
+  --warning-bg: 53 46 31; /* #352E1F = d-2 + 状态色 16% */
+  --warning-border: 105 82 39; /* #695227 */
+  --warning-solid: var(--warning-300-on-dark); /* #FACD80 亮档底 + 深墨字 */
+  --warning-solid-hover: var(--warning-400-on-dark);
+  --danger-fg: var(--danger-300-on-dark);
+  --danger-bg: 52 28 34; /* #341C22 = d-2 + 状态色 16% */
+  --danger-border: 102 41 46; /* #66292E */
+  --danger-solid: var(--danger-300-on-dark); /* #EF8580 亮档底 + 深墨字 */
+  --danger-solid-hover: var(--danger-400-on-dark);
+  --info-fg: var(--info-300-on-dark);
+  --info-bg: 23 40 60; /* #17283C = d-2 + 状态色 16% */
+  --info-border: 33 68 109; /* #21446D */
+  --info-solid: var(--info-300-on-dark); /* #80B2EA 亮档底 + 深墨字 */
+  --info-solid-hover: var(--info-400-on-dark);
+  --on-solid: var(--d-0);
+}
+
+/* 护眼模式（暖米黄 / 羊皮纸）：语义映射与浅色模式逐条对应，只是中性阶换成 --e-*
+   （等明度），容器底用暖白而非纯白。品牌色与状态色**不转暖**——它们是识别色，
+   与明暗模式一样保持同一色相，否则同一个「成功」在三种模式下会读成三种颜色。 */
+:root[data-mode="eye"] {
+  --bg-canvas: var(--e-100);
+  --bg-surface: 255 253 248; /* #FFFDF8 */
+  --bg-raised: 255 253 248;
+  --bg-sunken: var(--e-50);
+  --bg-hover: var(--e-100);
+  --bg-active: var(--e-200);
+  --bg-mask: 36 31 24 / .45;
+  --bg-selected: var(--b-50);
+  --text-primary: var(--e-950);
+  --text-secondary: var(--e-700);
+  --text-tertiary: var(--e-600);
+  --text-disabled: var(--e-400);
+  --text-inverse: 255 255 255;
+  --text-link: var(--b-700);
+  --text-brand: var(--b-700);
+  --border-subtle: var(--e-200);
+  --border-default: var(--e-200);
+  --border-strong: var(--e-300);
+  --border-focus: var(--b-500);
+  --brand-fg: 255 255 255;
+  --brand-bg: var(--b-solid);
+  --brand-bg-hover: var(--b-solid-hover);
+  --brand-bg-active: var(--b-solid-press);
+  --brand-subtle-bg: var(--b-50);
+  --brand-subtle-fg: var(--b-700);
+  --brand-ring: rgb(var(--b-500) / .28);
+  --tip-bg: var(--e-950);
+  --tip-fg: var(--e-50);
+  --thumb: var(--e-50);
+  --shadow-color: 36 31 24;
+  --scrollbar: var(--e-300);
+  --success-fg: var(--success-700);
+  --success-bg: var(--success-50);
+  --success-border: var(--success-100);
+  --success-solid: var(--success-600);
+  --success-solid-hover: var(--success-700);
+  --warning-fg: var(--warning-700);
+  --warning-bg: var(--warning-50);
+  --warning-border: var(--warning-100);
+  --warning-solid: var(--warning-700);
+  --warning-solid-hover: var(--warning-700);
+  --danger-fg: var(--danger-700);
+  --danger-bg: var(--danger-50);
+  --danger-border: var(--danger-100);
+  --danger-solid: var(--danger-600);
+  --danger-solid-hover: var(--danger-700);
+  --info-fg: var(--info-700);
+  --info-bg: var(--info-50);
+  --info-border: var(--info-100);
+  --info-solid: var(--info-600);
+  --info-solid-hover: var(--info-700);
+  --on-solid: 255 255 255;
+}
+
+/* 品牌切换：重定向 --b-*，并按 §8.4 选定该品牌的按钮实色档；blue 同时是无属性时的默认值 */
+:root,
+:root[data-brand="blue"] {
+  --b-50: var(--blue-50);
+  --b-100: var(--blue-100);
+  --b-200: var(--blue-200);
+  --b-300: var(--blue-300);
+  --b-400: var(--blue-400);
+  --b-500: var(--blue-500);
+  --b-600: var(--blue-600);
+  --b-700: var(--blue-700);
+  --b-800: var(--blue-800);
+  --b-900: var(--blue-900);
+  --b-950: var(--blue-950);
+  --b-solid: var(--blue-500); --b-solid-hover: var(--blue-600); --b-solid-press: var(--blue-700);
+  --b-solid-on-dark: var(--blue-400); --b-solid-on-dark-hover: var(--blue-300); --b-solid-on-dark-press: var(--blue-400);
+}
+:root[data-brand="orange"] {
+  --b-50: var(--orange-50);
+  --b-100: var(--orange-100);
+  --b-200: var(--orange-200);
+  --b-300: var(--orange-300);
+  --b-400: var(--orange-400);
+  --b-500: var(--orange-500);
+  --b-600: var(--orange-600);
+  --b-700: var(--orange-700);
+  --b-800: var(--orange-800);
+  --b-900: var(--orange-900);
+  --b-950: var(--orange-950);
+  --b-solid: var(--orange-700); --b-solid-hover: var(--orange-800); --b-solid-press: var(--orange-900);
+  --b-solid-on-dark: var(--orange-500); --b-solid-on-dark-hover: var(--orange-400); --b-solid-on-dark-press: var(--orange-600);
+}
+:root[data-brand="pink"] {
+  --b-50: var(--pink-50);
+  --b-100: var(--pink-100);
+  --b-200: var(--pink-200);
+  --b-300: var(--pink-300);
+  --b-400: var(--pink-400);
+  --b-500: var(--pink-500);
+  --b-600: var(--pink-600);
+  --b-700: var(--pink-700);
+  --b-800: var(--pink-800);
+  --b-900: var(--pink-900);
+  --b-950: var(--pink-950);
+  --b-solid: var(--pink-600); --b-solid-hover: var(--pink-700); --b-solid-press: var(--pink-800);
+  --b-solid-on-dark: var(--pink-500); --b-solid-on-dark-hover: var(--pink-400); --b-solid-on-dark-press: var(--pink-500);
+}
+
+/* ---------- 7. 大屏（内容态）：不随后台主题漂移 ---------- */
+[data-screen-theme="dark"], .screen-dark {
+  --screen-bg-from: 11 18 32; /* #0B1220 */
+  --screen-bg-to: 18 41 77; /* #12294D */
+  --screen-text: 230 237 247;
+  --screen-text-sub: 143 163 191;
+  --screen-line: 38 58 86;
+  --screen-panel: 17 30 52 / .72;
+  --screen-grid: 46 70 104;
+  --screen-palette-1: 77 208 225;   --screen-palette-2: 110 231 183;   --screen-palette-3: 251 191 119;   --screen-palette-4: 138 180 248;   --screen-palette-5: 243 104 160;   --screen-palette-6: 148 214 122;
+}
+[data-screen-theme="light"], .screen-light {
+  --screen-bg-from: 238 241 245; /* #EEF1F5 */
+  --screen-bg-to: 255 255 255; /* #FFFFFF */
+  --screen-text: 30 41 59;
+  --screen-text-sub: 92 106 128;
+  --screen-line: 222 228 236;
+  --screen-panel: 255 255 255 / .86;
+  --screen-grid: 226 232 240;
+  --screen-palette-1: 26 108 224;   --screen-palette-2: 15 157 107;   --screen-palette-3: 217 138 0;   --screen-palette-4: 199 60 110;   --screen-palette-5: 74 111 165;   --screen-palette-6: 122 92 34;
+}
+
+/* ---------- 8. 阴影：只用 3 级，来源同一变量 ---------- */
+:root {
+  --shadow-1: 0 1px 2px rgb(var(--shadow-color) / .06);
+  --shadow-2: 0 4px 12px -2px rgb(var(--shadow-color) / .10);
+  --shadow-3: 0 16px 40px -8px rgb(var(--shadow-color) / .18);
+}

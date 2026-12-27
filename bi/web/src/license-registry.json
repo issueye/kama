@@ -1,0 +1,94 @@
+{
+  "system": "bi",
+  "systemName": "BI 大屏系统",
+  "version": "1.0",
+
+  "editions": {
+    "free": {
+      "name": "免费版",
+      "quotas": {
+        "screen": 5,
+        "template": 3,
+        "composite": 5,
+        "datasource": 2,
+        "dataset": 5,
+        "member": 3,
+        "announcement": 1,
+        "assetStorageMB": 200,
+        "widgetsPerScreen": 30,
+        "minRefreshSec": 30
+      },
+      "features": []
+    },
+    "professional": {
+      "name": "专业版",
+      "quotas": {
+        "screen": 50,
+        "template": 30,
+        "composite": 50,
+        "datasource": 20,
+        "dataset": 50,
+        "member": 20,
+        "announcement": 10,
+        "assetStorageMB": 5120,
+        "widgetsPerScreen": 100,
+        "minRefreshSec": 5
+      },
+      "features": ["script_engine", "http_datasource", "screen_export", "screen_import", "watermark_free"]
+    },
+    "enterprise": {
+      "name": "企业版",
+      "quotas": {
+        "screen": -1,
+        "template": -1,
+        "composite": -1,
+        "datasource": -1,
+        "dataset": -1,
+        "member": -1,
+        "announcement": -1,
+        "assetStorageMB": -1,
+        "widgetsPerScreen": -1,
+        "minRefreshSec": 1
+      },
+      "features": ["script_engine", "http_datasource", "screen_export", "screen_import", "watermark_free", "custom_branding", "open_api"]
+    }
+  },
+
+  "quotaDefs": {
+    "screen":           { "label": "大屏数量", "unit": "个" },
+    "template":         { "label": "模板数量", "unit": "个" },
+    "composite":        { "label": "组合数量", "unit": "个" },
+    "datasource":       { "label": "数据源数量", "unit": "个" },
+    "dataset":          { "label": "数据集数量", "unit": "个" },
+    "member":           { "label": "成员数量", "unit": "个" },
+    "announcement":     { "label": "公告数量", "unit": "个" },
+    "assetStorageMB":   { "label": "资源存储", "unit": "MB" },
+    "widgetsPerScreen": { "label": "每屏组件数", "unit": "个" },
+    "minRefreshSec":    { "label": "最小刷新间隔", "unit": "秒" }
+  },
+
+  "featureDefs": {
+    "script_engine":    { "label": "脚本引擎" },
+    "http_datasource":  { "label": "HTTP 数据源" },
+    "screen_export":    { "label": "大屏导出" },
+    "screen_import":    { "label": "大屏导入" },
+    "watermark_free":   { "label": "去水印" },
+    "custom_branding":  { "label": "自定义品牌" },
+    "open_api":         { "label": "开放 API" }
+  },
+
+  "quotaResources": [
+    { "quotaKey": "screen",       "pathPattern": "^POST /api/screens$" },
+    { "quotaKey": "screen",       "pathPattern": "^POST /api/screens/import$" },
+    { "quotaKey": "screen",       "pathPattern": "^POST /api/screens/[^/]+/copy$" },
+    { "quotaKey": "screen",       "pathPattern": "^POST /api/templates/[^/]+/create-screen$" },
+    { "quotaKey": "template",     "pathPattern": "^POST /api/templates$" },
+    { "quotaKey": "template",     "pathPattern": "^POST /api/templates/from-screen/[^/]+$" },
+    { "quotaKey": "composite",    "pathPattern": "^POST /api/composites$" },
+    { "quotaKey": "composite",    "pathPattern": "^POST /api/composites/from-widgets$" },
+    { "quotaKey": "datasource",   "pathPattern": "^POST /api/datasources$" },
+    { "quotaKey": "dataset",      "pathPattern": "^POST /api/datasets$" },
+    { "quotaKey": "member",       "pathPattern": "^POST /api/users$" },
+    { "quotaKey": "announcement", "pathPattern": "^POST /api/announcements$" }
+  ]
+}

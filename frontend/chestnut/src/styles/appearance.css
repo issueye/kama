@@ -1,0 +1,181 @@
+/*
+ * 外观扩展变量层（主题设置抽屉：色彩预设 × 圆角 × 字体 × 顶栏）。
+ *
+ * 四个维度均由 <html> 上的 data-palette / data-radius / data-font / data-header-layout 驱动，
+ * 与 tokens.css 的 --b-* 品牌重定向层同构：
+ *   - palette 重定向 --b-* 原始色板与实色档（预设是 brand 的「外衣」，
+ *     语义层 --brand-* / --bg-selected 等引用 --b-*，自动跟随，无需重复映射）；
+ *   - radius 重设 --r-* 阶梯（--r-full 保持不变，圆形元素不该被拉成方角）；
+ *   - font 重写 --font-sans。
+ *
+ * 预设色板为「三元组 + 十一档」硬约定：每档明度与 blue 系逐档对齐（HSL 等明度
+ * 插值后取整），未提供全部档位的预设禁止上线，否则暗色/护眼下会出现空变量。
+ * 新增预设只改 PALETTES（theme.ts）+ 本文件的 [data-palette] 块。
+ */
+
+/* ---------- 色彩风格预设：重定向 --b-*（默认不重定向，沿用 blue） ---------- */
+
+/* 暮山紫 violet：#7C5CE0 系 */
+:root[data-palette='violet'] {
+  --blue-50: 245 242 253; --blue-100: 233 227 250; --blue-200: 211 202 246;
+  --blue-300: 185 172 241; --blue-400: 154 134 235; --blue-500: 124 92 224;
+  --blue-600: 106 76 197; --blue-700: 87 61 163; --blue-800: 69 48 130;
+  --blue-900: 53 37 100; --blue-950: 36 25 69;
+  --b-solid: var(--blue-500); --b-solid-hover: var(--blue-600); --b-solid-press: var(--blue-700);
+  --b-solid-on-dark: var(--blue-400); --b-solid-on-dark-hover: var(--blue-300); --b-solid-on-dark-press: var(--blue-400);
+}
+
+/* 松石青 teal：#0E9488 系 */
+:root[data-palette='teal'] {
+  --blue-50: 235 249 247; --blue-100: 209 240 236; --blue-200: 167 226 219;
+  --blue-300: 118 208 198; --blue-400: 63 186 174; --blue-500: 14 148 136;
+  --blue-600: 12 126 116; --blue-700: 10 103 95; --blue-800: 8 81 75;
+  --blue-900: 6 62 57; --blue-950: 4 42 38;
+  --b-solid: var(--blue-600); --b-solid-hover: var(--blue-700); --b-solid-press: var(--blue-800);
+  --b-solid-on-dark: var(--blue-400); --b-solid-on-dark-hover: var(--blue-300); --b-solid-on-dark-press: var(--blue-400);
+}
+
+/* 蔷薇粉 rose：与 pink 品牌同源 */
+:root[data-palette='rose'] {
+  --blue-50: var(--pink-50); --blue-100: var(--pink-100); --blue-200: var(--pink-200);
+  --blue-300: var(--pink-300); --blue-400: var(--pink-400); --blue-500: var(--pink-500);
+  --blue-600: var(--pink-600); --blue-700: var(--pink-700); --blue-800: var(--pink-800);
+  --blue-900: var(--pink-900); --blue-950: var(--pink-950);
+  --b-solid: var(--pink-600); --b-solid-hover: var(--pink-700); --b-solid-press: var(--pink-800);
+  --b-solid-on-dark: var(--pink-500); --b-solid-on-dark-hover: var(--pink-400); --b-solid-on-dark-press: var(--pink-500);
+}
+
+/* 琥珀橙 amber：与 orange 品牌同源 */
+:root[data-palette='amber'] {
+  --blue-50: var(--orange-50); --blue-100: var(--orange-100); --blue-200: var(--orange-200);
+  --blue-300: var(--orange-300); --blue-400: var(--orange-400); --blue-500: var(--orange-500);
+  --blue-600: var(--orange-600); --blue-700: var(--orange-700); --blue-800: var(--orange-800);
+  --blue-900: var(--orange-900); --blue-950: var(--orange-950);
+  --b-solid: var(--orange-700); --b-solid-hover: var(--orange-800); --b-solid-press: var(--orange-900);
+  --b-solid-on-dark: var(--orange-500); --b-solid-on-dark-hover: var(--orange-400); --b-solid-on-dark-press: var(--orange-600);
+}
+
+/* 湖水蓝 cyan：#0B84C2 系（比默认蓝更青、明度略高） */
+:root[data-palette='cyan'] {
+  --blue-50: 235 247 253; --blue-100: 206 234 248; --blue-200: 158 213 243;
+  --blue-300: 104 189 236; --blue-400: 47 161 224; --blue-500: 11 132 194;
+  --blue-600: 10 112 166; --blue-700: 9 92 137; --blue-800: 8 73 109;
+  --blue-900: 7 56 85; --blue-950: 5 38 58;
+  --b-solid: var(--blue-500); --b-solid-hover: var(--blue-600); --b-solid-press: var(--blue-700);
+  --b-solid-on-dark: var(--blue-400); --b-solid-on-dark-hover: var(--blue-300); --b-solid-on-dark-press: var(--blue-400);
+}
+
+/* 经典蓝 default：显式把实色档钉回蓝色系。
+   tokens.css 的 [data-brand] 层可能停在上次选的橙/粉上（顶栏品牌圆点已移除，
+   主框架里改色只走本抽屉），这里必须一并覆盖，否则「经典蓝 + 残留 brand=orange」
+   会出现浅底蓝、实色按钮橙的混搭。 */
+:root[data-palette='default'] {
+  --b-solid: var(--blue-500); --b-solid-hover: var(--blue-600); --b-solid-press: var(--blue-700);
+  --b-solid-on-dark: var(--blue-400); --b-solid-on-dark-hover: var(--blue-300); --b-solid-on-dark-press: var(--blue-400);
+}
+
+/* 预设一旦选中，品牌色层就整体交给预设：--b-* 重定向到刚被预设改写的 --blue-* 色阶。
+ *
+ * 必须晚于 tokens.css 的 [data-brand] 规则（同名选择器同权重，靠源码顺序决胜）：
+ * 否则 data-brand="orange" 时 --b-* 仍指向 --orange-*，预设只改了 --blue-* 便形同失效，
+ * 表现为「选了暮山紫但按钮还是橙的」。本文件在 styles/index.css 里排在 tokens.css 之后。
+ */
+:root[data-palette] {
+  --b-50: var(--blue-50); --b-100: var(--blue-100); --b-200: var(--blue-200);
+  --b-300: var(--blue-300); --b-400: var(--blue-400); --b-500: var(--blue-500);
+  --b-600: var(--blue-600); --b-700: var(--blue-700); --b-800: var(--blue-800);
+  --b-900: var(--blue-900); --b-950: var(--blue-950);
+}
+
+/* ---------- 圆角档位：重设 --r-* 阶梯（--r-full 不动） ---------- */
+
+:root[data-radius='none'] {
+  --r-xs: 0px; --r-sm: 0px; --r-md: 0px; --r-lg: 0px; --r-xl: 0px;
+}
+:root[data-radius='subtle'] {
+  --r-xs: 1px; --r-sm: 1px; --r-md: 2px; --r-lg: 3px; --r-xl: 4px;
+}
+:root[data-radius='medium'] {
+  --r-xs: 2px; --r-sm: 3px; --r-md: 4px; --r-lg: 6px; --r-xl: 8px;
+}
+/* large = UED 规范默认值（tokens.css 已定义），这里显式写出保证三档语义可预期 */
+:root[data-radius='large'] {
+  --r-xs: 2px; --r-sm: 4px; --r-md: 6px; --r-lg: 8px; --r-xl: 12px;
+}
+
+/* ---------- 界面字体族 ---------- */
+
+/* sans = 规范默认（tokens.css 已定义），显式写出保持语义一致 */
+:root[data-font='sans'] {
+  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei',
+    -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+:root[data-font='serif'] {
+  --font-sans: 'Songti SC', NSimSun, SimSun, 'Source Han Serif SC', Georgia, 'Times New Roman', serif;
+}
+
+:root[data-header-layout='continuous'] [data-app-header-brand] {
+  border-right-color: transparent;
+}
+
+/* ---------- 全局尺寸密度：重设控件高度、文字基线与排版间距 ---------- */
+
+:root[data-size='sm'] {
+  --h-ctrl: 28px;
+  --h-ctrl-sm: 24px;
+  --h-ctrl-lg: 32px;
+  --h-row: 34px;
+  --fs-13: 12px;
+  --fs-14: 13px;
+  --sp-page: 12px;
+}
+
+:root[data-size='md'] {
+  --h-ctrl: 32px;
+  --h-ctrl-sm: 28px;
+  --h-ctrl-lg: 36px;
+  --h-row: 40px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --sp-page: 16px;
+}
+
+:root[data-size='lg'] {
+  --h-ctrl: 36px;
+  --h-ctrl-sm: 32px;
+  --h-ctrl-lg: 40px;
+  --h-row: 46px;
+  --fs-13: 14px;
+  --fs-14: 15px;
+  --sp-page: 20px;
+}
+
+/* ---------- 统一内边距设计规范（页面、页头、弹窗、菜单） ---------- */
+:root {
+  --page-margin: 16px;
+  --page-padding: 20px;
+  --header-padding: 20px;
+  --modal-padding: 20px;
+  --menu-padding: 12px;
+  /* 默认跟随主题：--bg-surface 随模式取值，避免深色/护眼下列出现纯白条（DOC-05 禁止 #fff 直用） */
+  --tab-bar-bg: var(--bg-surface);
+}
+
+[data-side-menu-item] {
+  padding-left: var(--menu-padding, 12px);
+  padding-right: var(--menu-padding, 12px);
+  padding-top: calc(var(--menu-padding, 12px) * 0.65);
+  padding-bottom: calc(var(--menu-padding, 12px) * 0.65);
+}
+
+[data-side-menu-item][data-nested='true'] {
+  padding-left: calc(var(--menu-padding, 12px) + 20px);
+}
+
+[data-dropdown-item] {
+  padding-left: var(--menu-padding, 12px);
+  padding-right: var(--menu-padding, 12px);
+  padding-top: calc(var(--menu-padding, 12px) * 0.55);
+  padding-bottom: calc(var(--menu-padding, 12px) * 0.55);
+}
+

@@ -1,0 +1,520 @@
+{
+  "screenList": {
+    "title": "Screens",
+    "createScreen": "New Screen",
+    "editScreen": "Edit Screen",
+    "createAndDesign": "Create & Open Designer",
+    "viewToggle": "Toggle view",
+    "viewCard": "Card view",
+    "viewTable": "Table view",
+    "searchNamePlaceholder": "Screen name",
+    "categoryPlaceholder": "e.g. Operations monitoring",
+    "categoryPlaceholderShort": "e.g. Sales",
+    "col": {
+      "canvas": "Canvas",
+      "widgets": "Widgets"
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "offline": "Offline"
+    },
+    "preset": {
+      "fhd": "1920 × 1080 (Full HD)",
+      "meeting": "1366 × 768 (Meeting screen)",
+      "ultrawide": "2560 × 1080 (Ultrawide)",
+      "fourK": "3840 × 2160 (4K)"
+    },
+    "fit": {
+      "scale": "Scale to fit",
+      "width": "Fit width",
+      "height": "Fit height",
+      "stretch": "Stretch to fill"
+    },
+    "theme": {
+      "dark": "Dark",
+      "light": "Light"
+    },
+    "field": {
+      "preset": "Size preset",
+      "width": "Width",
+      "height": "Height",
+      "bgColor": "Background color",
+      "fitMode": "Fit mode",
+      "fitModeHint": "How the canvas fills the screen when delivered",
+      "theme": "Theme",
+      "refreshInterval": "Refresh interval (seconds)",
+      "refreshIntervalHint": "0 means no auto refresh",
+      "thumb": "Thumbnail",
+      "thumbHint": "Card cover in lists; png / jpg / gif / webp, ≤5MB",
+      "tplName": "Template name"
+    },
+    "thumbPreviewAlt": "Thumbnail preview",
+    "noCover": "No cover",
+    "changeImage": "Change image",
+    "uploadImage": "Upload image",
+    "removeImage": "Remove",
+    "pendingThumb": "{{name}} (applied after save)",
+    "widgetCountSummary": "{{count}} widgets · {{time}}",
+    "openDesigner": "Open \"{{name}}\" in designer",
+    "moreActions": "More actions for \"{{name}}\"",
+    "empty": {
+      "title": "No screens yet",
+      "description": "Start from a blank canvas and drag widgets to build your dashboard"
+    },
+    "actions": {
+      "deliver": "Deliver",
+      "copyLink": "Copy delivery link",
+      "publish": "Publish",
+      "offline": "Take offline",
+      "backToDraft": "Back to draft",
+      "saveAsTemplate": "Save as template"
+    },
+    "saveAsTemplateTitle": "Save as template · {{name}}",
+    "saveAsTemplateBtn": "Save as template",
+    "tplNameDefault": "{{name}}-template",
+    "tplNamePlaceholder": "e.g. Sales dashboard template",
+    "copied": "Copied as \"{{name}}-copy\"",
+    "exported": "Exported \"{{name}}\"",
+    "imported": "Imported as \"{{name}}\"",
+    "linkCopied": "Delivery link copied to clipboard",
+    "published": "Screen published",
+    "offlined": "Screen taken offline",
+    "backToDraftDone": "Moved back to draft",
+    "created": "Screen created",
+    "updated": "Screen updated",
+    "deleted": "Screen deleted",
+    "savedAsTemplate": "Saved as template \"{{name}}\"",
+    "confirmDelete": {
+      "title": "Delete screen \"{{name}}\"",
+      "content": "{{count}} widgets will be deleted along with it"
+    },
+    "error": {
+      "nameRequired": "Please enter the screen name",
+      "sizeRequired": "Please enter the canvas width and height",
+      "create": "Failed to create",
+      "operation": "Operation failed",
+      "save": "Failed to save",
+      "copy": "Failed to copy",
+      "copyLink": "Copy failed, please copy manually",
+      "delete": "Failed to delete",
+      "export": "Failed to export",
+      "import": "Failed to import",
+      "invalidImportFile": "Invalid file format: missing version field (should be \"1\")",
+      "thumbType": "Only png / jpg / gif / webp images are supported",
+      "thumbSize": "Image cannot exceed 5MB",
+      "tplNameRequired": "Please enter the template name",
+      "saveTemplate": "Failed to save as template",
+      "publishTokenMissing": "This screen is not published yet. Publish it before copying the delivery link"
+    }
+  },
+  "datasource": {
+    "title": "Data Source Management",
+    "createDatasource": "New Data Source",
+    "editTitle": "Edit data source \"{{name}}\"",
+    "description": "A read-only account is recommended; all SQL executed by the platform is SELECT",
+    "searchNamePlaceholder": "Data source name",
+    "col": {
+      "type": "Type",
+      "target": "Connection target",
+      "datasets": "Datasets"
+    },
+    "actions": {
+      "test": "Test",
+      "testConnection": "Test connection"
+    },
+    "field": {
+      "type": "Type",
+      "typeHint": "Please re-enter connection info after switching type",
+      "baseUrlHint": "e.g. https://api.example.com or http://127.0.0.1:8080",
+      "tokenHintEdit": "Leave empty to keep the stored token; a Bearer auth header is injected automatically",
+      "tokenHintCreate": "Optional; automatically injects an Authorization: Bearer <Token> header",
+      "tokenPlaceholder": "Bearer Token or API Key",
+      "headers": "Default request headers (Headers)",
+      "headersHint": "JSON format, e.g. {\"Accept\": \"application/json\"}",
+      "file": "Database file",
+      "fileHint": "Path relative to the backend working directory, e.g. data/demo.db",
+      "host": "Host",
+      "port": "Port",
+      "username": "Username",
+      "password": "Password",
+      "passwordEditHint": "Leave empty to keep the stored password",
+      "database": "Database",
+      "schemaHint": "Usually left empty",
+      "extraParams": "Extra parameters",
+      "extraParamsHint": "e.g. charset=utf8mb4&parseTime=True"
+    },
+    "validation": {
+      "name": "Name is required",
+      "filePath": "File path is required",
+      "baseUrl": "Base URL is required",
+      "host": "Host is required",
+      "port": "Port is required",
+      "username": "Username is required",
+      "database": "Database name is required",
+      "password": "Password is required"
+    },
+    "testing": "Testing connection…",
+    "testSuccess": "\"{{name}}\" connected successfully · {{ms}}ms",
+    "testFailed": "\"{{name}}\" connection failed: {{reason}}",
+    "connectSuccess": "Connected successfully · {{ms}}ms{{info}}",
+    "connectFailed": "Connection failed: {{reason}}",
+    "unknownReason": "Unknown reason",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "saved": "Data source saved",
+    "created": "Data source created",
+    "deleted": "Data source deleted",
+    "refUnknown": "some",
+    "confirmDelete": {
+      "title": "Delete data source \"{{name}}\"",
+      "referenced": "This data source is referenced by {{count}} datasets; deletion will be rejected first",
+      "content": "Datasets depending on it will no longer be able to fetch data"
+    },
+    "error": {
+      "save": "Failed to save",
+      "test": "Test failed",
+      "operation": "Operation failed",
+      "referenced": "Delete failed: referenced by {{count}} datasets, please resolve them first",
+      "delete": "Failed to delete"
+    }
+  },
+  "dataset": {
+    "title": "Datasets",
+    "createDataset": "New Dataset",
+    "searchNamePlaceholder": "Dataset name",
+    "col": {
+      "datasource": "Data source",
+      "params": "Params",
+      "fields": "Fields"
+    },
+    "paramCount": "{{count}} items",
+    "fieldCount": "{{count}} columns",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "deleted": "Dataset deleted",
+    "refUnknown": "some",
+    "confirmDelete": {
+      "title": "Delete dataset \"{{name}}\"",
+      "content": "Widgets referencing it will no longer fetch data. Please unbind them in screens first"
+    },
+    "empty": {
+      "title": "No datasets yet",
+      "description": "A dataset is a read-only SQL statement, the data source for screen widgets"
+    },
+    "error": {
+      "referenced": "Delete failed: referenced by {{count}} widgets",
+      "delete": "Failed to delete",
+      "operation": "Operation failed"
+    }
+  },
+  "datasetEdit": {
+    "createTitle": "New Dataset",
+    "editTitle": "Edit dataset \"{{name}}\"",
+    "runDebug": "Run debug (Run)",
+    "runTest": "Run test",
+    "analyzeFields": "Analyze fields",
+    "section": {
+      "script": "JavaScript script",
+      "http": "API request config (URL / JSON)",
+      "sql": "SQL statement"
+    },
+    "insertTemplate": "+ Insert script template",
+    "templateInserted": "Template inserted: \"{{name}}\"",
+    "tpl": {
+      "mockTrend": "1. Mock monthly trend data",
+      "httpApi": "2. External HTTP API request & cleansing",
+      "aggregate": "3. Multi-category aggregation & ratio",
+      "singleObject": "4. Return a single object (metric card)",
+      "dbQuery": "5. Query a database data source (db.query)"
+    },
+    "hint": {
+      "script": "Supports ES5.1+ / http.get / db.query / console.log; can return arrays or objects",
+      "http": "Supports relative paths like /v1/xxx?city=:city or JSON request config",
+      "sql": "Only a single SELECT / WITH is allowed; :name is a parameter placeholder"
+    },
+    "scriptPlaceholder": "// Supports returning an array of objects / a single object / a 2D array / db.query, for example:\nconst base = Number(params.base || 100);\nreturn [\n  { name: 'East', value: base * 2 },\n  { name: 'North', value: base * 1.5 }\n];\n\n// Example of returning a single object (metric card):\n// return { title: 'Total sales', value: base * 100 };\n\n// Example of querying a database data source:\n// const r = db.query(2, 'SELECT month, amount FROM sales WHERE year = :year', { year: 2026 });\n// return r.rows;",
+    "httpPlaceholder": "/v1/sales/overview?year=:year\n\n// Or JSON format:\n{\n  \"url\": \"/v1/sales/overview?year=:year\",\n  \"method\": \"GET\",\n  \"dataPath\": \"data.list\"\n}",
+    "sqlPlaceholder": "SELECT year, amount\nFROM sales\nWHERE year = :year",
+    "consoleOutput": "Console output",
+    "logCount": "{{count}} logs",
+    "fieldsTitle": "Fields",
+    "fieldsTitleWithCount": "Fields ({{count}})",
+    "fieldsHint": "Saved as-is on submit; used for widget field mapping",
+    "noFields": "No fields yet · Click \"{{action}}\" to infer them",
+    "previewTitle": "Data preview & test results",
+    "previewHint": "Up to 50 rows",
+    "emptyResult": "Query result is empty",
+    "previewEmpty": {
+      "script": "Click \"Run debug\" at the top right to execute the script and view results",
+      "preview": "Click \"Preview\" at the top right to view the first 50 rows"
+    },
+    "basicInfo": "Basic info",
+    "namePlaceholder": "e.g. Monthly sales",
+    "field": {
+      "datasource": "Data source"
+    },
+    "datasourcePlaceholder": "Select a data source",
+    "remarkPlaceholder": "Optional",
+    "paramsTitle": "Declared params",
+    "paramsHint": "Readable in the script via params.name",
+    "addParam": "+ Add",
+    "noParams": "No params · The script can generate data on its own",
+    "paramNamePlaceholder": "Param name (English)",
+    "paramLabelPlaceholder": "Display label",
+    "paramDefaultPlaceholder": "Default value",
+    "requiredLabel": "Required",
+    "required": {
+      "name": "Name",
+      "datasource": "Data source",
+      "script": "Script code"
+    },
+    "testSuccess": "Executed successfully ({{ms}}ms)",
+    "fieldsDetected": "Detected {{count}} fields",
+    "saved": "Dataset saved",
+    "created": "Dataset created",
+    "error": {
+      "selectDatasource": "Please select a data source first",
+      "scriptRequired": "Please enter the script code",
+      "sqlRequired": "Please enter SQL",
+      "analyze": "Failed to analyze fields",
+      "scriptRun": "Script execution error",
+      "run": "Execution failed",
+      "missingParams": "Required params missing: {{names}}",
+      "fillRequired": "Please fill in: {{names}}",
+      "preview": "Preview failed",
+      "save": "Failed to save"
+    }
+  },
+  "template": {
+    "title": "Template Management",
+    "description": "Turn screens into reusable templates, or create new screens from templates in one click",
+    "viewToggle": "Toggle view",
+    "viewCard": "Card view",
+    "viewTable": "Table view",
+    "searchNamePlaceholder": "Template name",
+    "theme": {
+      "dark": "Dark",
+      "light": "Light"
+    },
+    "col": {
+      "theme": "Theme",
+      "canvas": "Canvas",
+      "widgets": "Widgets"
+    },
+    "createScreen": "Create screen",
+    "moreActions": "More actions for \"{{name}}\"",
+    "previewAria": "Preview \"{{name}}\"",
+    "previewTitle": "Preview · {{name}}",
+    "useThisTemplate": "Create screen from this template",
+    "useTemplateTitle": "New screen from template",
+    "createAndDesign": "Create & Open Designer",
+    "field": {
+      "newName": "New screen name"
+    },
+    "newNamePlaceholder": "e.g. Sales screen 01",
+    "newNameDefault": "{{name}}-new",
+    "uncategorized": "Uncategorized",
+    "cardMeta": "{{category}} · {{count}} widgets · {{time}}",
+    "created": "Screen \"{{name}}\" created from template",
+    "deleted": "Template deleted",
+    "empty": {
+      "title": "No templates yet",
+      "description": "Click \"Save as template\" in the screen list to collect reusable screens here"
+    },
+    "confirmDelete": {
+      "title": "Delete template \"{{name}}\"",
+      "content": "The template snapshot will be removed; screens already created from it are unaffected"
+    },
+    "error": {
+      "load": "Failed to load template",
+      "nameRequired": "Please enter the new screen name",
+      "create": "Failed to create screen",
+      "delete": "Failed to delete"
+    }
+  },
+  "composite": {
+    "title": "Composite Management",
+    "description": "Manage reusable multi-widget snippets; dropping one onto the canvas places the whole group",
+    "viewToggle": "Toggle view",
+    "viewCard": "Card view",
+    "viewTable": "Table view",
+    "searchNamePlaceholder": "Composite name",
+    "col": {
+      "bbox": "Bounding box",
+      "widgets": "Widgets"
+    },
+    "rename": "Rename",
+    "moreActions": "More actions for \"{{name}}\"",
+    "previewAria": "Preview \"{{name}}\"",
+    "previewTitle": "Preview · {{name}}",
+    "editTitle": "Edit composite",
+    "field": {
+      "name": "Composite name"
+    },
+    "categoryPlaceholder": "e.g. Metrics",
+    "uncategorized": "Uncategorized",
+    "cardMeta": "{{category}} · {{count}} widgets · {{time}}",
+    "updated": "Composite updated",
+    "deleted": "Composite deleted",
+    "empty": {
+      "title": "No composites yet",
+      "description": "Multi-select widgets in the designer and click \"Save as composite\" to collect reusable snippets"
+    },
+    "confirmDelete": {
+      "title": "Delete composite \"{{name}}\"",
+      "content": "The composite definition will be removed; widgets already dropped onto canvases are unaffected"
+    },
+    "error": {
+      "load": "Failed to load composite",
+      "nameRequired": "Please enter the composite name",
+      "save": "Failed to save",
+      "delete": "Failed to delete"
+    }
+  },
+  "announce": {
+    "title": "Announcement Management",
+    "description": "Publish scrolling notice bars for delivered screens; after publishing they are pushed automatically to selected screens without refresh",
+    "createAnnouncement": "New Announcement",
+    "editTitle": "Edit announcement",
+    "publish": "Publish",
+    "statusAll": "All statuses",
+    "statusDisabled": "Disabled",
+    "searchTitlePlaceholder": "Announcement title",
+    "field": {
+      "title": "Announcement title",
+      "content": "Scrolling content",
+      "scope": "Display scope",
+      "position": "Position",
+      "screens": "Select screens",
+      "bgColor": "Background color",
+      "textColor": "Text color",
+      "fontSize": "Font size ({{size}}px)",
+      "speed": "Seconds per scroll cycle ({{speed}}s)",
+      "startAt": "Start time (empty = immediately)",
+      "endAt": "End time (empty = forever)",
+      "sort": "Display order (smaller first)"
+    },
+    "titlePlaceholder": "e.g. System maintenance notice",
+    "contentPlaceholder": "Text to scroll on screens; keep it within 200 characters",
+    "scopeAll": "All screens",
+    "scopeSpecifiedRadio": "Specified screens",
+    "scopeSpecified": "{{count}} specified screens",
+    "positionTop": "Top of canvas",
+    "positionBottom": "Bottom of canvas",
+    "noScreens": "No screens available",
+    "selectedCount": "{{count}} selected",
+    "col": {
+      "title": "Title",
+      "content": "Content",
+      "scope": "Display scope",
+      "position": "Position",
+      "window": "Active period"
+    },
+    "positionTopShort": "Top",
+    "positionBottomShort": "Bottom",
+    "alwaysActive": "Always active",
+    "untilNow": "Present",
+    "noLimit": "No limit",
+    "statusActive": "Active",
+    "statusInactive": "Disabled",
+    "moreActions": "More actions for \"{{name}}\"",
+    "updated": "Announcement updated; it will take effect on delivered pages automatically",
+    "published": "Announcement published; it will take effect on delivered pages automatically",
+    "enabled": "Announcement enabled",
+    "disabled": "Announcement disabled",
+    "deleted": "Announcement deleted",
+    "empty": {
+      "title": "No announcements yet",
+      "description": "After creating an announcement and selecting screens, a scrolling bar will appear automatically on delivered pages"
+    },
+    "confirmDelete": {
+      "title": "Delete announcement \"{{name}}\"",
+      "content": "The scrolling bar on delivered pages will disappear automatically"
+    },
+    "error": {
+      "loadScreens": "Failed to load screen list",
+      "titleRequired": "Please enter the announcement title",
+      "contentRequired": "Please enter the announcement content",
+      "screenRequired": "Please select at least 1 screen for the specified-scope mode",
+      "timeRange": "End time cannot be earlier than start time",
+      "save": "Failed to save",
+      "operation": "Operation failed",
+      "delete": "Failed to delete"
+    }
+  },
+  "asset": {
+    "title": "Asset Management",
+    "description": "Manage images, videos and audio used by screens; accessible directly via URL after upload",
+    "uploadAsset": "Upload asset",
+    "viewToggle": "Toggle view",
+    "viewCard": "Card view",
+    "viewTable": "Table view",
+    "searchNamePlaceholder": "Asset name",
+    "kindAll": "All types",
+    "kind": {
+      "image": "Image",
+      "video": "Video",
+      "audio": "Audio"
+    },
+    "col": {
+      "kind": "Type",
+      "size": "Size",
+      "uploadedAt": "Uploaded at"
+    },
+    "copyUrl": "Copy URL",
+    "clickToCopyUrl": "Click to copy URL",
+    "urlCopied": "URL copied",
+    "copyFailedManual": "Copy failed, please copy manually: {{url}}",
+    "uploaded": "\"{{name}}\" uploaded",
+    "renamed": "Asset renamed",
+    "rename": "Rename",
+    "renameTitle": "Rename asset",
+    "field": {
+      "name": "Asset name"
+    },
+    "previewTitle": "Preview · {{name}}",
+    "previewAria": "Preview \"{{name}}\"",
+    "moreActions": "More actions for \"{{name}}\"",
+    "deleted": "Asset deleted",
+    "empty": {
+      "title": "No assets yet",
+      "description": "After uploading images / videos / audio, pick them from the image and video widgets or the canvas background in the designer"
+    },
+    "confirmDelete": {
+      "title": "Delete asset \"{{name}}\"",
+      "content": "The record and file on disk will be removed; screens referencing this URL will break. Please check references first"
+    },
+    "error": {
+      "unsupportedType": "Only images (png/jpg/gif/webp), videos (mp4/webm) and audio (mp3/wav/ogg) are supported",
+      "tooLarge": "File exceeds the {{size}} limit",
+      "upload": "Upload failed",
+      "nameRequired": "Please enter the asset name",
+      "rename": "Rename failed",
+      "delete": "Failed to delete"
+    }
+  },
+  "screenView": {
+    "loading": "Loading screen data...",
+    "backToDesigner": "Back to designer",
+    "retry": "Retry",
+    "backToList": "Back to screens",
+    "refresh": "Refresh",
+    "refreshData": "Refresh data",
+    "fullscreen": "Fullscreen",
+    "fullscreenTitle": "Fullscreen (F11)",
+    "exitFullscreen": "Exit fullscreen",
+    "hideToolbar": "Hide toolbar",
+    "announcement": "Announcements",
+    "error": {
+      "invalidId": "Invalid screen identifier",
+      "loadFailed": "Failed to load the screen",
+      "loadFailedDetail": "Failed to load the screen. Check the network or contact the administrator",
+      "title": "Screen failed to load",
+      "unpublishedTitle": "Screen is not published yet",
+      "unpublishedDesc": "This screen is still a draft or offline. Only published screens can be displayed.",
+      "linkInvalidTitle": "Delivery link is invalid or offline",
+      "linkInvalidDesc": "The token in this delivery link is invalid, or the screen has gone offline. Ask the screen administrator for a new delivery link."
+    }
+  }
+}

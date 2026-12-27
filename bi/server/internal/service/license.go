@@ -1,0 +1,322 @@
+package service
+
+import (
+	"context"
+	"crypto/ed25519"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+	"fmt"
+	"net"
+	"os"
+	"sync"
+	"time"
+
+	"bi/internal/bizcode"
+	"kama/backend/pkg/errcode"
+	"kama/backend/pkg/license"
+)
+
+const (
+	licenseTokenKey = "license.token"
+	licensePubKey   = "license.publicKey"
+)
+
+// BI 自有配额键，与 license-registry.json 的 quotaDefs 一一对应。
+// 这些键属于 BI 产品而不是共享内核：内核（kama/backend/pkg/license）不内置任何产品的
+// 白名单，产品差异全部由注册文件声明。展示侧裁剪（quota.ClipPage）直接按字符串键取生效配额。
+const (
+	quotaKeyScreen       = "screen"
+	quotaKeyTemplate     = "template"
+	quotaKeyComposite    = "composite"
+	quotaKeyDatasource   = "datasource"
+	quotaKeyDataset      = "dataset"
+	quotaKeyAnnouncement = "announcement"
+)
+
+// LicenseStatus 是授权管理页所需的全量视图。
+type LicenseStatus struct {
+	Valid       bool           `json:"valid"`
+	Edition     string         `json:"edition,omitempty"`
+	EditionName string         `json:"editionName,omitempty"`
+	LicenseID   string         `json:"licenseId,omitempty"`
+	Licensee    string         `json:"licensee,omitempty"`
+	IssuedAt    *time.Time     `json:"issuedAt,omitempty"`
+	ExpiresAt   *time.Time     `json:"expiresAt,omitempty"`
+	Expired     bool           `json:"expired"`
+	Quotas      map[string]int `json:"quotas,omitempty"`
+	Features    []string       `json:"features,omitempty"`
+	Fingerprint string         `json:"fingerprint,omitempty"`
+	PublicKey   string         `json:"publicKey,omitempty"`
+	KeyFP       string         `json:"keyFingerprint,omitempty"`
+	KeyExists   bool           `json:"keyExists"`
+	Token       string         `json:"token,omitempty"`
+	Message     string         `json:"message,omitempty"`
+}
+
+// LicenseService 负责授权文件的验签、存储与状态查询，以及机器指纹生成。
+type LicenseService struct {
+	settings SettingStore
+	pubKey   string // 内嵌默认公钥（base64），来自配置
+	system   string // 本系统标识（来自 license-registry.json）；空 = 未加载注册文件，跳过 system 匹配
+
+	mu      sync.Mutex
+	cached  *LicenseStatus
+	cacheAt time.Time
+}
+
+func NewLicenseService(settings SettingStore, pubKey, system string) *LicenseService {
+	return &LicenseService{settings: settings, pubKey: pubKey, system: system}
+}
+
+// GetStatus 返回当前授权状态（优先从缓存读取，60s 过期）。
+func (s *LicenseService) GetStatus(ctx context.Context) (*LicenseStatus, error) {
+	s.mu.Lock()
+	if s.cached != nil && time.Since(s.cacheAt) < 60*time.Second {
+		st := *s.cached
+		s.mu.Unlock()
+		return &st, nil
+	}
+	s.mu.Unlock()
+
+	st, err := s.buildStatus(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	s.mu.Lock()
+	s.cached = st
+	s.cacheAt = time.Now()
+	s.mu.Unlock()
+	return st, nil
+}
+
+// InvalidateCache 强制刷新缓存（导入/换钥后调用）。
+func (s *LicenseService) InvalidateCache() {
+	s.mu.Lock()
+	s.cached = nil
+	s.mu.Unlock()
+}
+
+// buildStatus 从 DB 读取授权令牌并验签，构造完整状态。
+func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error) {
+	st := &LicenseStatus{}
+
+	// 读取公钥
+	pubRaw, err := s.resolvePublicKey(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if pubRaw != "" {
+		st.PublicKey = pubRaw
+		pubBytes, err := base64.StdEncoding.DecodeString(pubRaw)
+		if err == nil {
+			st.KeyFP = shortFingerprint(pubBytes)
+			st.KeyExists = true
+		}
+	}
+
+	// 读取授权令牌
+	token, err := s.settings.GetByKey(ctx, licenseTokenKey)
+	if err != nil || token == nil || token.Value == "" {
+		st.Message = "未导入授权文件，请先激活授权"
+		st.Fingerprint = machineFingerprint()
+		return st, nil
+	}
+	st.Token = token.Value
+
+	// 验签
+	pubBytes, err := base64.StdEncoding.DecodeString(pubRaw)
+	if err != nil {
+		st.Message = "公钥配置异常，无法验签"
+		st.Fingerprint = machineFingerprint()
+		return st, nil
+	}
+	pub := ed25519.PublicKey(pubBytes)
+
+	payload, err := license.Verify(pub, token.Value)
+	if err != nil {
+		st.Message = "授权文件验签失败，请重新导入"
+		st.Fingerprint = machineFingerprint()
+		return st, nil
+	}
+
+	// 系统标识匹配：载荷显式指定了其他系统 → 本系统不可用（防误导入他系统授权）。
+	if msg := s.systemMismatch(payload.System); msg != "" {
+		st.Message = msg
+		st.Fingerprint = machineFingerprint()
+		return st, nil
+	}
+
+	// 填充状态
+	st.Valid = true
+	st.Edition = payload.Edition
+	st.EditionName = license.EditionName(payload.Edition)
+	st.LicenseID = payload.LicenseID
+	st.Licensee = payload.Licensee
+	st.IssuedAt = &payload.IssuedAt
+	st.ExpiresAt = payload.ExpiresAt
+	st.Quotas = payload.Quotas
+	st.Features = payload.Features
+	st.Fingerprint = machineFingerprint()
+
+	if payload.ExpiresAt != nil && payload.ExpiresAt.Before(time.Now()) {
+		st.Expired = true
+		st.Valid = false
+		st.Message = "授权已过期，请联系供应商续期"
+		return st, nil
+	}
+
+	st.Message = fmt.Sprintf("授权有效，%s | %s", license.EditionName(payload.Edition), payload.LicenseID)
+	return st, nil
+}
+
+// Import 验签并存储授权文件。
+func (s *LicenseService) Import(ctx context.Context, token string) (*LicenseStatus, error) {
+	// 先解析公钥
+	pubRaw, err := s.resolvePublicKey(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if pubRaw == "" {
+		return nil, errcode.New(errcode.B0100, errcode.WithMsg("未配置 Ed25519 公钥，无法验签"))
+	}
+	pubBytes, err := base64.StdEncoding.DecodeString(pubRaw)
+	if err != nil {
+		return nil, errcode.New(errcode.B0100, errcode.WithMsg("公钥配置异常，不是合法 base64"))
+	}
+
+	// 验签
+	payload, err := license.Verify(ed25519.PublicKey(pubBytes), token)
+	if err != nil {
+		return nil, errcode.New(errcode.B0100, errcode.WithMsg("授权文件验签失败: "+err.Error()))
+	}
+
+	// 系统标识匹配：载荷显式指定了其他系统 → 拒绝导入（防误导入他系统授权）。
+	if msg := s.systemMismatch(payload.System); msg != "" {
+		return nil, errcode.New(errcode.B0100, errcode.WithMsg(msg))
+	}
+
+	// 检查过期
+	if payload.ExpiresAt != nil && payload.ExpiresAt.Before(time.Now()) {
+		return nil, errcode.New(errcode.B0100, errcode.WithMsg("授权文件已过期，无法导入"))
+	}
+
+	// 写入 DB
+	err = s.settings.SaveMap(ctx, map[string]string{licenseTokenKey: token})
+	if err != nil {
+		return nil, errcode.New(errcode.B0100, errcode.WithMsg("存储授权文件失败"), errcode.WithCause(err))
+	}
+
+	s.InvalidateCache()
+
+	// 返回状态
+	status, err := s.buildStatus(ctx)
+	if err != nil {
+		return nil, err
+	}
+	status.Fingerprint = machineFingerprint()
+	return status, nil
+}
+
+// resolvePublicKey 返回公钥 base64：优先 DB 设置，降级到内嵌默认值。
+func (s *LicenseService) resolvePublicKey(ctx context.Context) (string, error) {
+	// 从 DB 读取
+	if s.settings != nil {
+		st, err := s.settings.GetByKey(ctx, licensePubKey)
+		if err == nil && st != nil && st.Value != "" {
+			return st.Value, nil
+		}
+	}
+	// 降级到内嵌默认值
+	if s.pubKey != "" {
+		return s.pubKey, nil
+	}
+	return "", nil
+}
+
+// UpdatePublicKey 更新公钥到 DB 设置。
+func (s *LicenseService) UpdatePublicKey(ctx context.Context, key string) error {
+	// 校验 base64 解码
+	raw, err := base64.StdEncoding.DecodeString(key)
+	if err != nil {
+		return errcode.New(errcode.B0100, errcode.WithMsg("公钥不是合法 base64 编码"))
+	}
+	if len(raw) != ed25519.PublicKeySize {
+		return errcode.New(errcode.B0100, errcode.WithMsg(fmt.Sprintf("公钥长度 %d 字节，Ed25519 需要 %d 字节", len(raw), ed25519.PublicKeySize)))
+	}
+	err = s.settings.SaveMap(ctx, map[string]string{licensePubKey: key})
+	if err != nil {
+		return errcode.New(errcode.B0100, errcode.WithMsg("存储公钥失败"), errcode.WithCause(err))
+	}
+	s.InvalidateCache()
+	return nil
+}
+
+// systemMismatch 校验载荷 system 字段与本系统标识是否匹配：
+//   - 载荷省略 system = 通用授权，任何系统可导入；
+//   - 本系统未加载注册文件（system 为空）= 降级模式，跳过匹配；
+//   - 两者均非空且不一致 → 返回提示消息，否则返回空串。
+func (s *LicenseService) systemMismatch(payloadSystem string) string {
+	if payloadSystem == "" || s.system == "" || payloadSystem == s.system {
+		return ""
+	}
+	return fmt.Sprintf("授权文件目标系统 %q 与本系统 %q 不匹配，禁止导入", payloadSystem, s.system)
+}
+
+// MachineFingerprint 返回本机机器指纹（32 位 hex）。
+func (s *LicenseService) MachineFingerprint() string {
+	return machineFingerprint()
+}
+
+// CheckQuota 检查指定配额键是否已达上限。
+// key 为配额键名（如 "screen"、"template"），current 为当前已使用数量。
+// 配额 -1 表示无限，不限制；未覆盖的配额键也不限制。
+func (s *LicenseService) CheckQuota(ctx context.Context, key string, current int64) error {
+	status, err := s.GetStatus(ctx)
+	if err != nil {
+		return err
+	}
+	if !status.Valid {
+		return errcode.New(errcode.B0520, errcode.WithMsg("没有有效的授权，无法操作"))
+	}
+	limit, ok := status.Quotas[key]
+	if !ok {
+		return nil // 未覆盖的配额键不限制
+	}
+	if limit == -1 {
+		return nil // -1 表示无限
+	}
+	if int64(limit) > 0 && current >= int64(limit) {
+		return errcode.New(bizcode.B0540, errcode.WithMsg(fmt.Sprintf("超出授权配额限制：%s 上限为 %d，当前 %d", key, limit, current)))
+	}
+	return nil
+}
+
+// machineFingerprint 生成机器指纹：对 MAC 地址 + 主机名做 SHA-256，取前 16 字节。
+func machineFingerprint() string {
+	hostname, _ := os.Hostname()
+	mac := machineMAC()
+	h := sha256.Sum256([]byte(mac + "|" + hostname))
+	return hex.EncodeToString(h[:16])
+}
+
+// machineMAC 返回第一个非回环网卡的 MAC 地址字符串。
+func machineMAC() string {
+	ifaces, err := net.Interfaces()
+	if err != nil {
+		return "unknown"
+	}
+	for _, iface := range ifaces {
+		if iface.Flags&net.FlagLoopback == 0 && len(iface.HardwareAddr) > 0 {
+			return iface.HardwareAddr.String()
+		}
+	}
+	return "unknown"
+}
+
+// shortFingerprint 计算公钥 SHA-256 前 8 字节的 hex 指纹（与 license 签发端口径一致）。
+func shortFingerprint(pub []byte) string {
+	sum := sha256.Sum256(pub)
+	return hex.EncodeToString(sum[:8])
+}

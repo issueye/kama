@@ -1,0 +1,5 @@
+/keys/
+/server/keys/
+*.key
+bin/
+data/

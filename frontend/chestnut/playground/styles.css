@@ -1,0 +1,16 @@
+/*
+ * 演示站自身样式：只负责宿主职责（body 底色/字体），组件样式全部来自 chestnut。
+ */
+body {
+  margin: 0;
+  height: 100vh;
+  font-family: var(--font-sans);
+  font-size: var(--fs-14);
+  line-height: 22px;
+  background: rgb(var(--bg-canvas));
+  color: rgb(var(--text-primary));
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color var(--dur-3) var(--ease-out),
+    color var(--dur-3) var(--ease-out);
+}

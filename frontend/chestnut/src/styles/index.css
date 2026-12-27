@@ -1,0 +1,17 @@
+/*
+ * Chestnut UI 样式入口（构建产物 dist/chestnut.css）。
+ *
+ * 消费方式：应用入口处 `import 'chestnut/styles.css'` 一次即可。
+ * 产物包含三部分：
+ *   1. tokens.css —— 设计 token（明暗模式 × 三品牌色，CSS 变量）；
+ *   2. base.css   —— 组件渲染所需的最小基线（无 preflight）；
+ *   3. Tailwind utilities —— 仅产出库源码实际引用的语义工具类。
+ * 宿主应用若自己也在用 Tailwind，可直接把本库 src/ 加进 content 扫描，
+ * 跳过 chestnut.css 以避免重复产物（二选一即可）。
+ */
+
+@import './tokens.css';
+@import './appearance.css';
+@import './base.css';
+
+@tailwind utilities;

@@ -1,0 +1,289 @@
+/*
+ * 外观扩展变量层（主题设置抽屉：色彩预设 × 圆角 × 字体）。
+ * 与 chestnut/src/styles/appearance.css 同源；本仓库不引 chestnut/styles.css
+ * （走自己的 Tailwind 产物），变量层按原样引入一次。
+ * 主题状态由 chestnut/theme.ts 落到 <html data-palette data-radius data-font>。
+ * 必须排在 tokens.css 之后（main.tsx 先引 tokens.css 再引本文件），
+ * 否则 [data-palette] 的 --b-* 重定向会被 tokens.css 的 [data-brand] 规则盖掉。
+ */
+@import '../../../../frontend/chestnut/src/styles/appearance.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * 全局样式基线（DOC-05）。
+ * 色值一律来自 tokens.css 的变量；本文件不得出现裸 hex。
+ * 大屏（data-scope="screen"）的视觉写在 editor/ 内部，禁止污染全局。
+ */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--fs-14);
+    line-height: 22px;
+    background: rgb(var(--bg-canvas));
+    color: rgb(var(--text-primary));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* 主题切换过渡改由下方 .theme-transition 规则统一承担（原先只给 body 做过渡，
+       卡片底、次级文字色这些元素自身的颜色仍会硬切，且时长/曲线不符 §11）。 */
+  }
+
+  h1, h2, h3, h4, h5, h6, p, figure {
+    margin: 0;
+  }
+
+  button, input, textarea, select {
+    font: inherit;
+    color: inherit;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* 表格与指标数字列对齐（§7.1） */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: rgb(var(--b-200));
+    color: rgb(var(--text-primary));
+  }
+
+  /* 滚动条跟随主题：暗色下用 --scrollbar（深灰蓝），浅色下用冷灰 */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--scrollbar)) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--scrollbar));
+    border-radius: var(--r-full);
+  }
+
+  /*
+   * 隐藏滚动条但保留滚动能力（横向溢出的页签条等）。
+   * 同 .theme-transition：本仓库不引 chestnut/styles.css，这条不会随组件库进来，
+   * 必须与 frontend/chestnut/src/styles/base.css 的同名规则保持同步。
+   * 组件侧另有内联 scrollbar-width: none 兜底，这里主要为旧版 WebKit 补伪元素。
+   */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* 键盘可达性：只在 focus-visible 时画品牌环（§9.2） */
+  :focus-visible {
+    outline: 2px solid var(--brand-ring);
+    outline-offset: 1px;
+  }
+
+  /* 表单控件的原生日历/下拉箭头跟随明暗，否则暗色下是白底小图标 */
+  input[type='date'],
+  input[type='time'] {
+    color-scheme: inherit;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  /* 卡片：容器靠边框分层，只在浮起层用阴影（§9.5） */
+  .admin-card {
+    @apply rounded-lg border border-line bg-surface;
+  }
+
+  .admin-row-hover {
+    @apply transition-colors duration-150 hover:bg-hover;
+  }
+
+  /* 大屏装饰动语原语：只由 editor/ 组件按类名引用 */
+  .bi-anim-flow {
+    @apply animate-flow;
+  }
+  .bi-anim-pulse-slow {
+    @apply animate-pulse-slow;
+  }
+  .bi-anim-scan {
+    @apply animate-scan;
+  }
+}
+
+/*
+ * 明暗 / 品牌切换过渡（DOC-05 §9.12、§11「主题切换 180ms / --ease-in-out」）。
+ *
+ * chestnut 在切换瞬间给 <html> 挂 .theme-transition，约 180ms 后摘掉，
+ * 因此这条规则只在切换窗口内生效，不干扰 hover 等常态过渡。
+ * 本仓库不引 chestnut/styles.css（走自己的 Tailwind 产物，见 tailwind.config.js 的 content），
+ * 所以这段必须与 frontend/chestnut/src/styles/base.css 保持同步。
+ *
+ * 为什么用 !important：组件（含 chestnut）普遍自带 `transition-colors duration-150`，
+ * 不加 !important 会被它们压过，表现为一部分元素渐变、一部分硬切。
+ *
+ * 为什么只列这三个属性：transform / box-shadow 一旦写进 transition-property，
+ * 下拉、弹窗、抽屉的入场会被替换成配色过渡，浮层变成"瞬间出现、没有动画"
+ * ——正是 §9.12 明令禁止的那条。
+ */
+:root {
+  --theme-transition-ms: var(--dur-2); /* 180ms，时长取 token 不写死 */
+}
+
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition-property: background-color, color, border-color !important;
+  transition-duration: var(--theme-transition-ms) !important;
+  transition-timing-function: var(--ease-in-out) !important;
+  transition-delay: 0s !important;
+}
+
+/* 动效可关闭（§11）：设计器拖拽与大面积动画在晕动场景下必须能停 */
+@media (prefers-reduced-motion: reduce) {
+  /* 主题切换过渡同样要停。这里压变量而不是再写一条 !important：
+     `html.theme-transition *` 比 `*` 更具体，同等重要性下比的是特异性，压不住。 */
+  :root {
+    --theme-transition-ms: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 大屏边框组件的流动线（DOC-03 §7.4：@keyframes 放在样式层，避免 JS 动画掉帧） */
+@keyframes bi-flow {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* 激光扫描动画 */
+@keyframes bi-scan {
+  0% {
+    top: 0%;
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    top: 98%;
+    opacity: 0.2;
+  }
+}
+
+/* 呼吸微光动画（边框组件 breath） */
+@keyframes bi-breath {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* 光圈旋转动画（边框组件 rotate） */
+@keyframes bi-rotate {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* 条纹滚动动画（装饰条纹组件 flow）：位移距离由元素上的 --deco-slide（= 一个纹理周期）提供 */
+@keyframes bi-slide {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: var(--deco-slide, 32px) 0;
+  }
+}
+
+/* 线条装饰组件（line-decor）流光/箭头组翻滚：位移按元素自身尺寸百分比（元素占容器 30%，
+   -110% 起步完全出画、400% 收尾完全出画），任意容器尺寸无缝循环，无需感知像素宽度 */
+@keyframes bi-line-x {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(400%);
+  }
+}
+
+@keyframes bi-line-y {
+  from {
+    transform: translateY(-110%);
+  }
+  to {
+    transform: translateY(400%);
+  }
+}
+
+/* 线条装饰组件（line-decor）虚线行军 / 渐变翻滚：位移一个纹理周期（--line-march）无缝循环 */
+@keyframes bi-line-march-x {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: var(--line-march, 24px) 0;
+  }
+}
+
+@keyframes bi-line-march-y {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 var(--line-march, 24px);
+  }
+}
+
+/* 线条装饰组件（line-decor）波浪行军虚线：dasharray 周期 16，位移两个周期后无缝循环 */
+@keyframes bi-line-dash {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -32;
+  }
+}

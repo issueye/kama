@@ -1,0 +1,392 @@
+{
+  "user": {
+    "title": "用户管理",
+    "createUser": "新建用户",
+    "columns": {
+      "username": "用户名",
+      "nickname": "昵称",
+      "roles": "角色",
+      "dept": "部门",
+      "email": "邮箱",
+      "phone": "手机号",
+      "lastLogin": "最近登录"
+    },
+    "filter": {
+      "allDepts": "全部部门",
+      "unassigned": "未分配"
+    },
+    "actions": {
+      "resetPassword": "重置密码"
+    },
+    "validation": {
+      "usernameRequired": "用户名必填",
+      "passwordRequired": "初始口令必填"
+    },
+    "toast": {
+      "saved": "用户已保存",
+      "created": "用户已创建",
+      "deleted": "用户已删除",
+      "enabled": "已启用",
+      "disabled": "已禁用",
+      "resetRequired": "请输入新口令",
+      "resetSuccess": "口令已重置",
+      "resetFailed": "重置失败"
+    },
+    "confirm": {
+      "deleteTitle": "删除用户「{{name}}」",
+      "deleteContent": "删除后该用户无法登录，界面上不再可见"
+    },
+    "modal": {
+      "editTitle": "编辑用户「{{name}}」",
+      "resetTitle": "重置「{{name}}」的口令",
+      "resetTitleFallback": "重置口令",
+      "newPassword": "新口令",
+      "newPasswordHint": "重置后请通知本人重新登录"
+    },
+    "form": {
+      "username": "用户名",
+      "usernamePlaceholder": "登录账号",
+      "password": "初始口令",
+      "nickname": "昵称",
+      "email": "邮箱",
+      "phone": "手机号",
+      "dept": "部门",
+      "deptHint": "部门仅作组织归属，不影响权限",
+      "roles": "角色",
+      "rolesHint": "角色决定菜单与操作权限，变更即时生效",
+      "noRoles": "暂无可分配角色"
+    }
+  },
+  "dept": {
+    "title": "部门管理",
+    "description": "部门树支撑用户归属管理；删除受子部门与在岗用户双重保护",
+    "createRoot": "新建根部门",
+    "addChild": "新增子部门",
+    "searchPlaceholder": "搜索名称 / 负责人",
+    "treeEmpty": "没有匹配的部门",
+    "detail": {
+      "leader": "负责人",
+      "phone": "联系电话",
+      "email": "邮箱",
+      "sort": "排序",
+      "children": "子部门"
+    },
+    "empty": {
+      "title": "未选中部门",
+      "description": "在左侧选择一个部门查看详情"
+    },
+    "toast": {
+      "saved": "部门已保存",
+      "created": "部门已创建",
+      "deleted": "部门已删除"
+    },
+    "confirm": {
+      "deleteTitle": "删除部门「{{name}}」",
+      "deleteContent": "存在子部门或部门下仍有用户时无法删除"
+    },
+    "modal": {
+      "editTitle": "编辑「{{name}}」"
+    },
+    "form": {
+      "leader": "负责人",
+      "phone": "联系电话",
+      "email": "邮箱",
+      "nameHint": "同级部门下不可重名",
+      "sortHint": "同级越小越靠前"
+    }
+  },
+  "role": {
+    "title": "角色管理",
+    "createRole": "新建角色",
+    "searchPlaceholder": "角色名称",
+    "tag": {
+      "builtin": "内置"
+    },
+    "actions": {
+      "grant": "授权"
+    },
+    "columns": {
+      "name": "角色名称",
+      "userCount": "用户数"
+    },
+    "validation": {
+      "codeRequired": "角色编码必填",
+      "nameRequired": "角色名称必填"
+    },
+    "toast": {
+      "saved": "角色已保存",
+      "created": "角色已创建",
+      "deleted": "角色已删除",
+      "grantSaved": "授权已保存",
+      "grantLoadFailed": "读取授权失败"
+    },
+    "confirm": {
+      "deleteTitle": "删除角色「{{name}}」",
+      "deleteContent": "删除后不可恢复",
+      "deleteContentWithUsers": "该角色已分配给 {{n}} 个用户，删除前需先移除这些用户的授权"
+    },
+    "modal": {
+      "editTitle": "编辑角色「{{name}}」"
+    },
+    "form": {
+      "code": "角色编码",
+      "codeHint": "内置角色编码不可修改",
+      "codePlaceholder": "如 auditor",
+      "name": "角色名称",
+      "sortHint": "越小越靠前"
+    },
+    "grant": {
+      "title": "授权：{{name}}",
+      "titleFallback": "授权",
+      "description": "勾选该角色可执行的权限；保存后立即生效，无需用户重新登录"
+    }
+  },
+  "permission": {
+    "title": "权限管理",
+    "description": "权限编码是接口与按钮显隐的唯一判据，发布后请谨慎修改",
+    "createRoot": "新建顶级节点",
+    "addChild": "新增子节点",
+    "searchPlaceholder": "搜索名称 / 编码 / 路由",
+    "treeEmpty": "没有匹配的权限节点",
+    "type": {
+      "catalog": "目录",
+      "menu": "菜单",
+      "action": "按钮"
+    },
+    "detail": {
+      "route": "路由",
+      "icon": "图标"
+    },
+    "empty": {
+      "title": "未选中节点",
+      "description": "在左侧选择一个权限节点查看详情"
+    },
+    "validation": {
+      "routeRequired": "菜单节点必须填写路由"
+    },
+    "toast": {
+      "saved": "节点已保存",
+      "created": "节点已创建",
+      "deleted": "节点已删除"
+    },
+    "confirm": {
+      "deleteTitle": "删除权限节点「{{name}}」",
+      "deleteContent": "编码 {{code}} 删除后不可复用；存在子节点时无法删除"
+    },
+    "modal": {
+      "editTitle": "编辑「{{name}}」"
+    },
+    "form": {
+      "type": "类型",
+      "codeHint": "形如 bi:screen:design，全站唯一",
+      "route": "路由",
+      "routeHint": "菜单对应的前端路由路径",
+      "icon": "图标",
+      "iconHint": "从内置图标里挑一个；留空则按节点类型取默认图标（目录用 folder、菜单用 menu）",
+      "sortHint": "同级越小越靠前"
+    }
+  },
+  "dict": {
+    "title": "字典管理",
+    "description": "维护业务枚举（类型 + 数据项），业务下拉通过 /api/dicts/data/options 消费",
+    "createType": "新建字典类型",
+    "addData": "新增数据项",
+    "searchPlaceholder": "搜索名称 / 编码",
+    "dataHeader": "「{{name}}」数据项",
+    "dataColumns": {
+      "label": "显示名称",
+      "value": "键值"
+    },
+    "empty": {
+      "title": "暂无数据项",
+      "description": "字典「{{name}}」下尚未配置数据项，点击右上角「新增数据项」添加",
+      "noType": {
+        "title": "未选择字典类型",
+        "description": "请在左侧点击选择一个字典类型，以查看并维护其枚举数据项"
+      }
+    },
+    "validation": {
+      "labelRequired": "显示名称必填",
+      "valueRequired": "键值必填"
+    },
+    "toast": {
+      "typeSaved": "字典类型已保存",
+      "typeCreated": "字典类型已创建",
+      "typeDeleted": "字典类型已删除",
+      "dataSaved": "数据项已保存",
+      "dataCreated": "数据项已创建",
+      "dataDeleted": "数据项已删除"
+    },
+    "typeConfirm": {
+      "deleteTitle": "删除字典「{{name}}」",
+      "deleteContent": "将同时删除该类型下的全部数据项"
+    },
+    "dataConfirm": {
+      "deleteTitle": "删除数据项「{{label}}」",
+      "deleteContent": "删除后业务下拉将不再出现该选项"
+    },
+    "typeModal": {
+      "editTitle": "编辑字典「{{name}}」"
+    },
+    "dataModal": {
+      "editTitle": "编辑数据项「{{label}}」",
+      "createTitle": "为「{{name}}」新增数据项"
+    },
+    "typeForm": {
+      "codeHintEdit": "编码创建后不可修改",
+      "codeHintCreate": "字母开头，仅字母 / 数字 / 下划线"
+    },
+    "dataForm": {
+      "label": "显示名称",
+      "value": "键值",
+      "valueHint": "类型内唯一",
+      "sortHint": "越小越靠前"
+    }
+  },
+  "settings": {
+    "title": "系统设置",
+    "description": "管理全局系统配置、天地图 Token 密钥与默认大屏运行参数",
+    "saveConfig": "保存配置",
+    "saveSuccess": "系统设置已成功保存 ({{n}} 项)",
+    "saveFailed": "保存设置失败: {{message}}",
+    "unknownError": "未知异常",
+    "navAriaLabel": "设置分类",
+    "common": {
+      "copied": "已复制",
+      "copyFailed": "复制失败，请手动选择复制"
+    },
+    "tabs": {
+      "map": "地图与天地图",
+      "general": "常规与品牌",
+      "screen": "大屏全局偏好",
+      "license": "授权管理"
+    },
+    "map": {
+      "heading": "天地图服务与 Token 配置",
+      "intro": "配置全局天地图（国家地理信息公共服务平台）浏览器端服务 Token，大屏地图组件将默认使用此密钥加载权威瓦片。",
+      "tokenLabel": "天地图服务 Token",
+      "tokenHint": "国家地理信息公共服务平台申请的 Browser Key",
+      "tokenPlaceholder": "请输入天地图服务 Token (32位字符串)",
+      "testButton": "探活测试",
+      "testSuccess": "天地图 Token 探活成功 ({{ms}}ms)",
+      "testFailed": "天地图 Token 校验未通过",
+      "testError": "探活请求异常: {{message}}",
+      "networkFailed": "网络连接失败",
+      "helpTitle": " Token 申请与说明：",
+      "helpSite": "天地图官网：",
+      "helpApp": "2. 请在【开发资源 -> 控制台 -> 创建新应用】中选择「浏览器端应用」获取 Key；",
+      "helpFallback": "3. 若此处留空，系统将自动回退使用系统环境预设的免费公开演示 Token。",
+      "defaultLocation": "默认定位地址",
+      "defaultLayer": "默认底图类型",
+      "defaultFilter": "默认大屏科技滤镜",
+      "layers": {
+        "vector": "矢量底图 (Vector)",
+        "satellite": "影像底图 (Satellite)",
+        "terrain": "地形底图 (Terrain)"
+      },
+      "filters": {
+        "darkTech": "深色科技 (Dark Tech)",
+        "aurora": "暗夜极光 (Aurora)",
+        "blueMatrix": "深蓝矩阵 (Blue Matrix)",
+        "blackGold": "黑金科技 (Black Gold)",
+        "coolGray": "极简冷灰 (Cool Gray)",
+        "satellite": "卫星原色 (Satellite)",
+        "normal": "自然原色 (Normal)"
+      }
+    },
+    "general": {
+      "heading": "常规与品牌偏好",
+      "intro": "自定义平台标题、版权归属与全局展示偏好。",
+      "titleLabel": "平台标题 (Title)",
+      "titlePlaceholder": "系统主标题",
+      "copyrightLabel": "页脚版权信息 (Copyright)",
+      "copyrightPlaceholder": "版权署名信息"
+    },
+    "screen": {
+      "heading": "大屏全局默认参数",
+      "intro": "新建大屏时的预填画布尺寸、背景色与缩放模式。",
+      "defaultWidth": "默认画布宽度 (px)",
+      "defaultHeight": "默认画布高度 (px)",
+      "defaultBgColor": "默认大屏背景色",
+      "bgColorAriaLabel": "背景色拾取",
+      "defaultFitMode": "默认自适应模式",
+      "fitMode": {
+        "scale": "等比缩放居中 (scale)",
+        "stretch": "铺满拉伸 (stretch)",
+        "width": "宽度铺满 (width)",
+        "height": "高度铺满 (height)"
+      }
+    },
+    "license": {
+      "heading": "授权管理",
+      "intro": "查看授权状态、导入授权文件、管理签发公钥与机器指纹",
+      "loading": "正在加载授权状态...",
+      "loadingShort": "加载中...",
+      "inactive": "未激活",
+      "noLicenseFile": "尚未导入授权文件",
+      "edition": {
+        "free": "免费版",
+        "professional": "专业版",
+        "enterprise": "企业版",
+        "none": "未授权"
+      },
+      "licenseId": "授权编号",
+      "expiresAt": "有效期至：{{time}}",
+      "expired": "已过期",
+      "permanent": "永久授权",
+      "licensee": "授权对象：{{name}}",
+      "issuedAt": "签发时间：{{time}}",
+      "quotaHeading": "配额限制",
+      "preset": "(预设 {{value}})",
+      "featuresHeading": "已授权功能",
+      "quotas": {
+        "screen": "大屏数量",
+        "template": "模板数量",
+        "composite": "组合数量",
+        "datasource": "数据源数量",
+        "dataset": "数据集数量",
+        "member": "成员数量",
+        "announcement": "公告数量",
+        "assetStorageMB": "资源存储 (MB)",
+        "widgetsPerScreen": "每屏组件数",
+        "minRefreshSec": "最小刷新间隔 (秒)"
+      },
+      "features": {
+        "script_engine": "脚本引擎",
+        "http_datasource": "HTTP 数据源",
+        "screen_export": "大屏导出",
+        "screen_import": "大屏导入",
+        "watermark_free": "去水印",
+        "custom_branding": "自定义品牌",
+        "open_api": "开放 API"
+      },
+      "importHeading": "导入授权文件",
+      "importIntro": "将从供应商处获取的授权文件完整内容粘贴到下方，系统将自动验签并激活。",
+      "importPlaceholder": "将授权文件内容粘贴到这里...",
+      "importButton": "导入并激活",
+      "importRequired": "请输入授权文件内容",
+      "importSuccess": "授权文件已导入并激活",
+      "importFailed": "导入失败",
+      "licenseCopied": "授权文件已复制",
+      "copyLicense": "复制当前授权",
+      "fingerprintHeading": "本机机器指纹",
+      "fingerprintIntro": "将此指纹发送给供应商，对方将据此为您签发绑定此机器的授权文件。",
+      "fingerprintCopied": "机器指纹已复制",
+      "pubKeyHeading": "签发公钥",
+      "pubKeyIntro": "公钥用于验证授权文件的 Ed25519 签名，需与 lsd 签发端保持一致。",
+      "statusLabel": "状态：",
+      "pubKeyConfigured": "已配置",
+      "pubKeyMissing": "未配置",
+      "updatePubKey": "更新公钥",
+      "pubKeyUpdated": "公钥已更新",
+      "pubKeyUpdateFailed": "更新公钥失败",
+      "pubKeyRequired": "请输入公钥内容",
+      "pubKeyCopied": "公钥已复制",
+      "sha256Label": "SHA-256 指纹：",
+      "pubKeyModalTitle": "更新签发公钥",
+      "pubKeyModalBody": "请粘贴 Ed25519 公钥的 base64 标准编码（32 字节原始密钥的 base64 字符串）。 此公钥必须与 lsd 签发端使用的公钥完全一致，否则已签发的授权文件将无法通过验签。",
+      "pubKeyFieldLabel": "公钥（base64）",
+      "pubKeyFieldPlaceholder": "base64 编码的 Ed25519 公钥"
+    }
+  }
+}

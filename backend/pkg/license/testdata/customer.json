@@ -1,0 +1,21 @@
+{
+  "system": "bi",
+  "licenseId": "BI-7K2M-4XQ9-2026-0001",
+  "edition": "professional",
+  "licensee": "杭州云启科技有限公司",
+  "quotas": {
+    "assetStorageMB": 10240,
+    "screen": 100
+  },
+  "features": [
+    "script_engine",
+    "http_datasource",
+    "screen_export",
+    "screen_import",
+    "watermark_free"
+  ],
+  "issuedAt": "2026-09-04T16:52:54Z",
+  "expiresAt": "2027-09-30T23:59:59Z",
+  "fingerprints": [],
+  "notes": "示例授权：演示与联调用；正式交付请填入客户回传的机器指纹"
+}

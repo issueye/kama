@@ -1,0 +1,30 @@
+# --- Go ---
+server/bin/
+server/data/
+server/configs/config.local.yaml
+*.exe
+*.test
+*.out
+
+# --- Node ---
+web/node_modules/
+web/dist/
+web/.env.local
+web/.env.*.local
+npm-debug.log*
+
+# --- 文档生成工具（.work 下） ---
+.work/node_modules/
+.work/ppt_qa/
+.work/doc_qa/
+
+# --- 运行时与编辑器 ---
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.qoder/
+bin/
+server/internal/static/dist/*
+!server/internal/static/dist/.gitkeep
