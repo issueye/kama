@@ -9,8 +9,8 @@
 
 - **签发端**：持有 Ed25519 私钥，签发 `KAMA-LICENSE-V1` 授权文件；对应验签端是 `bi`（只验签、不签发）。
 - **服务形态**：仅 Web。`cmd/license web` 启动 HTTP 服务（adminserver 内核），默认监听 `127.0.0.1:7800`。
-  离线 CLI 子命令（`keygen` / `import` / `list` / `sign` / `verify` / `show`）**保留**为离线签发/校验路径
-  （只依赖 `internal/{keys,registry}` 与共享 `backend/pkg/license`，不经 Web/DB）。
+  历史 CLI 子命令（`keygen` / `import` / `list` / `sign` / `verify` / `show`）**已移除**，
+  密钥生成/轮换、注册文件导入、签发/验签均在 Web 内完成（见 `cmd/license/main.go`）。
   「注册文件导入」另有 Web 端点（见契约 §4）。
 - **框架**：后端 `backend/pkg/adminserver` 微内核 + 本系统业务模块 `internal/modules/license`；
   前端 `@aluka/admin-web`（`AdminApp` 外壳）+ `chestnut` 组件库。

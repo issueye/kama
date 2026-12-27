@@ -364,7 +364,7 @@ cd web && npm run dev
 
 | # | 现状 | 归口 |
 | :--- | :--- | :--- |
-| 1 | BI **业务域写操作尚未接入框架审计**（`sys_audit`）；目前只有框架域（登录/用户/角色/权限/设置/偏好/向导）落审计 | 逐域补 `Act*` 常量与审计调用；前端 `AUDIT_LABEL` 在框架 `frontend/admin-web/src/pages/shared.tsx` |
+| 1 | BI 业务域写操作**除授权导入/换钥外尚未接入框架审计**（`sys_audit`）；框架域与授权信任根操作落审计 | 逐域补 `Act*` 常量与审计调用；前端 `AUDIT_LABEL` 在框架 `frontend/admin-web/src/pages/shared.tsx` |
 | 2 | 标签页**关闭时**的未保存确认缺失：`UnsavedGuard` 只能拦链接点击与 `beforeunload`（框架用 `BrowserRouter`，`useBlocker` 不可用） | 需框架在 chestnut `PageTabs` 提供关闭钩子 |
 | 3 | 框架外壳（侧栏/标签/系统页）文案为中文、不做 i18n；BI 业务页保留中英双语，菜单标题来自后端 `sys_permission.name` | 框架侧 i18n 另立阶段；语言切换经 `topbarExtra` 插槽保留 |
 | 4 | 空值占位不统一：`web/src/utils/format.ts` 与框架一致用 `-`，DOC-05 要求 `—`（em dash） | 跨宿主整改项，改则一起改 |
