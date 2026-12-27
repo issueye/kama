@@ -362,6 +362,19 @@ func TestScreenCopyCarriesWidgetsAndResetsState(t *testing.T) {
 	if dup.Status != entity.ScreenDraft || dup.PublishAt != nil {
 		t.Errorf("副本状态 = %+v，期望 draft 且不继承 publishAt", dup.ScreenItem)
 	}
+	if src.PublishToken == "" {
+		t.Fatalf("源屏发布后应有投放令牌")
+	}
+	if dup.PublishToken != "" {
+		t.Errorf("副本不应继承投放令牌，实际 %q", dup.PublishToken)
+	}
+	dupPub, err := svc.Publish(ctx, dup.ID)
+	if err != nil {
+		t.Fatalf("发布副本失败: %v", err)
+	}
+	if dupPub.PublishToken == "" || dupPub.PublishToken == src.PublishToken {
+		t.Errorf("副本发布应铸新令牌，实际 %q（源 %q）", dupPub.PublishToken, src.PublishToken)
+	}
 	if dup.WidgetCount != 4 || len(dup.Widgets) != 4 {
 		t.Fatalf("副本组件数 = %d/%d，期望 4", dup.WidgetCount, len(dup.Widgets))
 	}

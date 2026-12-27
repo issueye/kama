@@ -11,6 +11,7 @@ import {
   createScreen,
   deleteScreen,
   exportScreen,
+  getScreen,
   importScreen,
   listScreens,
   updateScreen,
@@ -431,32 +432,36 @@ export default function ScreenListPage() {
    * 投放链接（DOC-04 §3.7 令牌规则 / §3.19）：必须拼接 publishToken，
    * 未持有令牌（尚未发布过）时返回 null，避免生成打不开的坏链接。
    */
-  const viewPath = (row: ScreenListItem): string | null => {
-    if (!row.publishToken) return null;
-    return `/screen/${row.code || row.id}/view?token=${row.publishToken}`;
+  const viewPath = async (row: ScreenListItem): Promise<string | null> => {
+    // 列表不回明文令牌，点击时按需取详情。
+    const detail = await getScreen(row.id).catch(() => null);
+    if (!detail?.publishToken) return null;
+    return `/screen/${row.code || row.id}/view?token=${encodeURIComponent(detail.publishToken)}`;
   };
 
   /** 「投放」按钮：新标签打开投放链接，缺令牌按「请先发布」提示 */
   const openDeliver = (row: ScreenListItem): void => {
-    const path = viewPath(row);
-    if (!path) {
-      toast.error(t('screenList.error.publishTokenMissing'));
-      return;
-    }
-    window.open(path, '_blank');
+    void viewPath(row).then((path) => {
+      if (!path) {
+        toast.error(t('screenList.error.publishTokenMissing'));
+        return;
+      }
+      window.open(path, '_blank');
+    });
   };
 
   /** 「复制投放链接」：与「投放」共用同一链接生成函数 */
   const copyViewUrl = (row: ScreenListItem): void => {
-    const path = viewPath(row);
-    if (!path) {
-      toast.error(t('screenList.error.publishTokenMissing'));
-      return;
-    }
-    void navigator.clipboard.writeText(`${window.location.origin}${path}`).then(
-      () => toast.success(t('screenList.linkCopied')),
-      () => toast.error(t('screenList.error.copyLink')),
-    );
+    void viewPath(row).then((path) => {
+      if (!path) {
+        toast.error(t('screenList.error.publishTokenMissing'));
+        return;
+      }
+      void navigator.clipboard.writeText(`${window.location.origin}${path}`).then(
+        () => toast.success(t('screenList.linkCopied')),
+        () => toast.error(t('screenList.error.copyLink')),
+      );
+    });
   };
 
   const rowActions = (row: ScreenListItem): Array<{ key: string; node: ReactNode }> => {

@@ -129,7 +129,7 @@ type ScreenItem struct {
 	Status          string     `json:"status"`
 	PublishAt       *time.Time `json:"publishAt"`
 	// PublishToken 投放令牌（DOC-04 §3.7）：空串表示尚未发布过。
-	PublishToken string    `json:"publishToken"`
+	PublishToken string    `json:"publishToken,omitempty"`
 	OwnerID      uint      `json:"ownerId"`
 	OwnerName    string    `json:"ownerName"`
 	Remark       string    `json:"remark"`
@@ -324,7 +324,9 @@ func (s *ScreenService) List(ctx context.Context, p pagex.Page, q ScreenQuery) (
 	}
 	list := make([]ScreenItem, 0, len(rows))
 	for i := range rows {
-		list = append(list, toScreenItem(&rows[i], counts[rows[i].ID]))
+		item := toScreenItem(&rows[i], counts[rows[i].ID])
+		item.PublishToken = "" // 列表不回明文令牌，前端按需取详情
+		list = append(list, item)
 	}
 	names := s.resolveOwners(ctx, ownerIDsOfItems(list))
 	for i := range list {
@@ -368,7 +370,7 @@ func (s *ScreenService) Delete(ctx context.Context, id uint) error {
 }
 
 // Copy 复制大屏（DOC-04 §3.1 #46）：新 code、名称加"副本"后缀、组件整体复制一份。
-// 副本一律回到 draft 且不继承 publishAt，避免复制出一个直接对外可访问的投放页。
+// 副本一律回到 draft 且不继承 publishAt/投放令牌，避免复制出一个直接对外可访问的投放页。
 func (s *ScreenService) Copy(ctx context.Context, id uint, ownerID uint) (*ScreenDetail, error) {
 	src, err := s.requireScreen(ctx, id)
 	if err != nil {
@@ -392,6 +394,7 @@ func (s *ScreenService) Copy(ctx context.Context, id uint, ownerID uint) (*Scree
 		row.Code = code
 		row.Status = entity.ScreenDraft
 		row.PublishAt = nil
+		row.PublishToken = "" // 副本不继承投放令牌，发布时铸新令牌
 		row.OwnerID = ownerID
 		if err := s.screens.WithTx(tx).Create(ctx, &row); err != nil {
 			return err

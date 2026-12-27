@@ -307,7 +307,7 @@ func TestPublishTokenGeneratedOnceAndStable(t *testing.T) {
 		}
 	}
 
-	// 列表项与详情都必须回填 publishToken（DOC-04 §3.7 可见范围）。
+	// 详情回填 publishToken，列表项不回明文令牌（DOC-04 §3.7 可见范围）。
 	detail, err := env.screens.Get(ctx, screen.ID)
 	if err != nil {
 		t.Fatalf("详情失败: %v", err)
@@ -325,8 +325,8 @@ func TestPublishTokenGeneratedOnceAndStable(t *testing.T) {
 			continue
 		}
 		found = true
-		if item.PublishToken != first.PublishToken {
-			t.Errorf("列表项 publishToken = %q，期望 %q", item.PublishToken, first.PublishToken)
+		if item.PublishToken != "" {
+			t.Errorf("列表项不应回明文 publishToken，实际 %q", item.PublishToken)
 		}
 	}
 	if !found {
