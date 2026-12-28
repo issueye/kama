@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"kama/backend/pkg/license"
 	"kama/backend/pkg/quota"
@@ -78,6 +79,8 @@ type signedLicense struct {
 		Token          string         `json:"token"`
 		KeyFingerprint string         `json:"keyFingerprint"`
 		Expired        bool           `json:"expired"`
+		ExpiresAt      *string        `json:"expiresAt"`
+		Seq            int64          `json:"seq"`
 	} `json:"license"`
 	Warnings []string `json:"warnings"`
 }
@@ -457,6 +460,24 @@ func TestFullChain(t *testing.T) {
 		}
 		if !dash.Key.KeyExists || dash.RecentAudit == nil {
 			t.Fatalf("密钥状态或框架最近动态缺失: %+v / %v", dash.Key, dash.RecentAudit)
+		}
+	})
+
+	t.Run("短周期签发：默认90天/超上限拒绝/永久须显式确认", func(t *testing.T) {
+		// 未填到期：默认 90 天（非永久），warnings 明示。
+		var res signedLicense
+		app.Do(http.MethodPost, "/api/licenses", signBody("bi", "professional", "短周期客户", nil), token).Created(t).Decode(t, &res)
+		if res.License.ExpiresAt == nil || res.License.Seq <= 0 {
+			t.Fatalf("默认签发应带到期与 seq: %+v", res.License)
+		}
+		// 超上限（一年）拒绝。
+		far := time.Now().AddDate(1, 0, 0).UTC().Format(time.RFC3339)
+		app.Do(http.MethodPost, "/api/licenses", signBody("bi", "professional", "X", map[string]any{"expiresAt": far}), token).FailWith(t, "B0510")
+		// 显式确认永久：expiresAt 为空。
+		var perm signedLicense
+		app.Do(http.MethodPost, "/api/licenses", signBody("bi", "professional", "永久客户", map[string]any{"permanentConfirmed": true}), token).Created(t).Decode(t, &perm)
+		if perm.License.ExpiresAt != nil {
+			t.Fatalf("显式确认后应为永久授权: %+v", perm.License)
 		}
 	})
 

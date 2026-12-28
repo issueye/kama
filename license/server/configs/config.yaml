@@ -8,6 +8,12 @@ auth:
   # release 模式下拒绝启动。生成示例：openssl rand -hex 32
   jwtSecret: ""
 
+# 短周期签发（决策 D2）：未填到期默认 90 天，单次上限默认 90 天，永久须显式确认；
+# 环境变量 LICENSE_DEFAULT_VALIDITY_DAYS / LICENSE_MAX_VALIDITY_DAYS 可覆盖。
+issuance:
+  defaultValidityDays: 90
+  maxValidityDays: 90
+
 # license web typed SSO configuration. CLI flags and LICENSE_SSO_* override this file.
 # SSO only manages console login and never receives Ed25519 signing material.
 sso:

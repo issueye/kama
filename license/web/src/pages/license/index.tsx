@@ -564,6 +564,7 @@ interface SignFormState {
   licenseId: string;
   issuedAt: string;
   expiresAt: string;
+  permanentConfirmed: boolean;
   featureMode: 'preset' | 'explicit';
   features: string[];
   quotas: Record<string, string>;
@@ -579,7 +580,8 @@ function emptyForm(): SignFormState {
     licensee: '',
     licenseId: '',
     issuedAt: localNow(),
-    expiresAt: '',
+    expiresAt: localAfterDays(90),
+    permanentConfirmed: false,
     featureMode: 'preset',
     features: [],
     quotas: {},
@@ -591,6 +593,13 @@ function emptyForm(): SignFormState {
 /** datetime-local 控件的本地时间串（YYYY-MM-DDTHH:mm） */
 function localNow(): string {
   const d = new Date();
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+}
+
+/** 短周期默认到期：签发后 90 天（与后端 issuance.defaultValidityDays 对齐） */
+function localAfterDays(days: number): string {
+  const d = new Date(Date.now() + days * 24 * 3600 * 1000);
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 16);
 }
@@ -678,7 +687,8 @@ function SignLicenseModal({
         quotas,
         features: form.featureMode === 'explicit' ? form.features : null,
         issuedAt: form.issuedAt ? new Date(form.issuedAt).toISOString() : undefined,
-        expiresAt: form.expiresAt ? new Date(form.expiresAt).toISOString() : null,
+        expiresAt: form.permanentConfirmed ? null : form.expiresAt ? new Date(form.expiresAt).toISOString() : null,
+        permanentConfirmed: form.permanentConfirmed,
         fingerprints: form.fingerprints
           .split('\n')
           .map((s) => s.trim())
@@ -764,8 +774,21 @@ function SignLicenseModal({
           <Field name="issuedAt" label="签发时间">
             <Input name="issuedAt" type="datetime-local" value={form.issuedAt} onChange={(e) => patch({ issuedAt: e.target.value })} />
           </Field>
-          <Field name="expiresAt" label="到期时间" hint="留空 = 永久授权">
-            <Input name="expiresAt" type="datetime-local" value={form.expiresAt} onChange={(e) => patch({ expiresAt: e.target.value })} />
+          <Field name="expiresAt" label="到期时间" hint="短周期默认 90 天，单次上限 90 天；到期重签续期">
+            <Input
+              name="expiresAt"
+              type="datetime-local"
+              disabled={form.permanentConfirmed}
+              value={form.expiresAt}
+              onChange={(e) => patch({ expiresAt: e.target.value })}
+            />
+          </Field>
+          <Field name="permanentConfirmed" label="永久授权" hint="离线无法吊销，勾选即显式确认">
+            <Checkbox
+              checked={form.permanentConfirmed}
+              onChange={(checked) => patch({ permanentConfirmed: checked })}
+              label="显式确认签发永久授权（无到期时间）"
+            />
           </Field>
         </div>
 

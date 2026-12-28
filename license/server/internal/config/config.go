@@ -40,6 +40,13 @@ keys:
   privatePath: ./keys/ed25519.key
   publicPath: ./keys/ed25519.pub
 
+# 短周期签发（决策 D2）：未填到期默认 90 天，单次有效期上限默认 90 天；
+# 永久授权须签发请求显式 permanentConfirmed=true。环境变量
+# LICENSE_DEFAULT_VALIDITY_DAYS / LICENSE_MAX_VALIDITY_DAYS 可覆盖。
+issuance:
+  defaultValidityDays: 90
+  maxValidityDays: 90
+
 auth:
   # 必须注入随机密钥（或环境变量 LICENSE_AUTH_JWT_SECRET）；release 下已知默认值拒绝启动
   jwtSecret: ""
@@ -72,12 +79,13 @@ sso:
 
 // Config 是管理后台的全部运行配置。
 type Config struct {
-	Server Server `yaml:"server"`
-	Data   Data   `yaml:"data"`
-	Keys   Keys   `yaml:"keys"`
-	Auth   Auth   `yaml:"auth"`
-	SSO    SSO    `yaml:"sso"`
-	Log    Log    `yaml:"log"`
+	Server   Server   `yaml:"server"`
+	Data     Data     `yaml:"data"`
+	Keys     Keys     `yaml:"keys"`
+	Issuance Issuance `yaml:"issuance"`
+	Auth     Auth     `yaml:"auth"`
+	SSO      SSO      `yaml:"sso"`
+	Log      Log      `yaml:"log"`
 }
 
 type Server struct {
@@ -92,6 +100,12 @@ type Data struct {
 	DSN string `yaml:"dsn"`
 	// SeedDemoUsers 是否播种演示账号（admin/issuer/viewer）。默认为 false（首次启动进入初始化向导）。
 	SeedDemoUsers bool `yaml:"seedDemoUsers"`
+}
+
+// Issuance 短周期签发策略（决策 D2=A+C）：默认有效期与单次上限（天）。
+type Issuance struct {
+	DefaultValidityDays int `yaml:"defaultValidityDays"`
+	MaxValidityDays     int `yaml:"maxValidityDays"`
 }
 
 type Keys struct {
@@ -144,6 +158,7 @@ func Default() *Config {
 			PrivatePath: "./keys/ed25519.key",
 			PublicPath:  "./keys/ed25519.pub",
 		},
+		Issuance: Issuance{DefaultValidityDays: 90, MaxValidityDays: 90},
 		Auth: Auth{
 			Issuer:     "license-admin",
 			AccessTTL:  2 * time.Hour,
@@ -274,6 +289,7 @@ func LoadYAML(path string) (*Config, error) {
 	if err = yaml.Unmarshal(raw, cfg); err != nil {
 		return nil, fmt.Errorf("解析配置文件 %s 失败: %w", path, err)
 	}
+	applyIssuanceEnv(cfg)
 	if err = ApplySSOEnv(cfg); err != nil {
 		return nil, err
 	}
@@ -465,4 +481,14 @@ func (c *Config) ValidateLoopback() error {
 		return nil
 	}
 	return fmt.Errorf("server.addr=%q 不是回环地址：签发台持私钥仅允许 127.0.0.1/::1/localhost（受控场景可设 LICENSE_ALLOW_NON_LOOPBACK=1）", c.Server.Addr)
+}
+
+// applyIssuanceEnv 用环境变量覆盖短周期签发策略（非法值忽略，保留配置/默认）。
+func applyIssuanceEnv(c *Config) {
+	if v, err := strconv.Atoi(strings.TrimSpace(os.Getenv("LICENSE_DEFAULT_VALIDITY_DAYS"))); err == nil && v > 0 {
+		c.Issuance.DefaultValidityDays = v
+	}
+	if v, err := strconv.Atoi(strings.TrimSpace(os.Getenv("LICENSE_MAX_VALIDITY_DAYS"))); err == nil && v > 0 {
+		c.Issuance.MaxValidityDays = v
+	}
 }

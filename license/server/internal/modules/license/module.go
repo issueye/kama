@@ -110,7 +110,7 @@ func (m *Module) RegisterDI(i *do.Injector, db *gorm.DB) error {
 			do.MustInvoke[*service.KeyService](inj),
 			do.MustInvoke[*service.ProductService](inj),
 			do.MustInvoke[*service.CustomerService](inj),
-		), nil
+		).WithIssuancePolicy(m.cfg.Issuance.DefaultValidityDays, m.cfg.Issuance.MaxValidityDays), nil
 	})
 	do.Provide(i, func(inj *do.Injector) (*handler.LicenseHandler, error) {
 		return handler.NewLicenseHandler(do.MustInvoke[*service.LicenseService](inj)), nil

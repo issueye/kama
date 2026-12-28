@@ -33,6 +33,9 @@ type LicenseService struct {
 	keys        *KeyService
 	products    *ProductService
 	customers   *CustomerService
+	// 短周期策略（决策 D2）：默认有效期/单次上限天数，零值回落 90/90。
+	defaultValidityDays int
+	maxValidityDays     int
 }
 
 func NewLicenseService(
@@ -42,7 +45,22 @@ func NewLicenseService(
 	return &LicenseService{
 		licenses: licenses, settings: settings, productRepo: productRepo,
 		audit: audit, keys: keys, products: products, customers: customers,
+		defaultValidityDays: 90, maxValidityDays: 90,
 	}
+}
+
+// WithIssuancePolicy 注入短周期策略（装配期调用；非正值保留默认，上限小于默认时取默认）。
+func (s *LicenseService) WithIssuancePolicy(defaultDays, maxDays int) *LicenseService {
+	if defaultDays > 0 {
+		s.defaultValidityDays = defaultDays
+	}
+	if maxDays > 0 {
+		s.maxValidityDays = maxDays
+	}
+	if s.maxValidityDays < s.defaultValidityDays {
+		s.maxValidityDays = s.defaultValidityDays
+	}
+	return s
 }
 
 // LicenseSummaryView 是列表/详情共用的授权视图；Expired 由服务端按当前时间计算。
@@ -104,6 +122,9 @@ type SignReq struct {
 	ExpiresAt    *string        `json:"expiresAt"`
 	Fingerprints []string       `json:"fingerprints"`
 	Notes        string         `json:"notes"`
+	// PermanentConfirmed 永久授权显式确认开关：expiresAt 为空且未确认时
+	// 按短周期默认有效期签发（决策 D2），确认后才签永久授权。
+	PermanentConfirmed bool `json:"permanentConfirmed"`
 }
 
 // SignResult 是签发响应：新授权 + 软提示。
@@ -257,6 +278,21 @@ func (s *LicenseService) Sign(ctx context.Context, req *SignReq, operator, ip st
 		}
 		p.ExpiresAt = &exp
 	}
+	// 短周期策略（决策 D2=A+C）：未填到期且未显式确认永久 → 默认有效期；
+	// 显式到期超过单次上限拒绝（续期靠重签新 seq，防降级保证旧文件不能覆盖）。
+	validityWarning := ""
+	if p.ExpiresAt == nil && !req.PermanentConfirmed {
+		exp := p.IssuedAt.AddDate(0, 0, s.defaultValidityDays)
+		p.ExpiresAt = &exp
+		validityWarning = fmt.Sprintf("未填到期时间，已按短周期默认 %d 天签发（到期 %s）；永久授权须显式确认",
+			s.defaultValidityDays, exp.Format("2006-01-02"))
+	} else if p.ExpiresAt == nil && req.PermanentConfirmed {
+		validityWarning = "已按显式确认签发永久授权：离线无法吊销，请确认销售策略允许"
+	} else if p.ExpiresAt != nil && p.ExpiresAt.Sub(p.IssuedAt) > time.Duration(s.maxValidityDays)*24*time.Hour {
+		return nil, errcode.New(bizcode.B0510, errcode.WithMsg(fmt.Sprintf(
+			"单次有效期超过短周期上限 %d 天（issuance.maxValidityDays 可配）；请缩短有效期到期续期，或清空到期并显式确认永久授权",
+			s.maxValidityDays)))
+	}
 	license.NormalizeTimes(&p)
 	// V2 kid 在校验前写入（Validate 要求 V2 载荷 kid 合法）；seq 签发时由 SignV2 写入。
 	p.Kid = license.KeyID(priv.Public().(ed25519.PublicKey))
@@ -268,6 +304,9 @@ func (s *LicenseService) Sign(ctx context.Context, req *SignReq, operator, ip st
 		return nil, errcode.New(bizcode.B0510, errcode.WithMsg(err.Error()))
 	}
 	warnings := licenseWarnings(&p, reg)
+	if validityWarning != "" {
+		warnings = append([]string{validityWarning}, warnings...)
+	}
 
 	// V2 单调 seq：全局递增（跳号无妨），验签端据此防降级/防旧授权重放（P3-1）。
 	seq, err := s.settings.NextIssueSeq(ctx)

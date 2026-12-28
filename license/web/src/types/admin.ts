@@ -207,7 +207,7 @@ export interface SignLicenseResp {
   warnings: string[];
 }
 
-/** 签发入参（POST /api/licenses）；system 必填（产品编码）；expiresAt 传 null 表示永久授权 */
+/** 签发入参（POST /api/licenses）；system 必填（产品编码）；expiresAt 为空默认短周期 90 天，永久须 permanentConfirmed */
 export interface SignLicenseReq {
   system: string;
   customerId?: number;
@@ -219,6 +219,7 @@ export interface SignLicenseReq {
   features?: string[] | null;
   issuedAt?: string;
   expiresAt?: string | null;
+  permanentConfirmed?: boolean;
   fingerprints?: string[];
   notes?: string;
 }

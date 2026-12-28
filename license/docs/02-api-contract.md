@@ -208,8 +208,9 @@ SSO 只管理控制台登录，不把 Ed25519 私钥、签发能力、密钥路�
   "licensee": "杭州云启科技有限公司",        // customerId 存在且留空时取客户名称
   "quotas": { "screen": 100 },             // 可选：键须在该产品 quotaDefs 内
   "features": ["script_engine"],           // 可选：null/省略 = 跟随版本预设
-  "issuedAt": "2026-09-24T10:00:00Z", "expiresAt": "2027-09-30T23:59:59Z",
-  "fingerprints": ["0123456789abcdef0123456789abcdef"], "notes": "" }
+  "issuedAt": "2026-09-24T10:00:00Z", "expiresAt": "2026-12-23T10:00:00Z",
+  "fingerprints": ["0123456789abcdef0123456789abcdef"], "notes": "",
+  "permanentConfirmed": false }  // 永久授权显式确认开关，见下短周期口径
 // SignResult
 { "license": { /* LicenseDetailView */ }, "warnings": ["minRefreshSec=2 低于 professional 预设值 5，请确认"] }
 ```
@@ -218,7 +219,13 @@ SSO 只管理控制台登录，不把 Ed25519 私钥、签发能力、密钥路�
 
 1. `system` 必填且对应产品存在并处于 `enabled`，否则 `B0510`；
 2. 按该产品注册文件 `ValidateAgainstRegistry`：版本在预设内、配额/功能键在白名单内、专业版配额不低于预设；
-3. 时间窗：`expiresAt` 必须晚于 `issuedAt` 且晚于当前；`expiresAt` 为空 = 永久；
+3. 时间窗与短周期（决策 D2=A+C）：`expiresAt` 必须晚于 `issuedAt` 且晚于当前；
+   **未填 `expiresAt` 且 `permanentConfirmed` 非 true 时按默认有效期签发**
+   （`issuance.defaultValidityDays`，默认 90 天，环境变量 `LICENSE_DEFAULT_VALIDITY_DAYS`）；
+   显式 `expiresAt` 的单次有效期不得超过上限（`issuance.maxValidityDays`，默认 90 天，
+   环境变量 `LICENSE_MAX_VALIDITY_DAYS`），超限 `B0510`；**永久授权须
+   `expiresAt` 为空且 `permanentConfirmed=true` 显式确认**，响应 warnings 明示。
+   离线真吊销做不到，短周期把已分发文件的风险窗口封顶，到期靠重签续期（新 seq）；
 4. 配额值必须为正数或 `-1`；`fingerprints` 每项匹配 `^[0-9a-fA-F]{32}$`；
 5. `licenseId` 留空时服务端生成 `<CODE>-XXXX-XXXX-<年>-<流水>`：`CODE` 为产品编码去非字母数字后大写、截 8 位（如 `bi` → `BI-7K2M-4XQ9-2026-0001`），流水**按产品独立**计数；
 6. 私钥不可用 → `B0500`；闸门拒绝 → `B0510`（`fieldErrors` 指明字段）；编号撞库 → `B0512`。
