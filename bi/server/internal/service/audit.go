@@ -12,6 +12,8 @@ import adminsvc "kama/backend/pkg/adminserver/service"
 const (
 	ActLicenseImport    = adminsvc.ActLicenseImport
 	ActLicensePublicKey = adminsvc.ActLicensePublicKey
+	// 本地吊销清单更新（P3-1）：BI 域自有动作，前端中文名同步 AUDIT_LABEL 与 bi i18n。
+	ActLicenseRevokedList = "license.revokedList"
 	// 投放令牌生命周期（P1-5）：BI 域自有动作，字符串在此登记，
 	// 前端中文名同步 admin-web AUDIT_LABEL 与 bi i18n auditAction。
 	ActScreenPublishTokenReset  = "screen.publishTokenReset"

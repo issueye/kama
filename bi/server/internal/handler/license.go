@@ -77,6 +77,24 @@ func (h *LicenseHandler) GetPublicKey(c *gin.Context) {
 	})
 }
 
+type updateRevokedReq struct {
+	LicenseIDs []string `json:"licenseIds"`
+}
+
+// UpdateRevoked PUT /api/license/revoked（本地吊销清单全量更新）
+func (h *LicenseHandler) UpdateRevoked(c *gin.Context) {
+	var req updateRevokedReq
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Fail(c, errcode.A0100)
+		return
+	}
+	if err := h.svc.UpdateRevokedLicenseIDs(c.Request.Context(), req.LicenseIDs, currentUsername(c), currentClientIP(c)); err != nil {
+		response.FailErr(c, err)
+		return
+	}
+	response.OK(c, gin.H{"message": "吊销清单已更新"})
+}
+
 type updatePublicKeyReq struct {
 	PublicKey string `json:"publicKey"`
 	// PublicKeys 附加公钥清单（轮换归档旧钥）；省略 = 保留现有清单，空数组 = 清空

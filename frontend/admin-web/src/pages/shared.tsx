@@ -23,6 +23,7 @@ export const AUDIT_LABEL: Record<string, string> = {
   'setup.db': '配置数据库',
   'license.import': '导入授权',
   'license.publicKeyUpdate': '更新授权公钥',
+  'license.revokedList': '更新授权吊销清单',
   'screen.publishTokenReset': '重置投放令牌',
   'screen.publishTokenRevoke': '撤销投放令牌',
   'screen.importWithScript': '导入含脚本大屏',

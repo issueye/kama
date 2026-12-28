@@ -31,6 +31,8 @@ export interface LicenseStatus {
   additionalPublicKeys?: string[];
   keyFingerprints?: string[];
   matchedKeyFingerprint?: string;
+  clockHighWater?: string;
+  revoked?: boolean;
   token?: string;
   message?: string;
 }

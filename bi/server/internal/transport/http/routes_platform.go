@@ -29,6 +29,7 @@ func RegisterPlatformRoutes(public, protected *gin.RouterGroup, i *do.Injector, 
 	protected.GET("/license/fingerprint", licenseH.GetFingerprint)
 	protected.GET("/license/public-key", licenseH.GetPublicKey)
 	protected.PUT("/license/public-key", perm("system:platform:update"), licenseH.UpdatePublicKey)
+	protected.PUT("/license/revoked", perm("system:platform:update"), licenseH.UpdateRevoked)
 
 	// 地图与天地图服务（DOC-04 §3.9）：配置读取与 GeoJSON 免鉴权（投放页 <img>/地图物料直连），
 	// 令牌校验是写操作，按权限总表只需登录。

@@ -61,6 +61,7 @@
     "setup_db": "配置数据库",
     "license_import": "导入授权",
     "license_publicKeyUpdate": "更新授权公钥",
+    "license_revokedList": "更新授权吊销清单",
     "screen_publishTokenReset": "重置投放令牌",
     "screen_publishTokenRevoke": "撤销投放令牌",
     "screen_importWithScript": "导入含脚本大屏",

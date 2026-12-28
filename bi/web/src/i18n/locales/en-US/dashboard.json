@@ -61,6 +61,7 @@
     "setup_db": "Configure database",
     "license_import": "Import license",
     "license_publicKeyUpdate": "Update license public key",
+    "license_revokedList": "Update license revocation list",
     "screen_publishTokenReset": "Reset publish token",
     "screen_publishTokenRevoke": "Revoke publish token",
     "screen_importWithScript": "Import screen with script",

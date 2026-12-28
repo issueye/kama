@@ -89,8 +89,12 @@ type LicenseStatus struct {
 	AdditionalPublicKeys  []string `json:"additionalPublicKeys,omitempty"`
 	KeyFingerprints       []string `json:"keyFingerprints,omitempty"`
 	MatchedKeyFingerprint string   `json:"matchedKeyFingerprint,omitempty"`
-	Token                 string   `json:"token,omitempty"`
-	Message               string   `json:"message,omitempty"`
+	// ClockHighWater 时钟高水位（过期判断用 max(now,高水位)，回拨不延长）；
+	// Revoked 当前授权是否在本地吊销清单内。
+	ClockHighWater *time.Time `json:"clockHighWater,omitempty"`
+	Revoked        bool       `json:"revoked"`
+	Token          string     `json:"token,omitempty"`
+	Message        string     `json:"message,omitempty"`
 }
 
 // LicenseService 负责授权文件的验签、存储与状态查询，以及机器指纹生成。
@@ -264,6 +268,25 @@ func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error
 		return st, nil
 	}
 
+	// 防降级/吊销（P3-1）：库中授权低于已见高水位或在吊销清单内 → 不可用。
+	// 升级首启无高水位记录时由 recordSeen 以当前授权播种，后续降级即被拦。
+	effectiveNow := s.effectiveNow(ctx)
+	st.ClockHighWater = s.clockHighWater(ctx)
+	if s.isRevoked(ctx, payload.LicenseID) {
+		st.Revoked = true
+		st.LicenseID = payload.LicenseID
+		st.Message = "授权已被吊销（本地吊销清单），请联系供应商重新签发"
+		st.Fingerprint = s.localFingerprint()
+		return st, nil
+	}
+	if reason := checkDowngrade(payload, token.Value, s.loadSeen(ctx)); reason != "" {
+		st.LicenseID = payload.LicenseID
+		st.Message = "授权已被拒绝：" + reason
+		st.Fingerprint = s.localFingerprint()
+		return st, nil
+	}
+	s.recordSeen(ctx, payload, token.Value)
+
 	// 填充状态
 	st.Valid = true
 	st.Edition = payload.Edition
@@ -305,7 +328,7 @@ func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error
 		s.logFingerprintWarning(payload.LicenseID, fpReason)
 	}
 
-	if payload.ExpiresAt != nil && payload.ExpiresAt.Before(time.Now()) {
+	if payload.ExpiresAt != nil && payload.ExpiresAt.Before(effectiveNow) {
 		st.Expired = true
 		st.Valid = false
 		st.Message = "授权已过期，请联系供应商续期"
@@ -341,8 +364,16 @@ func (s *LicenseService) Import(ctx context.Context, token, operator, ip string)
 		return nil, errcode.New(errcode.B0100, errcode.WithMsg(msg))
 	}
 
-	// 检查过期
-	if payload.ExpiresAt != nil && payload.ExpiresAt.Before(time.Now()) {
+	// 防降级/吊销预检（P3-1）：旧授权重放、已吊销授权一律拒绝且不落库。
+	if s.isRevoked(ctx, payload.LicenseID) {
+		return nil, errcode.New(errcode.B0100, errcode.WithMsg("授权已被吊销（本地吊销清单），拒绝导入"))
+	}
+	if reason := checkDowngrade(payload, token, s.loadSeen(ctx)); reason != "" {
+		return nil, errcode.New(errcode.B0100, errcode.WithMsg(reason))
+	}
+
+	// 检查过期（时钟高水位口径：回拨不延长）
+	if payload.ExpiresAt != nil && payload.ExpiresAt.Before(s.effectiveNow(ctx)) {
 		return nil, errcode.New(errcode.B0100, errcode.WithMsg("授权文件已过期，无法导入"))
 	}
 
@@ -368,6 +399,7 @@ func (s *LicenseService) Import(ctx context.Context, token, operator, ip string)
 		return nil, errcode.New(errcode.B0100, errcode.WithMsg("存储授权文件失败"), errcode.WithCause(err))
 	}
 
+	s.recordSeen(ctx, payload, token)
 	s.InvalidateCache()
 	auditLog(ctx, s.audit, operator, ActLicenseImport, licenseAuditDetail("导入授权", payload), ip)
 
