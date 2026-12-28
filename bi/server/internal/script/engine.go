@@ -44,6 +44,22 @@ type DBQueryFunc func(ctx context.Context, dsID uint, sqlText string, params map
 // SetDBQuery 注入 db.query 回调；未注入时脚本内调用 db.query 将报错。
 func (e *Engine) SetDBQuery(fn DBQueryFunc) { e.dbQuery = fn }
 
+type publishGuardKey struct{}
+
+// WithPublishGuard 标记投放（免登录/viewer 受限）上下文（P1-4）：
+// 脚本 http.get/post 改走 SSRF 守卫客户端（禁非公网目标），响应体上限 5 MiB
+// 且超限报错（登录态为 10 MiB 截断）。db.query 的数据源白名单由 service 层
+// 经同一 context 判定（见 service.QueryDataSourceRaw）。
+func WithPublishGuard(ctx context.Context) context.Context {
+	return context.WithValue(ctx, publishGuardKey{}, true)
+}
+
+// PublishGuardFrom 读取投放守卫标记。
+func PublishGuardFrom(ctx context.Context) bool {
+	v, _ := ctx.Value(publishGuardKey{}).(bool)
+	return v
+}
+
 // NewEngine 创建脚本引擎实例
 func NewEngine() *Engine {
 	return &Engine{
@@ -79,6 +95,25 @@ func (e *Engine) Execute(ctx context.Context, scriptText string, params map[stri
 	}
 	ctxTimeout, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
+
+	// 投放上下文：http 目标走 SSRF 守卫、响应体上限收紧（P1-4）。
+	publishGuard := PublishGuardFrom(ctx)
+	httpClient := e.httpClient
+	maxBody := int64(10 * 1024 * 1024)
+	if publishGuard {
+		httpClient = driver.GuardedHTTPClient(10*time.Second, false)
+		maxBody = 5 << 20
+	}
+	readBody := func(resp *http.Response) []byte {
+		bodyBytes, _ := io.ReadAll(io.LimitReader(resp.Body, maxBody+1))
+		if int64(len(bodyBytes)) > maxBody {
+			if publishGuard {
+				panic(vm.ToValue("http 响应体超过投放上限 5 MiB"))
+			}
+			bodyBytes = bodyBytes[:maxBody]
+		}
+		return bodyBytes
+	}
 
 	// 监听中断
 	stopInterrupt := make(chan struct{})
@@ -145,12 +180,12 @@ func (e *Engine) Execute(ctx context.Context, scriptText string, params map[stri
 				}
 			}
 		}
-		resp, err := e.httpClient.Do(req)
+		resp, err := httpClient.Do(req)
 		if err != nil {
 			panic(vm.ToValue(fmt.Sprintf("http.get execute error: %v", err)))
 		}
 		defer resp.Body.Close()
-		bodyBytes, _ := io.ReadAll(io.LimitReader(resp.Body, 10*1024*1024))
+		bodyBytes := readBody(resp)
 		var parsed any
 		if json.Unmarshal(bodyBytes, &parsed) == nil {
 			return vm.ToValue(parsed)
@@ -182,12 +217,12 @@ func (e *Engine) Execute(ctx context.Context, scriptText string, params map[stri
 				}
 			}
 		}
-		resp, err := e.httpClient.Do(req)
+		resp, err := httpClient.Do(req)
 		if err != nil {
 			panic(vm.ToValue(fmt.Sprintf("http.post execute error: %v", err)))
 		}
 		defer resp.Body.Close()
-		bodyBytes, _ := io.ReadAll(io.LimitReader(resp.Body, 10*1024*1024))
+		bodyBytes := readBody(resp)
 		var parsed any
 		if json.Unmarshal(bodyBytes, &parsed) == nil {
 			return vm.ToValue(parsed)

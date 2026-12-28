@@ -25,3 +25,18 @@ func DatasetScopeFrom(ctx context.Context) (map[uint]struct{}, bool) {
 	allowed, ok := ctx.Value(datasetScopeKey{}).(map[uint]struct{})
 	return allowed, ok
 }
+
+type publishDataSourceScopeKey struct{}
+
+// WithPublishDataSourceScope 把「投放上下文允许 script db.query 访问的数据源集合」
+// 挂到 context（P1-4）：集合 = 该屏引用数据集所属数据源，由 QueryBatchScoped
+// 现场推导。ok=true 且集合为空表示一个数据源都不允许（失败关闭）。
+func WithPublishDataSourceScope(ctx context.Context, allowed map[uint]struct{}) context.Context {
+	return context.WithValue(ctx, publishDataSourceScopeKey{}, allowed)
+}
+
+// PublishDataSourceScopeFrom 读取投放数据源白名单；ok=false 表示非投放受限上下文。
+func PublishDataSourceScopeFrom(ctx context.Context) (map[uint]struct{}, bool) {
+	allowed, ok := ctx.Value(publishDataSourceScopeKey{}).(map[uint]struct{})
+	return allowed, ok
+}

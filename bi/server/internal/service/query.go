@@ -87,8 +87,12 @@ func (s *QueryService) QueryDataset(ctx context.Context, datasetID uint, req Que
 		return nil, err
 	}
 
+	// 投放受限上下文（P1-4）不读写缓存：登录态查得的 script/http 结果
+	// 不得串入投放通道绕过目标收紧，反之亦然。
+	_, publishScoped := PublishDataSourceScopeFrom(ctx)
+
 	key := s.cacheKey(datasetID, req)
-	if s.cache != nil {
+	if s.cache != nil && !publishScoped {
 		if hit, ok := s.cache.Load(key); ok {
 			out := *hit
 			out.FromCache = true
@@ -107,7 +111,7 @@ func (s *QueryService) QueryDataset(ctx context.Context, datasetID uint, req Que
 		res := sRes.QueryResult
 		res.DatasetID = int64(datasetID)
 		res.RefreshedAt = time.Now().UTC()
-		if s.cache != nil {
+		if s.cache != nil && !publishScoped {
 			s.cache.Store(key, res)
 		}
 		return res, nil
@@ -119,13 +123,17 @@ func (s *QueryService) QueryDataset(ctx context.Context, datasetID uint, req Que
 			return nil, pErr
 		}
 		declared := driver.ParseParams(d.ParamsJSON)
-		res, hErr := driver.ExecuteHTTPRequest(ctx, ds, pwd, d.SQLText, declared, req.Params)
+		executeHTTP := driver.ExecuteHTTPRequest
+		if publishScoped {
+			executeHTTP = driver.ExecuteHTTPRequestPublish
+		}
+		res, hErr := executeHTTP(ctx, ds, pwd, d.SQLText, declared, req.Params)
 		if hErr != nil {
 			return nil, hErr
 		}
 		res.DatasetID = int64(datasetID)
 		res.RefreshedAt = time.Now().UTC()
-		if s.cache != nil {
+		if s.cache != nil && !publishScoped {
 			s.cache.Store(key, res)
 		}
 		return res, nil
@@ -142,7 +150,7 @@ func (s *QueryService) QueryDataset(ctx context.Context, datasetID uint, req Que
 	}
 	res.DatasetID = int64(datasetID)
 	res.RefreshedAt = time.Now().UTC()
-	if s.cache != nil {
+	if s.cache != nil && !publishScoped {
 		s.cache.Store(key, res)
 	}
 	return res, nil
@@ -164,6 +172,17 @@ func (s *QueryService) QueryBatchScoped(ctx context.Context, items []BatchItem, 
 	if allowed == nil {
 		allowed = map[uint]struct{}{}
 	}
+	// P1-4 投放目标收紧：白名单不止 datasetId，script 数据集的 db.query
+	// 目标限于「引用数据集所属数据源」，http/script 的 http 目标走 SSRF 守卫。
+	// 数据集查不到/已删时不贡献数据源（失败关闭，不放宽）。
+	allowedDS := make(map[uint]struct{}, len(allowed))
+	for datasetID := range allowed {
+		if d, err := s.datasetRepo.Get(ctx, datasetID); err == nil && d != nil {
+			allowedDS[d.DataSourceID] = struct{}{}
+		}
+	}
+	ctx = WithPublishDataSourceScope(ctx, allowedDS)
+	ctx = script.WithPublishGuard(ctx)
 	return s.queryBatch(ctx, items, allowed)
 }
 
@@ -224,6 +243,13 @@ func (s *QueryService) Preview(ctx context.Context, datasetID uint, params map[s
 // 执行一条只读参数化查询。仅放行 mysql/postgres/sqlserver/sqlite（script/http 拒绝，
 // 同时天然阻断脚本间递归取数）；Guard → BindParams → EffectiveLimit 全链路生效。
 func (s *QueryService) QueryDataSourceRaw(ctx context.Context, dsID uint, sqlText string, values map[string]any) (*driver.QueryResult, error) {
+	// P1-4：投放上下文先判数据源白名单（不查库、不泄露数据源存在性）。
+	if allowedDS, scoped := PublishDataSourceScopeFrom(ctx); scoped {
+		if _, ok := allowedDS[dsID]; !ok {
+			return nil, errcode.New(bizcode.B0544,
+				errcode.WithMsg("db.query: 目标数据源未被该大屏引用，投放上下文禁止访问"))
+		}
+	}
 	ds, err := s.dsRepo.Get(ctx, dsID)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {

@@ -48,7 +48,8 @@ func (m *screenModule) RegisterDI(i *do.Injector, db *gorm.DB) error {
 		// 归属人显示名走窄接口 OwnerNames（由 repository.UserLookup 实现），
 		// 不把框架的用户仓储拖进大屏域；审计走框架 audit 仓储（令牌重置/撤销落审计）。
 		auditRepo, _ := do.Invoke[*adminaudit.Repository](inj)
-		return service.NewScreenService(m.screens, widgets, m.owners, auditRepo), nil
+		return service.NewScreenService(m.screens, widgets,
+			repository.NewDatasetRepo(db), repository.NewDataSourceRepo(db), m.owners, auditRepo), nil
 	})
 	do.Provide(i, func(inj *do.Injector) (*service.WidgetService, error) {
 		return service.NewWidgetService(m.screens, widgets), nil

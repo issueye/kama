@@ -34,4 +34,6 @@ var (
 	B0541 = errcode.Code{HTTP: 403, Code: "B0541", Msg: "投放令牌无效或已失效"}
 	B0542 = errcode.Code{HTTP: 403, Code: "B0542", Msg: "请求的数据集未被该大屏引用"}
 	B0543 = errcode.Code{HTTP: 403, Code: "B0543", Msg: "当前授权版本未包含该功能"}
+	// B0544 属投放收紧（P1-4）：script/http 下游目标越出该屏引用范围或命中非公网地址。
+	B0544 = errcode.Code{HTTP: 403, Code: "B0544", Msg: "投放取数目标超出该屏引用范围"}
 )

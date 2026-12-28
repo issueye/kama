@@ -229,7 +229,15 @@ export default function ScreenListPage() {
 
   const publish = async (row: ScreenListItem, next: ScreenStatus): Promise<void> => {
     try {
-      await updateScreenStatus(row.id, { status: next });
+      const resp = await updateScreenStatus(row.id, { status: next });
+      // P1-4 发布强警告：引用 script/http 数据集时后端返回 warnings，须显著展示（D6=B）
+      if (next === 'published' && resp.warnings && resp.warnings.length > 0) {
+        await confirm({
+          title: t('screenList.publishWarnings.title', { name: row.name }),
+          content: resp.warnings.join('\n'),
+          okText: t('screenList.publishWarnings.ok'),
+        });
+      }
       toast.success(
         next === 'published' ? t('screenList.published') : next === 'offline' ? t('screenList.offlined') : t('screenList.backToDraftDone'),
       );

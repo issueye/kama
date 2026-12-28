@@ -132,6 +132,7 @@
 | 403 | `B0520` | **未激活授权**（框架授权门禁，见 §3.22.3） | 跳平台设置页导入授权文件；与 BI 域「大屏不存在」同码，按端点区分（见下方说明） |
 | 403 | `B0540` | 超出授权配额限制（创建类接口，见 §1.1） | toast；提示已用 / 上限 |
 | 403 | `B0543` | 当前授权版本未包含该功能（功能键判定，见 §3.22.2） | toast；提示升级版本 |
+| 403 | `B0544` | 投放取数目标超出该屏引用范围（script/http 收紧，见 §3.19） | 投放页组件级错误（该组件空态） |
 | 409 | `B0530` | 系统已完成初始化，禁止重复初始化（`POST /api/setup`） | 初始化向导提示 |
 | 409 | `B0532` | 尚未配置数据库，请先配置数据库（`POST /api/setup` 引导模式） | 初始化向导提示 |
 | 409 | `B0533` | 系统已完成初始化，禁止修改数据库配置（`POST /api/setup/db`） | 初始化向导提示 |
@@ -871,7 +872,7 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
 - `name` 仅接受 `UUID.(png|jpg|jpeg|gif|webp)` 形态，其余（含路径穿越）返回 404；
 - 响应带 `Content-Type`（按扩展名）与 `Cache-Control: public, max-age=86400`。
 
-`PUT /api/screens/{id}/status`：`{ "status": "published" }`，取值 `draft | published | offline`。发布成功返回 `{ "status": "published", "publishAt": "...", "previewPath": "/screen/<uuid>/view", "publishToken": "<48 位十六进制>" }`（发行大屏使用唯一的 UUIDv4 `code` 作为公开访问路径，防止自增 ID 遍历；投放接口 `GET /api/screens/{codeOrId}/view` 同时向下兼容数字 ID 查询）。
+`PUT /api/screens/{id}/status`：`{ "status": "published" }`，取值 `draft | published | offline`。发布成功返回 `{ "status": "published", "publishAt": "...", "previewPath": "/screen/<uuid>/view", "publishToken": "<48 位十六进制>" }`；当该屏引用了 `script`/`http` 数据集时，响应另带 `warnings: string[]` 强警告（逐条点名数据集与投放收紧口径，前端须显著展示），无此类数据集时不返回该字段。警告只在发布动作（含对已发布屏重复提交 `published`）时出现，存量已发布屏的收紧本身立即生效、不依赖重新发布（发行大屏使用唯一的 UUIDv4 `code` 作为公开访问路径，防止自增 ID 遍历；投放接口 `GET /api/screens/{codeOrId}/view` 同时向下兼容数字 ID 查询）。
 
 **投放令牌（`publishToken`）规则**（§3.19 的免登录通道凭据）：
 
@@ -1294,6 +1295,7 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
 | 大屏非 `published`（未发布 / 已下线 / 回草稿） | 403 | `B0521` |
 | 大屏已发布但 `token` 缺失或不匹配 | 403 | `B0541` |
 | 请求取数的数据集未被该大屏引用 | 403 | `B0542` |
+| 投放取数目标超出该屏引用范围（script `db.query` 未引用数据源 / http 私网目标） | 403 | `B0544`（逐项降级） |
 
 `GET /api/publish/screens/{codeOrId}/view?token=<publishToken>`（#99）
 
@@ -1311,6 +1313,11 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
 - **逐项校验 `datasetId ∈ 该大屏组件实际引用的数据集集合`**；越界项不执行查询，该项结果降级为 `{ "error": { "code": "B0542", "message": "请求的数据集未被该大屏引用" } }`，沿用 §4.3 的逐项降级语义（单个组件失败不影响同屏其它组件）；
 - 引用集合判定口径：该大屏全部组件中 `dataConfig.kind == "dataset"` 且携带 `datasetId` 的取值并集（含 `hidden=true` 组件与 `type="dataset"` 的非可视组件）；`datasetWidgetId` 间接引用由其指向的 `dataset` 组件本身贡献 `datasetId`；
 - 响应结构与 #40 一致：`{ "results": { "<key>": <QueryResult | { error }> } }`；上限沿用 #40（`queries` 长度 1..200，超出 `A0100`）。
+- **投放上下文目标收紧（P1-4，决策 D6=A+B，风险 #5）**：引用白名单不止于 `datasetId` 本身，数据集的**下游目标**同样受限，存量已发布屏立即生效、无需重新发布：
+  - `script` 数据集的 `db.query(dsId, ...)`：`dsId` 必须落在「该屏引用数据集所属数据源」集合内（隐藏 `dataset` 组件引用同样贡献），否则该项降级为错误（消息含「未被该大屏引用」）；脚本 `http.get/post` 目标禁止私网/回环/链路本地等非公网地址；
+  - `http` 数据集：目标限于数据集声明 URL（参数值 URL 编码替换、重定向限同源且最多 5 跳），且解析后地址禁止私网/回环/链路本地/组播/保留段（DNS 解析后校验、拨号到已校验 IP 防重绑定），越界该项降级为 `B0544`；
+  - 响应体上限 5 MiB、单次超时 10s（script 仍受脚本 5s 熔断）；投放取数不读写结果缓存，避免登录态结果串入；
+  - 登录态（设计器/预览，持有 `bi:dataset:query`）不适用本收紧，仅 http 响应体上限放宽为 10 MiB；只读访客（viewer）经 #40 受限取数时同投放口径收紧。
 
 `GET /api/publish/screens/{codeOrId}/announcements?token=<publishToken>`（#101）
 

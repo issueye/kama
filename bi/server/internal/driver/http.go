@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -59,8 +60,27 @@ func TestHTTPConnection(ctx context.Context, ds *entity.BiDataSource, password s
 	return elapsed, info, nil
 }
 
-// ExecuteHTTPRequest 执行 HTTP 数据集取数并解析为标准 QueryResult
+// HTTP 响应体与超时上限（P1-4）：登录态放宽、投放态收紧，防大响应/慢响应拖垮投放通道。
+const (
+	httpLoginMaxBodyBytes   = 10 << 20 // 10 MiB
+	httpPublishMaxBodyBytes = 5 << 20  // 5 MiB
+	httpPublishTimeout      = 10 * time.Second
+)
+
+// ExecuteHTTPRequest 执行 HTTP 数据集取数（登录态：设计器/预览）并解析为标准 QueryResult。
+// 目标不做公网限制（内网 API 是合法数据源），仅响应体上限 10 MiB、超时 30s。
 func ExecuteHTTPRequest(ctx context.Context, ds *entity.BiDataSource, password string, reqText string, declared []DatasetParam, values map[string]any) (*QueryResult, error) {
+	return executeHTTPRequest(ctx, ds, password, reqText, declared, values, false)
+}
+
+// ExecuteHTTPRequestPublish 是投放（免登录/viewer 受限）上下文的 HTTP 取数（P1-4）：
+// 目标限于声明 URL（重定向限同源、最多 5 跳），且解析后地址禁非公网（SSRF 守卫，
+// 见 ssrf.go），响应体上限 5 MiB、超时 10s。
+func ExecuteHTTPRequestPublish(ctx context.Context, ds *entity.BiDataSource, password string, reqText string, declared []DatasetParam, values map[string]any) (*QueryResult, error) {
+	return executeHTTPRequest(ctx, ds, password, reqText, declared, values, true)
+}
+
+func executeHTTPRequest(ctx context.Context, ds *entity.BiDataSource, password string, reqText string, declared []DatasetParam, values map[string]any, publish bool) (*QueryResult, error) {
 	t0 := time.Now()
 
 	cfg, err := parseHTTPRequestConfig(reqText, declared, values)
@@ -88,6 +108,12 @@ func ExecuteHTTPRequest(ctx context.Context, ds *entity.BiDataSource, password s
 		}
 	}
 
+	if publish {
+		if err := ValidatePublicURL(targetURL); err != nil {
+			return nil, err
+		}
+	}
+
 	req, err := http.NewRequestWithContext(ctx, method, targetURL, bodyReader)
 	if err != nil {
 		return nil, errcode.New(bizcode.B0500, errcode.WithMsg("创建 HTTP 请求失败: "+err.Error()))
@@ -95,19 +121,31 @@ func ExecuteHTTPRequest(ctx context.Context, ds *entity.BiDataSource, password s
 
 	injectAuthAndHeaders(req, ds, password, cfg.Headers)
 
-	client := &http.Client{
-		Timeout: 30 * time.Second,
+	client := &http.Client{Timeout: 30 * time.Second}
+	maxBody := int64(httpLoginMaxBodyBytes)
+	if publish {
+		client = GuardedHTTPClient(httpPublishTimeout, true)
+		maxBody = httpPublishMaxBodyBytes
 	}
 
 	resp, err := client.Do(req)
 	if err != nil {
+		// SSRF 守卫拒绝（B0544）原样透出，不吞成通用连接失败；
+		// http.Client 会把 CheckRedirect/拨号错误包进 *url.Error，需解包判定。
+		if be := ssrfBizError(err); be != nil {
+			return nil, be
+		}
 		return nil, errcode.New(bizcode.B0500, errcode.WithMsg("HTTP 请求执行失败: "+err.Error()))
 	}
 	defer resp.Body.Close()
 
-	respBody, err := io.ReadAll(resp.Body)
+	respBody, err := io.ReadAll(io.LimitReader(resp.Body, maxBody+1))
 	if err != nil {
 		return nil, errcode.New(bizcode.B0500, errcode.WithMsg("读取 HTTP 响应失败: "+err.Error()))
+	}
+	if int64(len(respBody)) > maxBody {
+		return nil, errcode.New(bizcode.B0500,
+			errcode.WithMsg(fmt.Sprintf("HTTP 响应体超过上限 %d MiB", maxBody>>20)))
 	}
 
 	if resp.StatusCode >= 400 {
@@ -347,4 +385,13 @@ func inferType(val any) string {
 	default:
 		return "TEXT"
 	}
+}
+
+// ssrfBizError 从 http.Client 的包装错误中解出 SSRF 守卫的 B0544（无则 nil）。
+func ssrfBizError(err error) error {
+	var be *errcode.BizError
+	if errors.As(err, &be) && be.Code.Code == bizcode.B0544.Code {
+		return be
+	}
+	return nil
 }

@@ -7,6 +7,7 @@ import (
 	"crypto/subtle"
 	"errors"
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -168,6 +169,9 @@ type ScreenStatusResp struct {
 	PreviewPath string     `json:"previewPath"`
 	// PublishToken 供前端拼投放链接（${origin}/screen/{code}/view?token=…）；空串表示尚未发布过。
 	PublishToken string `json:"publishToken"`
+	// Warnings 发布强警告（P1-4，D6=B）：该屏引用 script/http 数据集时逐条点名，
+	// 前端须显著展示；无此类数据集时不返回。只在发布动作出现。
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 // OwnerNames 解析归属人显示名，由 RBAC 域的 *repository.UserRepo 实现。
@@ -180,15 +184,25 @@ type OwnerNames interface {
 type ScreenService struct {
 	screens *repository.ScreenRepo
 	widgets *repository.WidgetRepo
+	// datasets/dataSources 供发布警告核查引用数据集类型（P1-4）；可为 nil（警告降级为无法核查提示）。
+	datasets    *repository.DatasetRepo
+	dataSources *repository.DataSourceRepo
 	// owners 可为 nil：此时 ownerName 留空。大屏域的单测因此不必装配用户域。
 	owners OwnerNames
 	// audit 可为 nil：投放令牌重置/撤销的审计记录器（框架 audit 仓储）。
 	audit AuditLogger
 }
 
-// NewScreenService 由 di 装配。
-func NewScreenService(screens *repository.ScreenRepo, widgets *repository.WidgetRepo, owners OwnerNames, audit AuditLogger) *ScreenService {
-	return &ScreenService{screens: screens, widgets: widgets, owners: owners, audit: audit}
+// NewScreenService 由 di 装配。datasets/dataSources 供发布时核查 script/http
+// 引用并生成强警告（P1-4），可为 nil（此时警告降级为「无法核查」提示，不阻断发布）。
+func NewScreenService(screens *repository.ScreenRepo, widgets *repository.WidgetRepo,
+	datasets *repository.DatasetRepo, dataSources *repository.DataSourceRepo,
+	owners OwnerNames, audit AuditLogger) *ScreenService {
+	return &ScreenService{
+		screens: screens, widgets: widgets,
+		datasets: datasets, dataSources: dataSources,
+		owners: owners, audit: audit,
+	}
 }
 
 // Create 新建大屏，初始状态恒为 draft。
@@ -708,15 +722,59 @@ func (s *ScreenService) changeStatus(ctx context.Context, id uint, status string
 	// 明文令牌仅在发布动作响应返回一次：下线/回草稿响应不回令牌，
 	// 避免借状态变更接口绕过「列表/详情不回明文」的可见范围。
 	respToken := ""
+	var warnings []string
 	if status == entity.ScreenPublished {
 		respToken = cur.PublishToken
+		warnings = s.publishWarnings(ctx, id)
 	}
 	return &ScreenStatusResp{
 		Status:       status,
 		PublishAt:    cur.PublishAt,
 		PreviewPath:  previewPath(cur.Code),
 		PublishToken: respToken,
+		Warnings:     warnings,
 	}, nil
+}
+
+// publishWarnings 生成发布强警告（P1-4，决策 D6=B）：该屏引用的数据集中，
+// 凡所属数据源为 script/http 的逐条点名并说明投放收紧口径。核查失败不阻断
+// 发布，但返回「无法核查」警告（失败可见，不静默放行）。
+func (s *ScreenService) publishWarnings(ctx context.Context, screenID uint) []string {
+	if s.datasets == nil || s.dataSources == nil {
+		return []string{"无法核查该屏是否引用 script/http 数据集：投放上下文将对脚本与 HTTP 目标做收紧（db.query 限引用数据源、http 禁非公网地址），请人工确认。"}
+	}
+	refs, err := s.ReferencedDatasetIDs(ctx, screenID)
+	if err != nil || len(refs) == 0 {
+		if err != nil {
+			return []string{"无法核查该屏引用的数据集：投放上下文将对脚本与 HTTP 目标做收紧，请人工确认。"}
+		}
+		return nil
+	}
+	ids := make([]uint, 0, len(refs))
+	for id := range refs {
+		ids = append(ids, id)
+	}
+	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+	var warnings []string
+	for _, datasetID := range ids {
+		d, err := s.datasets.Get(ctx, datasetID)
+		if err != nil || d == nil {
+			continue // 引用已失效的数据集取数时自会报错，不在此重复警告
+		}
+		ds, err := s.dataSources.Get(ctx, d.DataSourceID)
+		if err != nil || ds == nil {
+			continue
+		}
+		switch ds.Type {
+		case entity.DSScript:
+			warnings = append(warnings, fmt.Sprintf(
+				"该屏引用脚本数据集「%s」：免登录投放时 db.query 只能访问该屏引用数据集所属数据源、http 只能访问公网地址，未引用目标将被拒绝。", d.Name))
+		case entity.DSHTTP:
+			warnings = append(warnings, fmt.Sprintf(
+				"该屏引用 HTTP 数据集「%s」：免登录投放时目标限于声明 URL 且禁止私网/回环地址，响应体上限 5 MiB、超时 10s。", d.Name))
+		}
+	}
+	return warnings
 }
 
 // ResetPublishToken 重置投放令牌（DOC-04 §3.7 #108，决策 D4）：铸新令牌覆盖旧令牌，

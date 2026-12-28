@@ -151,6 +151,8 @@ export interface ScreenPublishResp {
   previewPath: string;
   /** 投放令牌明文（§3.19）：仅发布/重置响应返回一次；撤销响应为空串 */
   publishToken?: string;
+  /** 发布强警告（P1-4）：引用 script/http 数据集时逐条点名，须显著展示 */
+  warnings?: string[];
 }
 
 /**

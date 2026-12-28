@@ -37,7 +37,7 @@ func setupPublish(t *testing.T) (context.Context, *publishEnv) {
 	data := setupData(t)
 	screenRepo := repository.NewScreenRepo(data.db)
 	widgetRepo := repository.NewWidgetRepo(data.db)
-	screenSvc := NewScreenService(screenRepo, widgetRepo, nil, nil)
+	screenSvc := NewScreenService(screenRepo, widgetRepo, data.dtRepo, data.dsRepo, nil, nil)
 	widgetSvc := NewWidgetService(screenRepo, widgetRepo)
 	announceSvc := NewAnnouncementService(repository.NewAnnouncementRepo(data.db))
 	env := &publishEnv{

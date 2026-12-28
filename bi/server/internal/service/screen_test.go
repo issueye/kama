@@ -25,7 +25,7 @@ func setupScreen(t *testing.T) (context.Context, *service.ScreenService, *servic
 	db := testutil.OpenSQLite(t)
 	screenRepo := repository.NewScreenRepo(db)
 	widgetRepo := repository.NewWidgetRepo(db)
-	return context.Background(), service.NewScreenService(screenRepo, widgetRepo, repository.NewUserLookup(db), nil),
+	return context.Background(), service.NewScreenService(screenRepo, widgetRepo, repository.NewDatasetRepo(db), repository.NewDataSourceRepo(db), repository.NewUserLookup(db), nil),
 		service.NewWidgetService(screenRepo, widgetRepo), db
 }
 

@@ -119,7 +119,11 @@
       "content": "The publish link stops working immediately and cannot be restored; reset the token to publish again."
     },
     "tokenReset": "Publish token reset; new link copied to clipboard",
-    "tokenRevoked": "Publish token revoked; old link no longer works"
+    "tokenRevoked": "Publish token revoked; old link no longer works",
+    "publishWarnings": {
+      "title": "\"{{name}}\" published: publish restriction warnings",
+      "ok": "Got it"
+    }
   },
   "datasource": {
     "title": "Data Source Management",
