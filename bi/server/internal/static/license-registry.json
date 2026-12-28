@@ -72,9 +72,9 @@
     "http_datasource":  { "label": "HTTP 数据源" },
     "screen_export":    { "label": "大屏导出" },
     "screen_import":    { "label": "大屏导入" },
-    "watermark_free":   { "label": "去水印" },
-    "custom_branding":  { "label": "自定义品牌" },
-    "open_api":         { "label": "开放 API" }
+    "watermark_free":   { "label": "去水印（仅展示，未执行）" },
+    "custom_branding":  { "label": "自定义品牌（仅展示，未执行）" },
+    "open_api":         { "label": "开放 API（仅展示，未执行）" }
   },
 
   "quotaResources": [

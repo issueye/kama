@@ -201,6 +201,9 @@ func (s *ScreenService) Create(ctx context.Context, ownerID uint, req ScreenReq)
 	if len(fields) > 0 {
 		return nil, validationError(fields...)
 	}
+	if err := checkMinRefreshSec(ctx, normalized.RefreshInterval); err != nil {
+		return nil, err
+	}
 
 	row := &entity.BiScreen{
 		Name: normalized.Name, Code: normalized.Code, Category: normalized.Category,
@@ -236,6 +239,9 @@ func (s *ScreenService) Update(ctx context.Context, id uint, req ScreenReq) (*Sc
 	fields, normalized := s.validateScreenReq(ctx, req, id)
 	if len(fields) > 0 {
 		return nil, validationError(fields...)
+	}
+	if err := checkMinRefreshSec(ctx, normalized.RefreshInterval); err != nil {
+		return nil, err
 	}
 
 	cols := map[string]any{
@@ -380,6 +386,14 @@ func (s *ScreenService) Copy(ctx context.Context, id uint, ownerID uint) (*Scree
 	if err != nil {
 		return nil, errInternal("组件查询失败")
 	}
+	// 副本继承组件数与刷新间隔，同样受 widgetsPerScreen/minRefreshSec 约束
+	// （降级后源屏超限时复制被拒，先删减组件或调大间隔再复制）。
+	if err := checkWidgetsPerScreen(ctx, len(srcWidgets)); err != nil {
+		return nil, err
+	}
+	if err := checkMinRefreshSec(ctx, src.RefreshInterval); err != nil {
+		return nil, err
+	}
 
 	code, err := s.freeCode(ctx)
 	if err != nil {
@@ -445,6 +459,9 @@ type ScreenExportFile struct {
 
 // Export 导出大屏（§3.11 #55）：元数据 + 全量组件（z 升序），供前端生成 JSON 文件。
 func (s *ScreenService) Export(ctx context.Context, id uint) (*ScreenExportFile, error) {
+	if err := requireFeature(ctx, featureScreenExport, "大屏导出"); err != nil {
+		return nil, err
+	}
 	row, err := s.requireScreen(ctx, id)
 	if err != nil {
 		return nil, err
@@ -476,6 +493,9 @@ func (s *ScreenService) Export(ctx context.Context, id uint) (*ScreenExportFile,
 // 来源组件 id/tempId 一律忽略重建，z 按数组下标重排，option（含编组 groupId）与 dataConfig 原样透传；
 // 数据集存在性不做校验（跨环境数据集需单独迁移，缺失时前端渲染占位而非阻断导入，§3.12 约定）。
 func (s *ScreenService) Import(ctx context.Context, ownerID uint, payload *ScreenExportFile) (*ScreenDetail, error) {
+	if err := requireFeature(ctx, featureScreenImport, "大屏导入"); err != nil {
+		return nil, err
+	}
 	if payload == nil {
 		return nil, validationError(FieldError{Field: "body", Message: "请提供导出文件内容"})
 	}
@@ -511,6 +531,17 @@ func (s *ScreenService) Import(ctx context.Context, ownerID uint, payload *Scree
 			Field:   "widgets",
 			Message: fmt.Sprintf("单次最多导入 %d 个组件，当前 %d 个", MaxWidgetsPerRequest, len(items)),
 		})
+	}
+	if err := checkWidgetsPerScreen(ctx, len(items)); err != nil {
+		return nil, err
+	}
+	if err := checkMinRefreshSec(ctx, meta.RefreshInterval); err != nil {
+		return nil, err
+	}
+	for i := range items {
+		if err := checkWidgetRefreshInterval(ctx, items[i].DataConfig); err != nil {
+			return nil, err
+		}
 	}
 	var fe []FieldError
 	for i := range items {

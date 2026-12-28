@@ -12,6 +12,10 @@ type Limits map[string]int
 
 type limitsKey struct{}
 
+type featuresKey struct{}
+
+type enforcementKey struct{}
+
 // WithLimits 把本次请求生效的配额上限挂到 context 上，由授权门禁中间件在验签通过后调用。
 //
 // 为什么不改造各业务 Service 的构造函数：授权状态在门禁处已经取到，挂 context 是零额外开销，
@@ -28,6 +32,51 @@ func LimitsFrom(ctx context.Context) (Limits, bool) {
 		return nil, false
 	}
 	return limits, true
+}
+
+// WithFeatures 把本次请求生效的功能键集合挂到 context 上，由授权门禁中间件在验签通过后调用。
+// 生效功能键的口径（显式清单或版本预设）由宿主授权服务决定，本包只负责传递。
+func WithFeatures(ctx context.Context, features []string) context.Context {
+	return context.WithValue(ctx, featuresKey{}, features)
+}
+
+// FeaturesFrom 读取生效功能键。ok=false 表示本次请求没有授权上下文
+// （白名单路径、裸容器测试），调用方应按"不限制"处理，与 LimitsFrom 口径一致。
+func FeaturesFrom(ctx context.Context) ([]string, bool) {
+	features, ok := ctx.Value(featuresKey{}).([]string)
+	if !ok {
+		return nil, false
+	}
+	return features, true
+}
+
+// HasFeature 报告功能键是否在生效集合内。无授权上下文时返回 (true, false)：
+// 第一个返回值表示放行，第二个表示是否存在授权上下文。
+func HasFeature(ctx context.Context, key string) (allowed, present bool) {
+	features, ok := FeaturesFrom(ctx)
+	if !ok {
+		return true, false
+	}
+	for _, f := range features {
+		if f == key {
+			return true, true
+		}
+	}
+	return false, true
+}
+
+// WithEnforcement 标记本次请求是否处于配额/功能强制执行模式。
+// 宿主的回滚开关（如影子模式）开启时传 false，业务判定点据此整体放行，
+// 保证回滚恢复旧行为而不是只回滚创建侧门禁。
+func WithEnforcement(ctx context.Context, enforce bool) context.Context {
+	return context.WithValue(ctx, enforcementKey{}, enforce)
+}
+
+// EnforcementFrom 读取强制执行标记。未设置时返回 (false, false)，
+// 调用方应结合授权上下文是否存在自行决定（无上下文一律不限制）。
+func EnforcementFrom(ctx context.Context) (enforce, present bool) {
+	enforce, present = ctx.Value(enforcementKey{}).(bool)
+	return enforce, present
 }
 
 // ClipPage 按授权配额裁剪分页结果：库内条数超出授权上限时，只保留授权窗口内的条目，

@@ -52,10 +52,15 @@ func License(svc *service.LicenseService) gin.HandlerFunc {
 			return
 		}
 
-		// 把生效配额挂到请求上下文：列表接口据此裁剪展示条数（quota.ClipPage），
-		// 让"列表能看到多少条"与授权数量一致。授权状态这里已经取到，不额外查一次。
-		// 白名单路径（投放免登录通道、授权与设置接口）在前面已 return，因此不受裁剪。
-		c.Request = c.Request.WithContext(quota.WithLimits(c.Request.Context(), quota.Limits(status.Quotas)))
+		// 把生效配额与功能键挂到请求上下文：列表接口据此裁剪展示条数（quota.ClipPage），
+		// 业务判定点据此执行剩余配额与功能键（service/entitlement.go）。
+		// 授权状态这里已经取到，不额外查一次。白名单路径（投放免登录通道、授权与设置接口）
+		// 在前面已 return，因此不受裁剪、也不执行功能判定（投放取数不因版本功能被掐断）。
+		// 影子回滚模式下 enforcement=false，判定点整体放行，恢复旧行为。
+		ctx := quota.WithLimits(c.Request.Context(), quota.Limits(status.Quotas))
+		ctx = quota.WithFeatures(ctx, status.Features)
+		ctx = quota.WithEnforcement(ctx, !svc.QuotaShadow())
+		c.Request = c.Request.WithContext(ctx)
 
 		c.Next()
 	}

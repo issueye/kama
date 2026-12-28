@@ -160,6 +160,12 @@ func (s *TemplateService) Create(ctx context.Context, creatorID uint, req Templa
 	if fe := validateTemplateWidgets(req.Widgets); len(fe) > 0 {
 		return nil, validationError(fe...)
 	}
+	if err := checkMinRefreshSec(ctx, req.RefreshInterval); err != nil {
+		return nil, err
+	}
+	if err := checkWidgetsPerScreen(ctx, len(req.Widgets)); err != nil {
+		return nil, err
+	}
 
 	row := &entity.BiScreenTemplate{
 		Name: req.Name, Category: strings.TrimSpace(req.Category),
@@ -192,6 +198,12 @@ func (s *TemplateService) Update(ctx context.Context, id uint, req TemplateReq) 
 		if fe := validateTemplateWidgets(req.Widgets); len(fe) > 0 {
 			return nil, validationError(fe...)
 		}
+		if err := checkWidgetsPerScreen(ctx, len(req.Widgets)); err != nil {
+			return nil, err
+		}
+	}
+	if err := checkMinRefreshSec(ctx, req.RefreshInterval); err != nil {
+		return nil, err
 	}
 	cols := map[string]any{
 		"name": req.Name, "category": strings.TrimSpace(req.Category),
@@ -252,6 +264,12 @@ func (s *TemplateService) SaveFromScreen(ctx context.Context, creatorID uint, sc
 	if err != nil {
 		return nil, errInternal("组件查询失败")
 	}
+	if err := checkWidgetsPerScreen(ctx, len(rows)); err != nil {
+		return nil, err
+	}
+	if err := checkMinRefreshSec(ctx, screen.RefreshInterval); err != nil {
+		return nil, err
+	}
 	if n, err := s.templates.CountByName(ctx, name, 0); err != nil {
 		return nil, errInternal("模板名称查重失败")
 	} else if n > 0 {
@@ -298,6 +316,12 @@ func (s *TemplateService) CreateScreen(ctx context.Context, ownerID uint, templa
 		return nil, errTemplateNotFound()
 	}
 	items := unmarshalTemplateWidgets(tpl.WidgetsJSON)
+	if err := checkWidgetsPerScreen(ctx, len(items)); err != nil {
+		return nil, err
+	}
+	if err := checkMinRefreshSec(ctx, tpl.RefreshInterval); err != nil {
+		return nil, err
+	}
 	if len(items) > MaxWidgetsPerRequest {
 		return nil, validationError(FieldError{
 			Field:   "widgets",

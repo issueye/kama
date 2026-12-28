@@ -92,6 +92,15 @@ func (s *WidgetService) Save(ctx context.Context, screenID uint, req SaveWidgets
 			Message: fmt.Sprintf("单次最多保存 %d 个组件，当前 %d 个", MaxWidgetsPerRequest, len(items)),
 		})
 	}
+	// 每屏组件数配额（widgetsPerScreen）与组件刷新间隔下限（minRefreshSec）。
+	if err := checkWidgetsPerScreen(ctx, len(items)); err != nil {
+		return nil, err
+	}
+	for i := range items {
+		if err := checkWidgetRefreshInterval(ctx, items[i].DataConfig); err != nil {
+			return nil, err
+		}
+	}
 
 	var fe []FieldError
 	seenID := make(map[uint]int, len(items))
@@ -245,6 +254,18 @@ func (s *WidgetService) Create(ctx context.Context, screenID uint, in WidgetItem
 	if _, err := s.requireScreen(ctx, screenID); err != nil {
 		return nil, err
 	}
+	if err := checkWidgetRefreshInterval(ctx, in.DataConfig); err != nil {
+		return nil, err
+	}
+	if entitlementEnforced(ctx) {
+		count, err := s.widgets.CountByScreen(ctx, screenID)
+		if err != nil {
+			return nil, errInternal("组件数量统计失败")
+		}
+		if err := checkWidgetsPerScreen(ctx, int(count)+1); err != nil {
+			return nil, err
+		}
+	}
 	in.ID = 0
 	in.ScreenID = screenID
 	if in.Z == 0 {
@@ -291,6 +312,9 @@ func (s *WidgetService) Update(ctx context.Context, screenID, widgetID uint, in 
 	}
 	if cur == nil {
 		return nil, errcode.New(errcode.A0400, errcode.WithMsg("组件不存在"))
+	}
+	if err := checkWidgetRefreshInterval(ctx, in.DataConfig); err != nil {
+		return nil, err
 	}
 
 	in.ID = widgetID

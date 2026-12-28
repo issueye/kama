@@ -100,6 +100,11 @@ func (s *DataSourceService) Create(ctx context.Context, uid uint, req DataSource
 	if err := normalizeAndValidateDS(&req); err != nil {
 		return nil, err
 	}
+	if req.Type == entity.DSHTTP {
+		if err := requireFeature(ctx, featureHTTPDatasource, "HTTP 数据源"); err != nil {
+			return nil, err
+		}
+	}
 	if n, err := s.repo.CountByName(ctx, req.Name, 0); err != nil {
 		return nil, dbErr(err)
 	} else if n > 0 {
@@ -141,6 +146,11 @@ func (s *DataSourceService) Update(ctx context.Context, id uint, req DataSourceR
 	req.ID = &id
 	if err := normalizeAndValidateDS(&req); err != nil {
 		return nil, err
+	}
+	if req.Type == entity.DSHTTP {
+		if err := requireFeature(ctx, featureHTTPDatasource, "HTTP 数据源"); err != nil {
+			return nil, err
+		}
 	}
 	if n, err := s.repo.CountByName(ctx, req.Name, id); err != nil {
 		return nil, dbErr(err)

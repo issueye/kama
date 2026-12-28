@@ -33,4 +33,5 @@ var (
 	// B0541/B0542 属投放免登录通道（DOC-04 §3.19）：一律不返回任何大屏字段。
 	B0541 = errcode.Code{HTTP: 403, Code: "B0541", Msg: "投放令牌无效或已失效"}
 	B0542 = errcode.Code{HTTP: 403, Code: "B0542", Msg: "请求的数据集未被该大屏引用"}
+	B0543 = errcode.Code{HTTP: 403, Code: "B0543", Msg: "当前授权版本未包含该功能"}
 )

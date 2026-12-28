@@ -104,6 +104,18 @@ func (s *AssetService) Upload(ctx context.Context, creatorID uint, originalName,
 		return nil, validationError(FieldError{Field: "file", Message: "图片不能超过 " + strconv.Itoa(s.maxImageMB) + "MB"})
 	}
 
+	// 资源存储配额（assetStorageMB）：现有总量 + 本次上传不得超授权上限。
+	// 计数失败按 fail-closed 拒绝上传，不静默放行。
+	if entitlementEnforced(ctx) {
+		used, err := s.assets.SumSize(ctx)
+		if err != nil {
+			return nil, errInternal("资源存储用量统计失败")
+		}
+		if err := checkAssetStorage(ctx, used, int64(len(content))); err != nil {
+			return nil, err
+		}
+	}
+
 	name := strings.TrimSpace(explicitName)
 	if name == "" {
 		name = sanitizeAssetName(originalName)

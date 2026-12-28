@@ -34,6 +34,20 @@ const (
 	quotaKeyDatasource   = "datasource"
 	quotaKeyDataset      = "dataset"
 	quotaKeyAnnouncement = "announcement"
+	// 以下三键不走创建侧门禁（quotaResources），由业务判定点执行（entitlement.go）。
+	quotaKeyAssetStorageMB   = "assetStorageMB"
+	quotaKeyWidgetsPerScreen = "widgetsPerScreen"
+	quotaKeyMinRefreshSec    = "minRefreshSec"
+)
+
+// BI 自有功能键，与 license-registry.json 的 featureDefs 一一对应。
+// watermark_free / custom_branding / open_api 当前无可执行面，注册文件已标注仅展示
+// （无水印渲染、品牌设置走框架通用接口、开放 API 无独立面），不在此登记判定点。
+const (
+	featureScriptEngine   = "script_engine"
+	featureHTTPDatasource = "http_datasource"
+	featureScreenExport   = "screen_export"
+	featureScreenImport   = "screen_import"
 )
 
 // LicenseStatus 是授权管理页所需的全量视图。
@@ -168,6 +182,7 @@ func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error
 		// 影子模式（回滚开关开启）：旧行为，载荷原样、缺失键不限，只记合并差异。
 		st.Quotas = payload.Quotas
 		s.logQuotaShadowDiff(payload)
+		st.Features = payload.Features
 	} else {
 		// 强制合并（默认）：载荷 quotas 为覆盖值，缺失键跟随注册文件版本预设。
 		merged, err := mergeQuotas(payload, s.registry)
@@ -178,8 +193,8 @@ func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error
 			return st, nil
 		}
 		st.Quotas = merged
+		st.Features = effectiveFeatures(payload, s.registry)
 	}
-	st.Features = payload.Features
 	st.Fingerprint = machineFingerprint()
 
 	if payload.ExpiresAt != nil && payload.ExpiresAt.Before(time.Now()) {
@@ -344,6 +359,31 @@ func (s *LicenseService) CheckQuota(ctx context.Context, key string, current int
 		return errcode.New(bizcode.B0540, errcode.WithMsg(fmt.Sprintf("超出授权配额限制：%s 上限为 %d，当前 %d", key, limit, current)))
 	}
 	return nil
+}
+
+// QuotaShadow 报告是否处于影子回滚模式，供门禁中间件决定是否强制执行功能/配额判定点。
+func (s *LicenseService) QuotaShadow() bool { return s.quotaShadow }
+
+// effectiveFeatures 按签发语义计算生效功能键：载荷 features 非空为显式清单（全量），
+// 为空表示跟随版本预设（签发表单的预设模式传 null，omitempty 后与显式全关不可区分，
+// 因此显式全关无法表达——与签发 UI 的既有口径一致）。未知功能键丢弃不授权。
+func effectiveFeatures(payload *license.Payload, registry *quota.Registry) []string {
+	if payload == nil || registry == nil {
+		return nil
+	}
+	source := payload.Features
+	if len(source) == 0 {
+		if edition, ok := registry.Edition(payload.Edition); ok {
+			source = edition.Features
+		}
+	}
+	out := make([]string, 0, len(source))
+	for _, f := range source {
+		if _, known := registry.FeatureDefs[f]; known {
+			out = append(out, f)
+		}
+	}
+	return out
 }
 
 // mergeQuotas 按签发语义计算生效配额：以注册文件版本预设为底，

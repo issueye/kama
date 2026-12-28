@@ -77,6 +77,16 @@ func NewQueryService(dsRepo *repository.DataSourceRepo, datasetRepo *repository.
 // QueryDataset 取数主链路。错误码：A0400 数据集不存在 / B0501、B0502 数据源 /
 // B0510、B0511 SQL / B0512 缺参 / B0513 超时 / B0514 执行失败。
 func (s *QueryService) QueryDataset(ctx context.Context, datasetID uint, req QueryReq) (*driver.QueryResult, error) {
+	// 先 resolve 再查缓存：功能键判定（script/http）必须在缓存命中前执行，
+	// 否则授权降级后缓存结果仍会被端出。投放通道无授权上下文，判定自动放行。
+	d, ds, err := s.resolve(ctx, datasetID)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkDatasetFeature(ctx, ds.Type); err != nil {
+		return nil, err
+	}
+
 	key := s.cacheKey(datasetID, req)
 	if s.cache != nil {
 		if hit, ok := s.cache.Load(key); ok {
@@ -84,11 +94,6 @@ func (s *QueryService) QueryDataset(ctx context.Context, datasetID uint, req Que
 			out.FromCache = true
 			return &out, nil
 		}
-	}
-
-	d, ds, err := s.resolve(ctx, datasetID)
-	if err != nil {
-		return nil, err
 	}
 
 	if ds.Type == entity.DSScript {

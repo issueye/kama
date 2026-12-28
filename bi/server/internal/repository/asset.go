@@ -69,6 +69,14 @@ func (r *AssetRepo) Create(ctx context.Context, a *entity.BiAsset) error {
 	return r.db.WithContext(ctx).Create(a).Error
 }
 
+// SumSize 现有素材总字节（软删行不计），供 assetStorageMB 配额判定。
+func (r *AssetRepo) SumSize(ctx context.Context) (int64, error) {
+	var total int64
+	err := r.db.WithContext(ctx).Model(&entity.BiAsset{}).
+		Select("COALESCE(SUM(size), 0)").Scan(&total).Error
+	return total, err
+}
+
 // Update 只写显式列。
 func (r *AssetRepo) Update(ctx context.Context, id uint, fields map[string]any) error {
 	if len(fields) == 0 {

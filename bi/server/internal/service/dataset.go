@@ -83,6 +83,18 @@ func NewDatasetService(repo *repository.DatasetRepo, dsRepo *repository.DataSour
 	return &DatasetService{repo: repo, dsRepo: dsRepo, dsSvc: dsSvc, query: query, scriptEng: scriptEng}
 }
 
+// checkDatasetFeature 按数据源类型执行功能键判定：script 数据集需 script_engine、
+// http 数据集需 http_datasource，其余类型不涉及版本功能。
+func checkDatasetFeature(ctx context.Context, dsType string) error {
+	switch dsType {
+	case entity.DSScript:
+		return requireFeature(ctx, featureScriptEngine, "脚本引擎")
+	case entity.DSHTTP:
+		return requireFeature(ctx, featureHTTPDatasource, "HTTP 数据源")
+	}
+	return nil
+}
+
 // Create 新建数据集：SQL 先过 Guard（含 DROP 等直接 B0511），再尽力 analyze 字段。
 func (s *DatasetService) Create(ctx context.Context, uid uint, req DatasetReq) (*DatasetResp, error) {
 	if err := s.validate(&req); err != nil {
@@ -93,7 +105,11 @@ func (s *DatasetService) Create(ctx context.Context, uid uint, req DatasetReq) (
 	} else if n > 0 {
 		return nil, errcode.New(errcode.A0100, errcode.WithMsg("数据集名称已存在: "+req.Name))
 	}
-	if _, err := s.dsSvc.GetEntity(ctx, req.DataSourceID); err != nil {
+	ds, err := s.dsSvc.GetEntity(ctx, req.DataSourceID)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkDatasetFeature(ctx, ds.Type); err != nil {
 		return nil, err
 	}
 
@@ -132,7 +148,11 @@ func (s *DatasetService) Update(ctx context.Context, id uint, req DatasetReq) (*
 	} else if n > 0 {
 		return nil, errcode.New(errcode.A0100, errcode.WithMsg("数据集名称已存在: "+req.Name))
 	}
-	if _, err := s.dsSvc.GetEntity(ctx, req.DataSourceID); err != nil {
+	ds, err := s.dsSvc.GetEntity(ctx, req.DataSourceID)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkDatasetFeature(ctx, ds.Type); err != nil {
 		return nil, err
 	}
 
@@ -259,6 +279,9 @@ func (s *DatasetService) Execute(ctx context.Context, id uint, req QueryReq) (*d
 
 // TestScript 脚本在线调试（DOC-04 §3.6）。
 func (s *DatasetService) TestScript(ctx context.Context, req TestScriptReq) (*script.ScriptResult, error) {
+	if err := requireFeature(ctx, featureScriptEngine, "脚本引擎"); err != nil {
+		return nil, err
+	}
 	if s.scriptEng == nil {
 		return nil, errcode.New(errcode.B0100, errcode.WithMsg("脚本引擎未初始化"))
 	}
@@ -271,6 +294,9 @@ func (s *DatasetService) analyze(ctx context.Context, dsID uint, sqlText string,
 	ds, pwd, err := s.dsSvc.Plain(ctx, dsID)
 	if err != nil {
 		// 分析场景允许数据源被禁用以外的一切失败；禁用同样报 B0502
+		return nil, err
+	}
+	if err := checkDatasetFeature(ctx, ds.Type); err != nil {
 		return nil, err
 	}
 
