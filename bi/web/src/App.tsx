@@ -18,6 +18,7 @@ import {
 import { GlobalLoading } from '@/components/biz/GlobalLoading';
 import { LanguageSwitch } from '@/components/biz/LanguageSwitch';
 import { UnsavedGuard } from '@/components/biz/UnsavedGuard';
+import { useLeaveConfirm } from '@/hooks/useLeaveConfirm';
 import { RequireLicense } from '@/components/auth/RequireLicense';
 import { BILoginPage } from '@/pages/auth/LoginPage';
 import { BISsoCallbackPage } from '@/pages/auth/SsoCallbackPage';
@@ -90,6 +91,8 @@ const standaloneRoutes: AdminStandaloneRouteConfig[] = [
 
 export function App(): ReactNode {
   const location = useLocation();
+  // 标签栏关闭/离开脏页确认：框架 PageTabs 经 confirmLeave 注入（P3-5 关闭 §6 缺口）
+  const confirmLeave = useLeaveConfirm();
 
   // BI 保留自有登录页与 ticket callback，公共 AdminWeb 只复用认证 store、
   // profile/menu/bootstrap 和业务外壳，避免为 SSO 一次性迁移全部页面。
@@ -113,6 +116,7 @@ export function App(): ReactNode {
         permission: page(<PermissionPage />),
       }}
       topbarExtra={<LanguageSwitch />}
+      confirmLeave={confirmLeave}
       notFound={page(<NotFoundPage />)}
       defaultDbName="bi"
     />

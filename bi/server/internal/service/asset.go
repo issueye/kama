@@ -24,6 +24,13 @@ type AssetService struct {
 	assets     *repository.AssetRepo
 	maxImageMB int
 	maxMediaMB int
+	audit      AuditLogger
+}
+
+// WithAudit 注入审计记录器（装配期调用；nil 时审计静默跳过）。
+func (s *AssetService) WithAudit(audit AuditLogger) *AssetService {
+	s.audit = audit
+	return s
 }
 
 // NewAssetService 由 di 装配；大小上限取自 resource 配置段（<=0 时回落保守默认）。
@@ -145,6 +152,7 @@ func (s *AssetService) Upload(ctx context.Context, creatorID uint, originalName,
 		filestore.RemoveAsset(assetFilesDir, url)
 		return nil, errInternal("资源记录写入失败")
 	}
+	auditWrite(ctx, s.audit, ActAssetUpload, "上传素材 id=%d name=%s kind=%s size=%d", row.ID, row.Name, row.Kind, row.Size)
 	item := toAssetItem(row)
 	return &item, nil
 }
@@ -168,6 +176,7 @@ func (s *AssetService) Rename(ctx context.Context, id uint, name string) (*Asset
 	if err := s.assets.Update(ctx, id, map[string]any{"name": name}); err != nil {
 		return nil, errInternal("资源重命名失败")
 	}
+	auditWrite(ctx, s.audit, ActAssetRename, "重命名素材 id=%d name=%s", id, name)
 	return s.Get(ctx, id)
 }
 
@@ -201,6 +210,7 @@ func (s *AssetService) Delete(ctx context.Context, id uint) error {
 		return errAssetNotFound()
 	}
 	filestore.RemoveAsset(assetFilesDir, row.URL)
+	auditWrite(ctx, s.audit, ActAssetDelete, "删除素材 id=%d name=%s", id, row.Name)
 	return nil
 }
 

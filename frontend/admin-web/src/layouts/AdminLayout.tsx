@@ -27,6 +27,8 @@ export interface AdminLayoutProps {
   extraMenus?: Array<{ path: string; label: string; icon?: string }>;
   topbarExtra?: ReactNode;
   enableTabs?: boolean;
+  /** 脏页离开确认（宿主注入），透传给标签栏 */
+  confirmLeave?: (proceed: () => void) => void;
 }
 
 export function AdminLayout({
@@ -34,6 +36,7 @@ export function AdminLayout({
   extraMenus,
   topbarExtra,
   enableTabs = true,
+  confirmLeave,
 }: AdminLayoutProps) {
   const location = useLocation();
   const tabsFeatureEnabled = useFeature('enable_tabs');
@@ -73,7 +76,7 @@ export function AdminLayout({
       <div className="flex h-full min-h-0 min-w-0 overflow-hidden">
         <Sidebar collapsed={collapsed} onToggleCollapsed={toggle} />
         <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
-          {showTabs && <PageTabs extraMenus={extraMenus} />}
+          {showTabs && <PageTabs extraMenus={extraMenus} confirmLeave={confirmLeave} />}
           <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
             <div key={location.pathname} className="flex min-h-full flex-1 flex-col">
               <ErrorBoundary>

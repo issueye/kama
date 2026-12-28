@@ -14,6 +14,7 @@ import (
 	transporthttp "bi/internal/transport/http"
 
 	"kama/backend/pkg/adminserver"
+	adminaudit "kama/backend/pkg/adminserver/builtin/audit"
 	"kama/backend/pkg/adminserver/dashboard"
 )
 
@@ -33,8 +34,9 @@ func (m *announcementModule) RegisterDI(i *do.Injector, db *gorm.DB) error {
 	m.announcements = repository.NewAnnouncementRepo(db)
 	do.Provide(i, func(*do.Injector) (*repository.AnnouncementRepo, error) { return m.announcements, nil })
 
-	do.Provide(i, func(*do.Injector) (*service.AnnouncementService, error) {
-		return service.NewAnnouncementService(m.announcements), nil
+	do.Provide(i, func(inj *do.Injector) (*service.AnnouncementService, error) {
+		auditRepo, _ := do.Invoke[*adminaudit.Repository](inj)
+		return service.NewAnnouncementService(m.announcements).WithAudit(auditRepo), nil
 	})
 	do.Provide(i, func(inj *do.Injector) (*handler.AnnouncementHandler, error) {
 		return handler.NewAnnouncementHandler(do.MustInvoke[*service.AnnouncementService](inj)), nil

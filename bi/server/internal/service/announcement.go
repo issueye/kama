@@ -82,6 +82,13 @@ type ActiveAnnouncementItem struct {
 // AnnouncementService 负责公告管理的全部业务规则。
 type AnnouncementService struct {
 	announcements *repository.AnnouncementRepo
+	audit         AuditLogger
+}
+
+// WithAudit 注入审计记录器（装配期调用；nil 时审计静默跳过）。
+func (s *AnnouncementService) WithAudit(audit AuditLogger) *AnnouncementService {
+	s.audit = audit
+	return s
 }
 
 // NewAnnouncementService 由 di 装配。
@@ -141,6 +148,7 @@ func (s *AnnouncementService) Create(ctx context.Context, creatorID uint, req An
 	if err := s.announcements.Create(ctx, row); err != nil {
 		return nil, errInternal("公告创建失败")
 	}
+	auditWrite(ctx, s.audit, ActAnnouncementCreate, "创建公告 id=%d title=%s", row.ID, row.Title)
 	item := toAnnouncementItem(row)
 	return &item, nil
 }
@@ -171,6 +179,7 @@ func (s *AnnouncementService) Update(ctx context.Context, id uint, req Announcem
 	if err := s.announcements.Update(ctx, id, cols); err != nil {
 		return nil, errInternal("公告更新失败")
 	}
+	auditWrite(ctx, s.audit, ActAnnouncementUpdate, "更新公告 id=%d title=%s", id, strings.TrimSpace(req.Title))
 	return s.Get(ctx, id)
 }
 
@@ -189,6 +198,7 @@ func (s *AnnouncementService) UpdateStatus(ctx context.Context, id uint, status 
 	if err := s.announcements.Update(ctx, id, map[string]any{"status": status}); err != nil {
 		return errInternal("公告状态更新失败")
 	}
+	auditWrite(ctx, s.audit, ActAnnouncementStatus, "启停公告 id=%d status=%d", id, status)
 	return nil
 }
 
@@ -201,6 +211,7 @@ func (s *AnnouncementService) Delete(ctx context.Context, id uint) error {
 	if !deleted {
 		return errAnnouncementNotFound()
 	}
+	auditWrite(ctx, s.audit, ActAnnouncementDelete, "删除公告 id=%d", id)
 	return nil
 }
 

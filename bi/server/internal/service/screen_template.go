@@ -103,6 +103,13 @@ type TemplateService struct {
 	templates *repository.TemplateRepo
 	screens   *repository.ScreenRepo
 	widgets   *repository.WidgetRepo
+	audit     AuditLogger
+}
+
+// WithAudit 注入审计记录器（装配期调用；nil 时审计静默跳过）。
+func (s *TemplateService) WithAudit(audit AuditLogger) *TemplateService {
+	s.audit = audit
+	return s
 }
 
 // NewTemplateService 由 di 装配。
@@ -179,6 +186,7 @@ func (s *TemplateService) Create(ctx context.Context, creatorID uint, req Templa
 	if err := s.templates.Create(ctx, row); err != nil {
 		return nil, errInternal("模板创建失败")
 	}
+	auditWrite(ctx, s.audit, ActTemplateCreate, "创建模板 id=%d name=%s", row.ID, row.Name)
 	return toTemplateDetail(row), nil
 }
 
@@ -222,6 +230,7 @@ func (s *TemplateService) Update(ctx context.Context, id uint, req TemplateReq) 
 	if cur.Thumb != "" && cur.Thumb != strings.TrimSpace(req.Thumb) {
 		filestore.RemoveWithPrefix(templateFilesDir, filestore.TemplateURLPrefix, cur.Thumb)
 	}
+	auditWrite(ctx, s.audit, ActTemplateUpdate, "更新模板 id=%d name=%s", id, req.Name)
 	return s.Get(ctx, id)
 }
 
@@ -241,6 +250,7 @@ func (s *TemplateService) Delete(ctx context.Context, id uint) error {
 	if !deleted {
 		return errTemplateNotFound()
 	}
+	auditWrite(ctx, s.audit, ActTemplateDelete, "删除模板 id=%d name=%s", id, row.Name)
 	return nil
 }
 
@@ -298,6 +308,7 @@ func (s *TemplateService) SaveFromScreen(ctx context.Context, creatorID uint, sc
 	if err := s.templates.Create(ctx, row); err != nil {
 		return nil, errInternal("模板创建失败")
 	}
+	auditWrite(ctx, s.audit, ActTemplateSaveFrom, "另存为模板 id=%d name=%s", row.ID, row.Name)
 	return toTemplateDetail(row), nil
 }
 
@@ -383,6 +394,7 @@ func (s *TemplateService) CreateScreen(ctx context.Context, ownerID uint, templa
 	if err != nil {
 		return nil, passThroughBizError(err, "用模板建屏失败")
 	}
+	auditWrite(ctx, s.audit, ActTemplateCreateScreen, "用模板建屏 templateId=%d screenId=%d name=%s", templateID, created.ID, created.Name)
 	return s.screenDetail(ctx, created.ID)
 }
 

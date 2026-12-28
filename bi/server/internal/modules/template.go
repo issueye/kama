@@ -16,6 +16,7 @@ import (
 	transporthttp "bi/internal/transport/http"
 
 	"kama/backend/pkg/adminserver"
+	adminaudit "kama/backend/pkg/adminserver/builtin/audit"
 	"kama/backend/pkg/adminserver/dashboard"
 )
 
@@ -42,11 +43,13 @@ func (m *templateModule) RegisterDI(i *do.Injector, db *gorm.DB) error {
 	do.Provide(i, func(*do.Injector) (*repository.TemplateRepo, error) { return m.templates, nil })
 	do.Provide(i, func(*do.Injector) (*repository.CompositeRepo, error) { return composites, nil })
 
-	do.Provide(i, func(*do.Injector) (*service.TemplateService, error) {
-		return service.NewTemplateService(m.templates, screens, widgets), nil
+	do.Provide(i, func(inj *do.Injector) (*service.TemplateService, error) {
+		auditRepo, _ := do.Invoke[*adminaudit.Repository](inj)
+		return service.NewTemplateService(m.templates, screens, widgets).WithAudit(auditRepo), nil
 	})
-	do.Provide(i, func(*do.Injector) (*service.CompositeService, error) {
-		return service.NewCompositeService(composites), nil
+	do.Provide(i, func(inj *do.Injector) (*service.CompositeService, error) {
+		auditRepo, _ := do.Invoke[*adminaudit.Repository](inj)
+		return service.NewCompositeService(composites).WithAudit(auditRepo), nil
 	})
 
 	do.Provide(i, func(inj *do.Injector) (*handler.TemplateHandler, error) {

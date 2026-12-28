@@ -372,10 +372,10 @@ cd web && npm run dev
 
 | # | 现状 | 归口 |
 | :--- | :--- | :--- |
-| 1 | BI 业务三域（screen/datasource/dataset）写操作已接入框架审计（P2-4，`Act*` 在 `internal/service/audit.go`，操作者经 handler `auditCtx` 注入 context）；其余域（template/asset/announcement/widget）写审计未补 | 逐域补 `Act*` 常量与审计调用；前端 `AUDIT_LABEL` 在框架 `frontend/admin-web/src/pages/shared.tsx`，bi i18n `auditAction` 同步 |
-| 2 | 标签页**关闭时**的未保存确认缺失：`UnsavedGuard` 只能拦链接点击与 `beforeunload`（框架用 `BrowserRouter`，`useBlocker` 不可用） | 需框架在 chestnut `PageTabs` 提供关闭钩子 |
+| 1 | BI 业务写操作已全域接入框架审计（P2-4 三域 + P3-5 template/asset/announcement/widget/composite，`Act*` 在 `internal/service/audit.go`，操作者经 handler `auditCtx` 注入 context，前端 `AUDIT_LABEL` 与 bi i18n `auditAction` 同步） | 新增写操作继续按此口径落审计 |
+| 2 | 标签页关闭未保存确认已贯通（P3-5）：chestnut `PageTabs` 的 `confirmLeave` 经 admin-web `AdminApp/AdminLayout/PageTabs` 透传，bi `App` 注入 `useLeaveConfirm`；链接点击与 `beforeunload` 仍由 `UnsavedGuard` 拦 | 新增脏页继续用 `useUnsavedChanges(dirty)` 登记 |
 | 3 | 框架外壳（侧栏/标签/系统页）文案为中文、不做 i18n；BI 业务页保留中英双语，菜单标题来自后端 `sys_permission.name` | 框架侧 i18n 另立阶段；语言切换经 `topbarExtra` 插槽保留 |
-| 4 | 空值占位不统一：`web/src/utils/format.ts` 与框架一致用 `-`，DOC-05 要求 `—`（em dash） | 跨宿主整改项，改则一起改 |
+| 4 | 空值占位已统一为 `—`（em dash，DOC-05）：bi 与 admin-web 的 `utils/format.ts` 同步整改（P3-5） | 新格式化函数继续用 `—` 占位 |
 | 5 | 遗留配置键 `server.externalURL` 已核查：当前 config.yaml 无此键（P2-6 复核关闭） | — |
 | 6 | `server/README.md` 已按现行口径修订（P2-6：8099、种子默认关、密钥须注入、embed 托管）；`smoke_test.sh` 未随框架切换复验 | 以本文件与根 `README.md` 为准；冒烟脚本复验后再更新 |
 | 7 | 配额键常量已从共享内核下沉到 `internal/service/license.go`（`quotaKeyScreen` 等 6 个）：内核不再内置任何产品白名单，产品差异只在 `license-registry.json` | 新增受配额资源时在此处加常量并同步注册文件 |

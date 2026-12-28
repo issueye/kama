@@ -50,6 +50,13 @@ type SaveWidgetsResp struct {
 type WidgetService struct {
 	screens *repository.ScreenRepo
 	widgets *repository.WidgetRepo
+	audit   AuditLogger
+}
+
+// WithAudit 注入审计记录器（装配期调用；nil 时审计静默跳过）。
+func (s *WidgetService) WithAudit(audit AuditLogger) *WidgetService {
+	s.audit = audit
+	return s
 }
 
 // NewWidgetService 由 di 装配。
@@ -246,6 +253,7 @@ func (s *WidgetService) Save(ctx context.Context, screenID uint, req SaveWidgets
 	if resp.Widgets == nil {
 		resp.Widgets = []WidgetItem{}
 	}
+	auditWrite(ctx, s.audit, ActWidgetSave, "全量保存组件 screenId=%d count=%d", screenID, len(resp.Widgets))
 	return resp, nil
 }
 
@@ -298,6 +306,7 @@ func (s *WidgetService) Create(ctx context.Context, screenID uint, in WidgetItem
 		return nil, errInternal("组件创建失败")
 	}
 	out := toWidgetItem(row, in.TempID)
+	auditWrite(ctx, s.audit, ActWidgetCreate, "创建组件 screenId=%d widgetId=%d type=%s", screenID, out.ID, out.Type)
 	return &out, nil
 }
 
@@ -343,6 +352,7 @@ func (s *WidgetService) Update(ctx context.Context, screenID, widgetID uint, in 
 		return nil, errInternal("组件更新后读取失败")
 	}
 	out := toWidgetItem(cur, in.TempID)
+	auditWrite(ctx, s.audit, ActWidgetUpdate, "更新组件 screenId=%d widgetId=%d type=%s", screenID, widgetID, out.Type)
 	return &out, nil
 }
 
@@ -358,6 +368,7 @@ func (s *WidgetService) Delete(ctx context.Context, screenID, widgetID uint) err
 	if !deleted {
 		return errcode.New(errcode.A0400, errcode.WithMsg("组件不存在"))
 	}
+	auditWrite(ctx, s.audit, ActWidgetDelete, "删除组件 screenId=%d widgetId=%d", screenID, widgetID)
 	return nil
 }
 

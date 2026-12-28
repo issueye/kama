@@ -36,7 +36,7 @@ func (h *AnnouncementHandler) List(c *gin.Context) {
 		announceBindFail(c)
 		return
 	}
-	out, err := h.announcements.List(c.Request.Context(), p, q)
+	out, err := h.announcements.List(auditCtx(c), p, q)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -51,7 +51,7 @@ func (h *AnnouncementHandler) Create(c *gin.Context) {
 		announceBindFail(c)
 		return
 	}
-	out, err := h.announcements.Create(c.Request.Context(), announceUID(c), req)
+	out, err := h.announcements.Create(auditCtx(c), announceUID(c), req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -70,7 +70,7 @@ func (h *AnnouncementHandler) Update(c *gin.Context) {
 		announceBindFail(c)
 		return
 	}
-	out, err := h.announcements.Update(c.Request.Context(), id, req)
+	out, err := h.announcements.Update(auditCtx(c), id, req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -91,7 +91,7 @@ func (h *AnnouncementHandler) UpdateStatus(c *gin.Context) {
 		response.Fail(c, errcode.A0100, errcode.WithMsg("请求参数格式不正确"))
 		return
 	}
-	if err := h.announcements.UpdateStatus(c.Request.Context(), id, *req.Status); err != nil {
+	if err := h.announcements.UpdateStatus(auditCtx(c), id, *req.Status); err != nil {
 		response.FailErr(c, err)
 		return
 	}
@@ -104,7 +104,7 @@ func (h *AnnouncementHandler) Delete(c *gin.Context) {
 	if !ok {
 		return
 	}
-	if err := h.announcements.Delete(c.Request.Context(), id); err != nil {
+	if err := h.announcements.Delete(auditCtx(c), id); err != nil {
 		response.FailErr(c, err)
 		return
 	}
@@ -119,7 +119,7 @@ func (h *AnnouncementHandler) Active(c *gin.Context) {
 		response.Fail(c, errcode.A0100, errcode.WithMsg("screenId 必须是正整数"))
 		return
 	}
-	items, err := h.announcements.ActiveForScreen(c.Request.Context(), uint(n))
+	items, err := h.announcements.ActiveForScreen(auditCtx(c), uint(n))
 	if err != nil {
 		response.FailErr(c, err)
 		return

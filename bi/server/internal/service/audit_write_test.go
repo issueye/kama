@@ -113,3 +113,75 @@ func TestBusinessWriteAudit(t *testing.T) {
 		}
 	}
 }
+
+// P3-5：template/asset/announcement/widget/composite 写操作落审计（§6 缺口关闭）。
+func TestRemainingDomainWriteAudit(t *testing.T) {
+	db := testutil.OpenSQLite(t)
+	audit := &recordingAudit{}
+	ctx := WithAuditOperator(context.Background(), "bob", "10.0.0.8")
+
+	announce := NewAnnouncementService(repository.NewAnnouncementRepo(db)).WithAudit(audit)
+	ann, err := announce.Create(ctx, 1, AnnouncementPayload{Title: "审计公告", Content: "内容", Scope: "all"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := announce.UpdateStatus(ctx, ann.ID, entity.StatusDisabled); err != nil {
+		t.Fatal(err)
+	}
+	if err := announce.Delete(ctx, ann.ID); err != nil {
+		t.Fatal(err)
+	}
+
+	templates := NewTemplateService(repository.NewTemplateRepo(db),
+		repository.NewScreenRepo(db), repository.NewWidgetRepo(db)).WithAudit(audit)
+	tpl, err := templates.Create(ctx, 1, TemplateReq{Name: "审计模板"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := templates.Delete(ctx, tpl.ID); err != nil {
+		t.Fatal(err)
+	}
+
+	composites := NewCompositeService(repository.NewCompositeRepo(db)).WithAudit(audit)
+	comp, err := composites.Create(ctx, 1, CompositeReq{
+		Name:    "审计组合",
+		Widgets: []CompositeWidgetItem{{Type: "stat", Name: "A", X: 0, Y: 0, W: 100, H: 100, Z: 1}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := composites.Delete(ctx, comp.ID); err != nil {
+		t.Fatal(err)
+	}
+
+	screens := NewScreenService(repository.NewScreenRepo(db), repository.NewWidgetRepo(db),
+		repository.NewDatasetRepo(db), repository.NewDataSourceRepo(db), nil, audit)
+	scr, err := screens.Create(ctx, 1, ScreenReq{Name: "审计组件屏"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	widgets := NewWidgetService(repository.NewScreenRepo(db), repository.NewWidgetRepo(db)).WithAudit(audit)
+	w, err := widgets.Create(ctx, scr.ID, WidgetItem{Type: "stat", Name: "指标", X: 0, Y: 0, W: 100, H: 100})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := widgets.Delete(ctx, scr.ID, w.ID); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, action := range []string{
+		ActAnnouncementCreate, ActAnnouncementStatus, ActAnnouncementDelete,
+		ActTemplateCreate, ActTemplateDelete,
+		ActCompositeCreate, ActCompositeDelete,
+		ActWidgetCreate, ActWidgetDelete,
+	} {
+		if !audit.has(action) {
+			t.Errorf("缺审计动作 %s，实际 %v", action, audit.entries)
+		}
+	}
+	for _, e := range audit.entries {
+		if !strings.HasPrefix(e, "bob|") {
+			t.Errorf("审计操作者应为 bob: %s", e)
+		}
+	}
+}

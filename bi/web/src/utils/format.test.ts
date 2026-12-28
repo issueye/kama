@@ -4,8 +4,8 @@ import { formatCellValue } from './format';
 
 describe('formatCellValue', () => {
   it('基础标量：null 占位、布尔中文、数字千分位', () => {
-    expect(formatCellValue(null)).toBe('-');
-    expect(formatCellValue(undefined)).toBe('-');
+    expect(formatCellValue(null)).toBe('—');
+    expect(formatCellValue(undefined)).toBe('—');
     expect(formatCellValue(true)).toBe('是');
     expect(formatCellValue(false)).toBe('否');
     expect(formatCellValue(12345.6)).toBe('12,345.6');

@@ -52,7 +52,8 @@ func (m *screenModule) RegisterDI(i *do.Injector, db *gorm.DB) error {
 			repository.NewDatasetRepo(db), repository.NewDataSourceRepo(db), m.owners, auditRepo), nil
 	})
 	do.Provide(i, func(inj *do.Injector) (*service.WidgetService, error) {
-		return service.NewWidgetService(m.screens, widgets), nil
+		auditRepo, _ := do.Invoke[*adminaudit.Repository](inj)
+		return service.NewWidgetService(m.screens, widgets).WithAudit(auditRepo), nil
 	})
 	do.Provide(i, func(inj *do.Injector) (*service.PublishService, error) {
 		// 投放编排同时依赖取数与公告两域（懒解析，顺序无关）。

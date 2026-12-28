@@ -76,6 +76,13 @@ type CompositeQuery struct {
 // CompositeService 负责组合组件的全部业务规则。
 type CompositeService struct {
 	composites *repository.CompositeRepo
+	audit      AuditLogger
+}
+
+// WithAudit 注入审计记录器（装配期调用；nil 时审计静默跳过）。
+func (s *CompositeService) WithAudit(audit AuditLogger) *CompositeService {
+	s.audit = audit
+	return s
 }
 
 // NewCompositeService 由 di 装配。
@@ -145,6 +152,7 @@ func (s *CompositeService) Create(ctx context.Context, creatorID uint, req Compo
 	if err := s.composites.Create(ctx, row); err != nil {
 		return nil, errInternal("组合创建失败")
 	}
+	auditWrite(ctx, s.audit, ActCompositeCreate, "创建组合组件 id=%d name=%s", row.ID, row.Name)
 	return toCompositeDetail(row), nil
 }
 
@@ -179,6 +187,7 @@ func (s *CompositeService) Update(ctx context.Context, id uint, req CompositeReq
 	if cur.Thumb != "" && cur.Thumb != strings.TrimSpace(req.Thumb) {
 		filestore.RemoveWithPrefix(compositeFilesDir, filestore.CompositeURLPrefix, cur.Thumb)
 	}
+	auditWrite(ctx, s.audit, ActCompositeUpdate, "更新组合组件 id=%d name=%s", id, req.Name)
 	return s.Get(ctx, id)
 }
 
@@ -198,6 +207,7 @@ func (s *CompositeService) Delete(ctx context.Context, id uint) error {
 	if !deleted {
 		return errCompositeNotFound()
 	}
+	auditWrite(ctx, s.audit, ActCompositeDelete, "删除组合组件 id=%d name=%s", id, row.Name)
 	return nil
 }
 

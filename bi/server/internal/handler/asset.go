@@ -39,7 +39,7 @@ func (h *AssetHandler) List(c *gin.Context) {
 		assetBindFail(c)
 		return
 	}
-	out, err := h.assets.List(c.Request.Context(), p, q)
+	out, err := h.assets.List(auditCtx(c), p, q)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -72,7 +72,7 @@ func (h *AssetHandler) Upload(c *gin.Context) {
 	}
 	// 可选 name 覆盖显示名（DOC-04 §3.15 #75）；缺省取原始文件名去扩展名。
 	name := c.PostForm("name")
-	out, err := h.assets.Upload(c.Request.Context(), assetUID(c), fh.Filename, name, content)
+	out, err := h.assets.Upload(auditCtx(c), assetUID(c), fh.Filename, name, content)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -91,7 +91,7 @@ func (h *AssetHandler) Rename(c *gin.Context) {
 		assetBindFail(c)
 		return
 	}
-	out, err := h.assets.Rename(c.Request.Context(), id, req.Name)
+	out, err := h.assets.Rename(auditCtx(c), id, req.Name)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -105,7 +105,7 @@ func (h *AssetHandler) Delete(c *gin.Context) {
 	if !ok {
 		return
 	}
-	if err := h.assets.Delete(c.Request.Context(), id); err != nil {
+	if err := h.assets.Delete(auditCtx(c), id); err != nil {
 		response.FailErr(c, err)
 		return
 	}

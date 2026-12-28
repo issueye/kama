@@ -7,8 +7,8 @@
  *   1. 捕获阶段的链接点击拦截：侧栏/面包屑等 `<a>` 跳转在有未保存修改时先弹确认；
  *   2. `beforeunload`：刷新或关闭标签页时让浏览器给出原生确认。
  *
- * 覆盖范围与原实现一致（链接驱动的离开）；标签栏的关闭确认需要框架在 PageTabs 上
- * 提供钩子（已在 TODO-002 的顺延项登记）。
+ * 链接驱动的离开走本守卫；标签栏关闭/离开确认走框架 PageTabs 的 confirmLeave
+ * 钩子（App 注入 useLeaveConfirm，P3-5 已贯通）。
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';

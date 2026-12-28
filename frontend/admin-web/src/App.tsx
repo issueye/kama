@@ -61,6 +61,8 @@ export interface AdminAppProps {
   topbarExtra?: ReactNode;
   /** 是否启用页面多标签栏（默认 true） */
   enableTabs?: boolean;
+  /** 脏页离开确认（宿主注入）：标签栏关闭/离开当前页前先确认；不传不拦截 */
+  confirmLeave?: (proceed: () => void) => void;
   /** 数据库单文件默认名称（用于向导初始化） */
   defaultDbName?: string;
 }
@@ -75,6 +77,7 @@ export function AdminApp({
   extraMenus,
   topbarExtra,
   enableTabs = true,
+  confirmLeave,
   defaultDbName,
 }: AdminAppProps): ReactNode {
   const userId = useAuthStore((s) => s.user?.id);
@@ -93,6 +96,7 @@ export function AdminApp({
       extraMenus={extraMenus}
       topbarExtra={topbarExtra}
       enableTabs={enableTabs}
+      confirmLeave={confirmLeave}
     />
   );
 

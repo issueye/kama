@@ -40,7 +40,7 @@ func (h *CompositeHandler) List(c *gin.Context) {
 		compositeBindFail(c)
 		return
 	}
-	out, err := h.composites.List(c.Request.Context(), p, q)
+	out, err := h.composites.List(auditCtx(c), p, q)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -50,7 +50,7 @@ func (h *CompositeHandler) List(c *gin.Context) {
 
 // Categories GET /api/composites/categories。类别下拉，供列表筛选。
 func (h *CompositeHandler) Categories(c *gin.Context) {
-	out, err := h.composites.Categories(c.Request.Context())
+	out, err := h.composites.Categories(auditCtx(c))
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -64,7 +64,7 @@ func (h *CompositeHandler) Detail(c *gin.Context) {
 	if !ok {
 		return
 	}
-	out, err := h.composites.Get(c.Request.Context(), id)
+	out, err := h.composites.Get(auditCtx(c), id)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -83,7 +83,7 @@ func (h *CompositeHandler) Create(c *gin.Context) {
 		// 区分"未传"与"空数组"：未传视为缺参，空数组由 service 回 widgets 语义错误。
 		req.Widgets = []service.CompositeWidgetItem{}
 	}
-	out, err := h.composites.Create(c.Request.Context(), compositeUID(c), req)
+	out, err := h.composites.Create(auditCtx(c), compositeUID(c), req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -102,7 +102,7 @@ func (h *CompositeHandler) Update(c *gin.Context) {
 		compositeBindFail(c)
 		return
 	}
-	out, err := h.composites.Update(c.Request.Context(), id, req)
+	out, err := h.composites.Update(auditCtx(c), id, req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -116,7 +116,7 @@ func (h *CompositeHandler) Delete(c *gin.Context) {
 	if !ok {
 		return
 	}
-	if err := h.composites.Delete(c.Request.Context(), id); err != nil {
+	if err := h.composites.Delete(auditCtx(c), id); err != nil {
 		response.FailErr(c, err)
 		return
 	}
@@ -133,7 +133,7 @@ func (h *CompositeHandler) SaveFromWidgets(c *gin.Context) {
 	if req.Widgets == nil {
 		req.Widgets = []service.CompositeWidgetItem{}
 	}
-	out, err := h.composites.Create(c.Request.Context(), compositeUID(c), req)
+	out, err := h.composites.Create(auditCtx(c), compositeUID(c), req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -167,7 +167,7 @@ func (h *CompositeHandler) UploadThumb(c *gin.Context) {
 		response.Fail(c, errcode.A0100, errcode.WithMsg("读取上传文件失败"))
 		return
 	}
-	url, err := h.composites.UploadThumb(c.Request.Context(), id, content)
+	url, err := h.composites.UploadThumb(auditCtx(c), id, content)
 	if err != nil {
 		response.FailErr(c, err)
 		return

@@ -14,6 +14,7 @@ import (
 	transporthttp "bi/internal/transport/http"
 
 	"kama/backend/pkg/adminserver"
+	adminaudit "kama/backend/pkg/adminserver/builtin/audit"
 	"kama/backend/pkg/adminserver/dashboard"
 	"kama/backend/pkg/pagex"
 )
@@ -39,8 +40,9 @@ func (m *assetModule) RegisterDI(i *do.Injector, db *gorm.DB) error {
 	m.assets = repository.NewAssetRepo(db)
 	do.Provide(i, func(*do.Injector) (*repository.AssetRepo, error) { return m.assets, nil })
 
-	do.Provide(i, func(*do.Injector) (*service.AssetService, error) {
-		return service.NewAssetService(m.assets, cfg.Resource.MaxImageMB, cfg.Resource.MaxMediaMB), nil
+	do.Provide(i, func(inj *do.Injector) (*service.AssetService, error) {
+		auditRepo, _ := do.Invoke[*adminaudit.Repository](inj)
+		return service.NewAssetService(m.assets, cfg.Resource.MaxImageMB, cfg.Resource.MaxMediaMB).WithAudit(auditRepo), nil
 	})
 	do.Provide(i, func(inj *do.Injector) (*handler.AssetHandler, error) {
 		return handler.NewAssetHandler(do.MustInvoke[*service.AssetService](inj)), nil

@@ -15,9 +15,11 @@ const DEFAULT_EXTRA_MENUS: PageTabMenu[] = [
 export interface PageTabsProps {
   extraMenus?: PageTabMenu[];
   className?: string;
+  /** 脏页离开确认（宿主注入）：关闭激活标签/关闭全部/关闭其他离开当前页前先确认 */
+  confirmLeave?: (proceed: () => void) => void;
 }
 
-export function PageTabs({ extraMenus = DEFAULT_EXTRA_MENUS, className = 'px-5' }: PageTabsProps) {
+export function PageTabs({ extraMenus = DEFAULT_EXTRA_MENUS, className = 'px-5', confirmLeave }: PageTabsProps) {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
 
@@ -46,6 +48,7 @@ export function PageTabs({ extraMenus = DEFAULT_EXTRA_MENUS, className = 'px-5' 
       homeKey={homeKey}
       ownerId={userId}
       onNavigate={(to) => navigate(to)}
+      confirmLeave={confirmLeave}
       contextMenu
       className={className}
     />

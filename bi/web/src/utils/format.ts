@@ -10,7 +10,7 @@ export type DateFormat = 'date' | 'datetime' | 'second';
 const pad = (n: number): string => String(n).padStart(2, '0');
 
 /** 无法解析（空串、null、非法字符串）时返回 placeholder，保证表格不出现 Invalid Date */
-export function formatDate(value: string | number | Date | null | undefined, format: DateFormat = 'datetime', placeholder = '-'): string {
+export function formatDate(value: string | number | Date | null | undefined, format: DateFormat = 'datetime', placeholder = '—'): string {
   if (value === null || value === undefined || value === '') return placeholder;
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return placeholder;
@@ -25,10 +25,10 @@ export function formatDate(value: string | number | Date | null | undefined, for
  * 7 天内「N 天前」，更久回落到日期。
  */
 export function formatRelativeTime(value: string | number | Date | null | undefined, now: number = Date.now()): string {
-  if (value === null || value === undefined || value === '') return '-';
+  if (value === null || value === undefined || value === '') return '—';
   const date = value instanceof Date ? value : new Date(value);
   const ts = date.getTime();
-  if (Number.isNaN(ts)) return '-';
+  if (Number.isNaN(ts)) return '—';
   const diff = now - ts;
   if (diff < 0) return formatDate(date, 'datetime');
   const min = Math.floor(diff / 60_000);
@@ -48,12 +48,12 @@ export interface NumberFormatOptions {
   thousand?: boolean;
 }
 
-/** 数字格式化；NaN / null / 空串统一返回 '-'，避免大屏出现 NaN 字面量 */
+/** 数字格式化；NaN / null / 空串统一返回 '—'，避免大屏出现 NaN 字面量 */
 export function formatNumber(value: CellValue | number | null | undefined, options: NumberFormatOptions = {}): string {
   const { decimals, thousand = true } = options;
-  if (value === null || value === undefined || value === '') return '-';
+  if (value === null || value === undefined || value === '') return '—';
   const num = typeof value === 'number' ? value : Number(value);
-  if (!Number.isFinite(num)) return '-';
+  if (!Number.isFinite(num)) return '—';
   const fixed = decimals === undefined ? undefined : num.toFixed(decimals);
   const text = fixed ?? String(num);
   if (!thousand) return text;
@@ -68,7 +68,7 @@ export function formatNumber(value: CellValue | number | null | undefined, optio
  */
 export function formatCompact(value: CellValue | number | null | undefined, fractionDigits = 2): string {
   const num = typeof value === 'number' ? value : Number(value);
-  if (!Number.isFinite(num)) return '-';
+  if (!Number.isFinite(num)) return '—';
   const abs = Math.abs(num);
   if (abs >= 1e8) return `${(num / 1e8).toFixed(fractionDigits)}亿`;
   if (abs >= 1e4) return `${(num / 1e4).toFixed(fractionDigits)}万`;
@@ -76,7 +76,7 @@ export function formatCompact(value: CellValue | number | null | undefined, frac
 }
 
 /** 文件大小：B / KB / MB / GB，保留一位小数（附件与导出提示用） */
-export function formatBytes(bytes: number, placeholder = '-'): string {
+export function formatBytes(bytes: number, placeholder = '—'): string {
   if (!Number.isFinite(bytes) || bytes < 0) return placeholder;
   if (bytes < 1024) return `${bytes} B`;
   const units = ['KB', 'MB', 'GB', 'TB'];
@@ -91,7 +91,7 @@ export function formatBytes(bytes: number, placeholder = '-'): string {
 
 /** 毫秒耗时：<1000 显示 ms，否则保留一位小数的秒（连接测试、查询耗时用） */
 export function formatDuration(ms: number): string {
-  if (!Number.isFinite(ms) || ms < 0) return '-';
+  if (!Number.isFinite(ms) || ms < 0) return '—';
   if (ms < 1000) return `${Math.round(ms)} ms`;
   return `${(ms / 1000).toFixed(1)} s`;
 }
@@ -101,7 +101,7 @@ export function formatDuration(ms: number): string {
  * null 显示占位符；超安全整数的字符串原样输出，避免 Number 转换丢精度；
  * 脚本数据集的数组 / 对象复合值以紧凑 JSON 展示（如 ["1月","2月"]）。
  */
-export function formatCellValue(value: CellValue | undefined, placeholder = '-'): string {
+export function formatCellValue(value: CellValue | undefined, placeholder = '—'): string {
   if (value === null || value === undefined) return placeholder;
   if (typeof value === 'boolean') return value ? '是' : '否';
   if (typeof value === 'number') return formatNumber(value, { thousand: true });

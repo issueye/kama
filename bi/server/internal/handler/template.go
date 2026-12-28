@@ -40,7 +40,7 @@ func (h *TemplateHandler) List(c *gin.Context) {
 		templateBindFail(c)
 		return
 	}
-	out, err := h.templates.List(c.Request.Context(), p, q)
+	out, err := h.templates.List(auditCtx(c), p, q)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -50,7 +50,7 @@ func (h *TemplateHandler) List(c *gin.Context) {
 
 // Categories GET /api/templates/categories。类别下拉，供列表筛选。
 func (h *TemplateHandler) Categories(c *gin.Context) {
-	out, err := h.templates.Categories(c.Request.Context())
+	out, err := h.templates.Categories(auditCtx(c))
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -64,7 +64,7 @@ func (h *TemplateHandler) Detail(c *gin.Context) {
 	if !ok {
 		return
 	}
-	out, err := h.templates.Get(c.Request.Context(), id)
+	out, err := h.templates.Get(auditCtx(c), id)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -79,7 +79,7 @@ func (h *TemplateHandler) Create(c *gin.Context) {
 		templateBindFail(c)
 		return
 	}
-	out, err := h.templates.Create(c.Request.Context(), templateUID(c), req)
+	out, err := h.templates.Create(auditCtx(c), templateUID(c), req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -98,7 +98,7 @@ func (h *TemplateHandler) Update(c *gin.Context) {
 		templateBindFail(c)
 		return
 	}
-	out, err := h.templates.Update(c.Request.Context(), id, req)
+	out, err := h.templates.Update(auditCtx(c), id, req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -112,7 +112,7 @@ func (h *TemplateHandler) Delete(c *gin.Context) {
 	if !ok {
 		return
 	}
-	if err := h.templates.Delete(c.Request.Context(), id); err != nil {
+	if err := h.templates.Delete(auditCtx(c), id); err != nil {
 		response.FailErr(c, err)
 		return
 	}
@@ -130,7 +130,7 @@ func (h *TemplateHandler) SaveFromScreen(c *gin.Context) {
 		templateBindFail(c)
 		return
 	}
-	out, err := h.templates.SaveFromScreen(c.Request.Context(), templateUID(c), screenID, req)
+	out, err := h.templates.SaveFromScreen(auditCtx(c), templateUID(c), screenID, req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -149,7 +149,7 @@ func (h *TemplateHandler) CreateScreen(c *gin.Context) {
 		templateBindFail(c)
 		return
 	}
-	out, err := h.templates.CreateScreen(c.Request.Context(), templateUID(c), id, req)
+	out, err := h.templates.CreateScreen(auditCtx(c), templateUID(c), id, req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -183,7 +183,7 @@ func (h *TemplateHandler) UploadThumb(c *gin.Context) {
 		response.Fail(c, errcode.A0100, errcode.WithMsg("读取上传文件失败"))
 		return
 	}
-	url, err := h.templates.UploadThumb(c.Request.Context(), id, content)
+	url, err := h.templates.UploadThumb(auditCtx(c), id, content)
 	if err != nil {
 		response.FailErr(c, err)
 		return

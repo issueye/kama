@@ -10,7 +10,7 @@ const pad = (n: number): string => String(n).padStart(2, '0');
 export function formatDate(
   value: string | number | Date | null | undefined,
   format: DateFormat = 'datetime',
-  placeholder = '-',
+  placeholder = '—',
 ): string {
   if (value === null || value === undefined || value === '') return placeholder;
   const date = value instanceof Date ? value : new Date(value);
@@ -25,10 +25,10 @@ export function formatRelativeTime(
   value: string | number | Date | null | undefined,
   now: number = Date.now(),
 ): string {
-  if (value === null || value === undefined || value === '') return '-';
+  if (value === null || value === undefined || value === '') return '—';
   const date = value instanceof Date ? value : new Date(value);
   const ts = date.getTime();
-  if (Number.isNaN(ts)) return '-';
+  if (Number.isNaN(ts)) return '—';
   const diff = now - ts;
   if (diff < 0) return formatDate(date, 'datetime');
   const min = Math.floor(diff / 60_000);
@@ -51,9 +51,9 @@ export function formatNumber(
   options: NumberFormatOptions = {},
 ): string {
   const { decimals, thousand = true } = options;
-  if (value === null || value === undefined || value === '') return '-';
+  if (value === null || value === undefined || value === '') return '—';
   const num = typeof value === 'number' ? value : Number(value);
-  if (!Number.isFinite(num)) return '-';
+  if (!Number.isFinite(num)) return '—';
   const fixed = decimals === undefined ? undefined : num.toFixed(decimals);
   const text = fixed ?? String(num);
   if (!thousand) return text;
@@ -64,14 +64,14 @@ export function formatNumber(
 
 export function formatCompact(value: CellValue | number | null | undefined, fractionDigits = 2): string {
   const num = typeof value === 'number' ? value : Number(value);
-  if (!Number.isFinite(num)) return '-';
+  if (!Number.isFinite(num)) return '—';
   const abs = Math.abs(num);
   if (abs >= 1e8) return `${(num / 1e8).toFixed(fractionDigits)}亿`;
   if (abs >= 1e4) return `${(num / 1e4).toFixed(fractionDigits)}万`;
   return formatNumber(num, { thousand: true });
 }
 
-export function formatBytes(bytes: number, placeholder = '-'): string {
+export function formatBytes(bytes: number, placeholder = '—'): string {
   if (!Number.isFinite(bytes) || bytes < 0) return placeholder;
   if (bytes < 1024) return `${bytes} B`;
   const units = ['KB', 'MB', 'GB', 'TB'];
@@ -85,7 +85,7 @@ export function formatBytes(bytes: number, placeholder = '-'): string {
 }
 
 export function formatDuration(ms: number): string {
-  if (!Number.isFinite(ms) || ms < 0) return '-';
+  if (!Number.isFinite(ms) || ms < 0) return '—';
   if (ms < 1000) return `${Math.round(ms)} ms`;
   return `${(ms / 1000).toFixed(1)} s`;
 }
