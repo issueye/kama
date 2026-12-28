@@ -25,4 +25,6 @@ export const AUDIT_LABEL: Record<string, string> = {
   'license.publicKeyUpdate': '更新授权公钥',
   'screen.publishTokenReset': '重置投放令牌',
   'screen.publishTokenRevoke': '撤销投放令牌',
+  'screen.importWithScript': '导入含脚本大屏',
+  'screen.copyWithScript': '复制含脚本大屏',
 };

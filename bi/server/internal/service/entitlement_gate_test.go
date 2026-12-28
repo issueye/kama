@@ -34,10 +34,10 @@ func TestScreenExportImportFeatureGate(t *testing.T) {
 	if err != nil {
 		t.Fatalf("有 screen_export 导出应放行: %v", err)
 	}
-	if _, err := svc.Import(off, 1, exported); err == nil || !strings.Contains(err.Error(), "B0543") {
+	if _, err := svc.Import(off, 1, exported, "tester", "127.0.0.1"); err == nil || !strings.Contains(err.Error(), "B0543") {
 		t.Fatalf("无 screen_import 导入应 B0543，实际 %v", err)
 	}
-	if _, err := svc.Import(on, 1, exported); err != nil {
+	if _, err := svc.Import(on, 1, exported, "tester", "127.0.0.1"); err != nil {
 		t.Fatalf("有 screen_import 导入应放行: %v", err)
 	}
 }

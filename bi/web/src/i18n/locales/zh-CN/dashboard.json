@@ -62,7 +62,9 @@
     "license_import": "导入授权",
     "license_publicKeyUpdate": "更新授权公钥",
     "screen_publishTokenReset": "重置投放令牌",
-    "screen_publishTokenRevoke": "撤销投放令牌"
+    "screen_publishTokenRevoke": "撤销投放令牌",
+    "screen_importWithScript": "导入含脚本大屏",
+    "screen_copyWithScript": "复制含脚本大屏"
   },
   "errorPage": {
     "notFoundTitle": "页面不存在",

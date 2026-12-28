@@ -181,7 +181,7 @@ func (h *ScreenHandler) Copy(c *gin.Context) {
 	if !ok {
 		return
 	}
-	out, err := h.screens.Copy(c.Request.Context(), id, screenUID(c))
+	out, err := h.screens.Copy(c.Request.Context(), id, screenUID(c), currentUsername(c), currentClientIP(c))
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -210,12 +210,16 @@ func (h *ScreenHandler) Import(c *gin.Context) {
 		screenBindFail(c, err)
 		return
 	}
-	out, err := h.screens.Import(c.Request.Context(), screenUID(c), &req)
+	out, err := h.screens.Import(c.Request.Context(), screenUID(c), &req, currentUsername(c), currentClientIP(c))
 	if err != nil {
 		response.FailErr(c, err)
 		return
 	}
-	response.Created(c, gin.H{"id": out.ID, "name": out.Name})
+	resp := gin.H{"id": out.ID, "name": out.Name}
+	if len(out.Warnings) > 0 {
+		resp["warnings"] = out.Warnings
+	}
+	response.Created(c, resp)
 }
 
 // ChangeStatus PUT /api/screens/:id/status（#47）：发布 / 下线 / 回草稿。

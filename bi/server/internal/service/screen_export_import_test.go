@@ -42,7 +42,7 @@ func TestScreenExportImportRoundTrip(t *testing.T) {
 		t.Fatalf("导出载荷不符: name=%q widgets=%d", exported.Screen.Name, len(exported.Widgets))
 	}
 
-	imported, err := svc.Import(ctx, 9, exported)
+	imported, err := svc.Import(ctx, 9, exported, "tester", "127.0.0.1")
 	if err != nil {
 		t.Fatalf("Import 失败: %v", err)
 	}
@@ -87,14 +87,14 @@ func TestScreenImportNameConflictSuffix(t *testing.T) {
 		t.Fatalf("Export 失败: %v", err)
 	}
 
-	first, err := svc.Import(ctx, 2, exported)
+	first, err := svc.Import(ctx, 2, exported, "tester", "127.0.0.1")
 	if err != nil {
 		t.Fatalf("首次导入失败: %v", err)
 	}
 	if first.Name != "同名屏（导入）" {
 		t.Fatalf("存在同名源屏时应加（导入）后缀，实际 %q", first.Name)
 	}
-	second, err := svc.Import(ctx, 2, exported)
+	second, err := svc.Import(ctx, 2, exported, "tester", "127.0.0.1")
 	if err != nil {
 		t.Fatalf("二次导入失败: %v", err)
 	}
@@ -107,17 +107,17 @@ func TestScreenImportNameConflictSuffix(t *testing.T) {
 func TestScreenImportValidation(t *testing.T) {
 	ctx, svc, _, _ := setupScreen(t)
 
-	if _, err := svc.Import(ctx, 1, nil); bizCode(t, err) != "A0100" {
+	if _, err := svc.Import(ctx, 1, nil, "tester", "127.0.0.1"); bizCode(t, err) != "A0100" {
 		t.Fatalf("nil 载荷应 A0100，实际 %s", bizCode(t, err))
 	}
 
 	badVersion := &service.ScreenExportFile{Version: "2", Screen: service.ScreenExportMeta{Name: "x"}}
-	if _, err := svc.Import(ctx, 1, badVersion); !hasField(fieldErrorsOf(t, err), "version") {
+	if _, err := svc.Import(ctx, 1, badVersion, "tester", "127.0.0.1"); !hasField(fieldErrorsOf(t, err), "version") {
 		t.Fatalf("版本非法应报 version 字段")
 	}
 
 	noName := &service.ScreenExportFile{Version: service.ScreenExportVersion}
-	if _, err := svc.Import(ctx, 1, noName); !hasField(fieldErrorsOf(t, err), "screen.name") {
+	if _, err := svc.Import(ctx, 1, noName, "tester", "127.0.0.1"); !hasField(fieldErrorsOf(t, err), "screen.name") {
 		t.Fatalf("缺名称应报 screen.name 字段")
 	}
 
@@ -126,7 +126,7 @@ func TestScreenImportValidation(t *testing.T) {
 		Screen:  service.ScreenExportMeta{Name: "x"},
 		Widgets: make([]service.WidgetItem, service.MaxWidgetsPerRequest+1),
 	}
-	if _, err := svc.Import(ctx, 1, tooMany); bizCode(t, err) != "A0100" {
+	if _, err := svc.Import(ctx, 1, tooMany, "tester", "127.0.0.1"); bizCode(t, err) != "A0100" {
 		t.Fatalf("超组件上限应 A0100")
 	}
 
@@ -135,7 +135,7 @@ func TestScreenImportValidation(t *testing.T) {
 		Screen:  service.ScreenExportMeta{Name: "x"},
 		Widgets: []service.WidgetItem{{Type: "", Name: "", X: 0, Y: 0, W: 10, H: 10}},
 	}
-	if _, err := svc.Import(ctx, 1, badWidget); len(fieldErrorsOf(t, err)) == 0 {
+	if _, err := svc.Import(ctx, 1, badWidget, "tester", "127.0.0.1"); len(fieldErrorsOf(t, err)) == 0 {
 		t.Fatalf("非法组件应返回字段错误")
 	}
 }

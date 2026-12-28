@@ -62,7 +62,9 @@
     "license_import": "Import license",
     "license_publicKeyUpdate": "Update license public key",
     "screen_publishTokenReset": "Reset publish token",
-    "screen_publishTokenRevoke": "Revoke publish token"
+    "screen_publishTokenRevoke": "Revoke publish token",
+    "screen_importWithScript": "Import screen with scripts",
+    "screen_copyWithScript": "Copy screen with scripts"
   },
   "errorPage": {
     "notFoundTitle": "Page not found",

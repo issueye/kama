@@ -1058,6 +1058,7 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
 - 组件：来源 `id` / `tempId` 一律忽略并重建，`z` 按数组下标重排，`option`（含编组 `groupId`）与 `dataConfig` 原样透传；组件上限 128，逐项静态校验同 §3.8；
 - **数据集存在性不做校验**（跨环境数据集需单独迁移，缺失时前端渲染字段映射占位而不是阻断导入）；
 - 校验失败 → `A0100`（`version` 非 `"1"`、`screen.name` 缺失、宽高越界、组件字段非法、超过上限等）。
+- **自定义脚本审计提示（P1-6，风险 #7）**：导入载荷含 `customScript` 动作或事件管线 `conditionScript` 时，响应 `data` 另带 `warnings: string[]`（点明脚本处数，前端须显著展示，且导入前应先确认）；同时落审计 `screen.importWithScript`（含操作者、新屏 id/名称、脚本处数，不记脚本原文）。复制大屏（#46）同理：副本含脚本时详情响应带 `warnings` 并落审计 `screen.copyWithScript`。
 
 响应（201）：
 

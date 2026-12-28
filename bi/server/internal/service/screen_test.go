@@ -350,7 +350,7 @@ func TestScreenCopyCarriesWidgetsAndResetsState(t *testing.T) {
 		t.Fatalf("取源屏失败: %v", err)
 	}
 
-	dup, err := svc.Copy(ctx, src.ID, 9)
+	dup, err := svc.Copy(ctx, src.ID, 9, "tester", "127.0.0.1")
 	if err != nil {
 		t.Fatalf("Copy 失败: %v", err)
 	}
@@ -395,14 +395,14 @@ func TestScreenCopyCarriesWidgetsAndResetsState(t *testing.T) {
 		t.Errorf("源屏被改动: %+v", again.ScreenItem)
 	}
 	// 名称唯一：第二次复制自动加序号。
-	dup2, err := svc.Copy(ctx, src.ID, 9)
+	dup2, err := svc.Copy(ctx, src.ID, 9, "tester", "127.0.0.1")
 	if err != nil {
 		t.Fatalf("第二次复制失败: %v", err)
 	}
 	if dup2.Name != "被复制副本2" {
 		t.Errorf("第二次复制名称 = %q，期望 被复制副本2", dup2.Name)
 	}
-	if _, err := svc.Copy(ctx, 4242, 9); bizCode(t, err) != "B0520" {
+	if _, err := svc.Copy(ctx, 4242, 9, "tester", "127.0.0.1"); bizCode(t, err) != "B0520" {
 		t.Errorf("复制不存在的大屏 = %q，期望 B0520", bizCode(t, err))
 	}
 }

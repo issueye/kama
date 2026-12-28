@@ -17,6 +17,14 @@ export interface IframeOption {
 
 const DEFAULT_URL = 'https://cn.bing.com';
 
+/**
+ * iframe 沙箱（P1-6，风险 #7）：禁止 allow-same-origin 与 allow-scripts 并存——
+ * 并存时被嵌页面可移除自身 sandbox 并访问父页同源存储（投放令牌/登录态）。
+ * 去掉后被嵌页为不透明源：自身 cookie/localStorage 不可用，依赖同源登录态的
+ * 内嵌系统需改走免登直链或独立域名。
+ */
+export const IFRAME_SANDBOX = 'allow-scripts allow-popups allow-forms';
+
 export const iframeDef: WidgetDef = {
   type: 'iframe',
   label: '网页容器',
@@ -52,7 +60,7 @@ export const iframeDef: WidgetDef = {
           scrolling={scrolling}
           className="h-full w-full border-0"
           style={zoom !== 1 ? { transform: `scale(${zoom})`, transformOrigin: '0 0', width: `${100 / zoom}%`, height: `${100 / zoom}%` } : undefined}
-          sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+          sandbox={IFRAME_SANDBOX}
         />
       </div>
     );

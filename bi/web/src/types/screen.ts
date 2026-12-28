@@ -86,6 +86,8 @@ export interface ScreenListItem extends ScreenMeta {
  */
 export interface ScreenDetail extends ScreenMeta {
   widgets: Widget[];
+  /** 复制/导入含自定义脚本时的审计提示（P1-6），普通详情不返回 */
+  warnings?: string[];
 }
 
 /**

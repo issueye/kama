@@ -65,7 +65,7 @@ export const deleteScreen = (id: number, opts?: RequestOptions) =>
 
 /** #46 复制大屏（含全部组件，新名称自动追加「-副本」，权限沿用 screen:create） */
 export const copyScreen = (id: number, payload: CopyScreenReq = {}, opts?: RequestOptions) =>
-  request<ScreenListItem>({ url: `/screens/${id}/copy`, method: 'POST', data: payload }, opts);
+  request<ScreenListItem & { warnings?: string[] }>({ url: `/screens/${id}/copy`, method: 'POST', data: payload }, opts);
 
 /** #55 导出大屏（DOC-04 §3.11）：元数据 + 全量组件，前端据此生成 JSON 文件下载 */
 export const exportScreen = (id: number, opts?: RequestOptions) =>
@@ -73,7 +73,7 @@ export const exportScreen = (id: number, opts?: RequestOptions) =>
 
 /** #56 导入大屏（DOC-04 §3.12）：JSON 载荷导入为新建大屏（草稿），返回新大屏 id 与名称 */
 export const importScreen = (payload: ScreenExportFile, opts?: RequestOptions) =>
-  request<{ id: number; name: string }>({ url: '/screens/import', method: 'POST', data: payload }, opts);
+  request<{ id: number; name: string; warnings?: string[] }>({ url: '/screens/import', method: 'POST', data: payload }, opts);
 
 /** #108 重置投放令牌：旧链接立即失效，响应返回新令牌一次（bi:screen:publish） */
 export const resetPublishToken = (id: number, opts?: RequestOptions) =>

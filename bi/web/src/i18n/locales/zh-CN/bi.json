@@ -123,6 +123,11 @@
     "publishWarnings": {
       "title": "「{{name}}」已发布：投放收紧警告",
       "ok": "知道了"
+    },
+    "scriptWarning": {
+      "title": "自定义脚本审计提示",
+      "importContent": "该屏包含 {{count}} 处自定义脚本（customScript/条件脚本），将在投放页以页面权限执行。确认已审计脚本内容后再导入。",
+      "importOk": "已审计，继续导入"
     }
   },
   "datasource": {

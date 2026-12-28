@@ -56,6 +56,7 @@ import type {
   ScreenTheme,
 } from '@/types/screen';
 import { formatDate } from '@/utils/format';
+import { countCustomScripts } from '@/utils/screenScript';
 
 const STATUS_TONE: Record<ScreenStatus, 'neutral' | 'success' | 'warning'> = {
   draft: 'neutral',
@@ -345,7 +346,15 @@ export default function ScreenListPage() {
 
   const copy = async (row: ScreenListItem): Promise<void> => {
     try {
-      await copyScreen(row.id);
+      const resp = await copyScreen(row.id);
+      // P1-6：副本含自定义脚本时后端返回 warnings，显著提示审计
+      if (resp.warnings && resp.warnings.length > 0) {
+        await confirm({
+          title: t('screenList.scriptWarning.title'),
+          content: resp.warnings.join('\n'),
+          okText: t('screenList.publishWarnings.ok'),
+        });
+      }
       toast.success(t('screenList.copied', { name: row.name }));
       void run(query).catch(() => undefined);
     } catch (err) {
@@ -396,6 +405,17 @@ export default function ScreenListPage() {
       const payload = JSON.parse(raw) as Parameters<typeof importScreen>[0];
       if (!payload || typeof payload !== 'object' || payload.version !== '1') {
         throw new Error(t('screenList.error.invalidImportFile'));
+      }
+      // P1-6：含自定义脚本的屏导入前强确认（脚本将在投放页以页面权限执行）
+      const scriptCount = countCustomScripts(payload.widgets);
+      if (scriptCount > 0) {
+        const ok = await confirm({
+          title: t('screenList.scriptWarning.title'),
+          content: t('screenList.scriptWarning.importContent', { count: scriptCount }),
+          okText: t('screenList.scriptWarning.importOk'),
+          danger: true,
+        });
+        if (!ok) return;
       }
       const created = await importScreen(payload);
       toast.success(t('screenList.imported', { name: created.name }));

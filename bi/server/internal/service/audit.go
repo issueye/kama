@@ -11,6 +11,9 @@ const (
 	// 前端中文名同步 admin-web AUDIT_LABEL 与 bi i18n auditAction。
 	ActScreenPublishTokenReset  = "screen.publishTokenReset"
 	ActScreenPublishTokenRevoke = "screen.publishTokenRevoke"
+	// 含自定义脚本屏的导入/复制审计（P1-6）：只记脚本处数，不记脚本原文。
+	ActScreenImportWithScript = "screen.importWithScript"
+	ActScreenCopyWithScript   = "screen.copyWithScript"
 )
 
 // AuditLogger 是框架审计记录器窄接口（*builtin/audit.Repository 实现，受 audit_enabled 门控）。

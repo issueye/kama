@@ -123,6 +123,11 @@
     "publishWarnings": {
       "title": "\"{{name}}\" published: publish restriction warnings",
       "ok": "Got it"
+    },
+    "scriptWarning": {
+      "title": "Custom script audit warning",
+      "importContent": "This screen contains {{count}} custom script(s) (customScript/condition scripts) that will run with page privileges on the publish page. Import only after auditing them.",
+      "importOk": "Audited, import anyway"
     }
   },
   "datasource": {

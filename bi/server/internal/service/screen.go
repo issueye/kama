@@ -5,6 +5,7 @@ package service
 import (
 	"context"
 	"crypto/subtle"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"sort"
@@ -145,6 +146,8 @@ type ScreenItem struct {
 type ScreenDetail struct {
 	ScreenItem
 	Widgets []WidgetItem `json:"widgets"`
+	// Warnings 仅复制/导入响应携带（P1-6）：含自定义脚本时提示审计；普通详情不返回。
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 // ScreenView 是投放视图出参：只保留渲染所需的画布与组件，
@@ -394,7 +397,7 @@ func (s *ScreenService) Delete(ctx context.Context, id uint) error {
 
 // Copy 复制大屏（DOC-04 §3.1 #46）：新 code、名称加"副本"后缀、组件整体复制一份。
 // 副本一律回到 draft 且不继承 publishAt/投放令牌，避免复制出一个直接对外可访问的投放页。
-func (s *ScreenService) Copy(ctx context.Context, id uint, ownerID uint) (*ScreenDetail, error) {
+func (s *ScreenService) Copy(ctx context.Context, id uint, ownerID uint, operator, ip string) (*ScreenDetail, error) {
 	src, err := s.requireScreen(ctx, id)
 	if err != nil {
 		return nil, err
@@ -446,7 +449,21 @@ func (s *ScreenService) Copy(ctx context.Context, id uint, ownerID uint) (*Scree
 	if err != nil {
 		return nil, passThroughBizError(err, "大屏复制失败")
 	}
-	return s.detail(ctx, created.ID)
+	detail, err := s.detail(ctx, created.ID)
+	if err != nil {
+		return nil, err
+	}
+	// P1-6：副本含自定义脚本时提示审计并落审计事件（只记处数，不记原文）。
+	options := make([]json.RawMessage, 0, len(srcWidgets))
+	for i := range srcWidgets {
+		options = append(options, json.RawMessage(srcWidgets[i].OptionJSON))
+	}
+	if n := countCustomScripts(options); n > 0 {
+		detail.Warnings = scriptWarnings(n)
+		auditLog(ctx, s.audit, operator, ActScreenCopyWithScript,
+			fmt.Sprintf("复制含自定义脚本的大屏（源 id=%d，副本 id=%d，名称 %q，脚本 %d 处）", src.ID, created.ID, created.Name, n), ip)
+	}
+	return detail, nil
 }
 
 // ScreenExportVersion 导出载荷版本（DOC-04 §3.11）：导入侧按白名单校验。
@@ -509,7 +526,7 @@ func (s *ScreenService) Export(ctx context.Context, id uint) (*ScreenExportFile,
 // Import 导入大屏（§3.12 #56）：新 code、owner=当前用户、status=draft；
 // 来源组件 id/tempId 一律忽略重建，z 按数组下标重排，option（含编组 groupId）与 dataConfig 原样透传；
 // 数据集存在性不做校验（跨环境数据集需单独迁移，缺失时前端渲染占位而非阻断导入，§3.12 约定）。
-func (s *ScreenService) Import(ctx context.Context, ownerID uint, payload *ScreenExportFile) (*ScreenDetail, error) {
+func (s *ScreenService) Import(ctx context.Context, ownerID uint, payload *ScreenExportFile, operator, ip string) (*ScreenDetail, error) {
 	if err := requireFeature(ctx, featureScreenImport, "大屏导入"); err != nil {
 		return nil, err
 	}
@@ -630,7 +647,21 @@ func (s *ScreenService) Import(ctx context.Context, ownerID uint, payload *Scree
 	if err != nil {
 		return nil, passThroughBizError(err, "大屏导入失败")
 	}
-	return s.detail(ctx, created.ID)
+	detail, err := s.detail(ctx, created.ID)
+	if err != nil {
+		return nil, err
+	}
+	// P1-6：导入含自定义脚本时提示审计并落审计事件（只记处数，不记原文）。
+	options := make([]json.RawMessage, 0, len(items))
+	for i := range items {
+		options = append(options, json.RawMessage(items[i].Option))
+	}
+	if n := countCustomScripts(options); n > 0 {
+		detail.Warnings = scriptWarnings(n)
+		auditLog(ctx, s.audit, operator, ActScreenImportWithScript,
+			fmt.Sprintf("导入含自定义脚本的大屏（id=%d，名称 %q，脚本 %d 处）", created.ID, created.Name, n), ip)
+	}
+	return detail, nil
 }
 
 // importScreenName 导入名称去重：与现有大屏同名时依次尝试「（导入）」「（导入2）」「（导入3）」…。
