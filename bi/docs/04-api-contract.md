@@ -1453,9 +1453,15 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
   （`screen` / `template` / `composite` / `datasource` / `dataset` / `announcement` / `member`，共 7 键）；
 - 各版本的默认配额与拦截规则见 `bi/server/internal/static/license-registry.json`
   （`editions` 的 `quotas` + `quotaResources` 的 12 条 `pathPattern`，本系统 `system="bi"`）；
-- **降级策略 = fail-open（放行 + 状态头）**：BI 使用 `quota.Middleware`，即 `FailurePolicyDegraded`
-  ——注册表缺失、计数函数未注册、计数失败或 checker 缺失时**放行请求**，但会写告警日志并返回
-  响应头 `X-Admin-Quota-Status: degraded`；因此该状态可被监控采集，不要把它当作「配额已校验」；
+- **故障策略 = fail-closed（默认拒绝）**：BI 使用 `quota.MiddlewareWithOptions`——注册表缺失、
+  计数函数未注册、计数失败或 checker 缺失时**拒绝创建**（`B0100`）。应急开关
+  `license.quotaDegraded=true`（环境变量 `BI_LICENSE_QUOTA_DEGRADED`）显式开启时才 degraded 放行，
+  并写告警日志、返回响应头 `X-Admin-Quota-Status: degraded`（可被监控采集，不要当作「配额已校验」），
+  恢复后应立即关闭；白名单路径（§3.22.3）跳过配额门禁，登录/导入授权不被计数故障锁死；
+- **并发不超限**：命中规则的请求在「计数 → 判定 → 创建」全程串行化（进程内互斥），
+  并发创建恰好停在上限；多实例部署需另以数据库锁兜底；
+- **未登录不泄露配额**：门禁虽在鉴权前挂载，未登录或令牌无效时跳过计数，
+  只回鉴权错误（未登录 `401`、令牌无效 `A0211`），响应不含配额上限/用量/`B0540`；
 - 列表展示侧的裁剪见 §1.1（`ClipPage` 与可选字段 `quotaLimit`）。
 
 剩余配额与功能键由业务判定点执行（生效口径：功能键显式清单全量生效、为空跟随版本预设；

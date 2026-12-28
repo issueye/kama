@@ -264,13 +264,17 @@ Request
 ### 4.3 授权门禁与配额门禁的挂载点
 
 `platformModule` 实现 `adminserver.APIGuard`，`GuardAPI(i)` 返回
-`[middleware.License(licenseSvc), quota.Middleware(licenseSvc, registry, counters)]`；
+`[middleware.License(licenseSvc), quotaGateAfterAuthProbe(quota.MiddlewareWithOptions(...))]`；
 框架在 `Build()` 里把返回的中间件挂到 `/api` 组、且**早于鉴权中间件**——
-这是"无授权时用户仍要能登录、能导入授权"的实现前提，也是框架内置路由同受管控的原因。
+这是"无授权时用户仍要能登录、能导入授权"的前提，也是框架内置路由同受管控的原因。
+配额门禁 **fail-closed**（注册表/计数异常拒绝创建，`license.quotaDegraded` 显式开启才应急放行）；
+白名单路径与未登录请求跳过计数（只回鉴权错误，不泄露配额信息）；
+命中规则的请求「计数→判定→创建」串行化防 TOCTOU。生效配额按签发语义合并版本预设
+（`license.quotaShadow` 回滚影子旧行为），剩余配额与功能键由 `service/entitlement.go` 判定点执行。
 
 配额计数函数表在 `quotaCounters`（`sync.Once` 惰性装配，此时各模块仓储已就绪）：
 `screen/template/composite/datasource/dataset/announcement` 走各业务仓储的 `CountAll`，
-`member` 走框架 RBAC 用户仓储的 `CountUsers`；缺失仓储自动跳过（门禁"计数缺失即放行"兜底）。
+`member` 走框架 RBAC 用户仓储的 `CountUsers`；缺失仓储不登记计数，门禁 fail-closed 拒绝该资源创建。
 
 ### 4.4 SQL 安全网关（SQL Guard）执行管道
 

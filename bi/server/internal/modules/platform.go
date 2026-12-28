@@ -3,6 +3,7 @@ package modules
 import (
 	"context"
 	"fmt"
+	"strings"
 	"sync"
 
 	"github.com/gin-gonic/gin"
@@ -25,9 +26,11 @@ import (
 	adminsetting "kama/backend/pkg/adminserver/builtin/setting"
 	adminconfig "kama/backend/pkg/adminserver/config"
 	admindi "kama/backend/pkg/adminserver/di"
+	adminmiddleware "kama/backend/pkg/adminserver/middleware"
 	"kama/backend/pkg/cryptox"
 	"kama/backend/pkg/logx"
 	"kama/backend/pkg/quota"
+	"kama/backend/pkg/tokenx"
 )
 
 // platformModule 是 BI 的平台域模块：授权、配额、地图、平台设置，以及域间共享的基础设施
@@ -38,6 +41,8 @@ type platformModule struct {
 	counters     map[string]func(context.Context) (int64, error)
 	// seedDemoUsers 来自框架配置 database.seedDemoUsers（RegisterDI 时捕获，Seeds 时使用）。
 	seedDemoUsers bool
+	// quotaDegraded 来自宿主配置 license.quotaDegraded（RegisterDI 时捕获，GuardAPI 时使用）。
+	quotaDegraded bool
 }
 
 // NewPlatformModule 创建平台域模块。
@@ -52,6 +57,10 @@ func (m *platformModule) RegisterDI(i *do.Injector, db *gorm.DB) error {
 	cfg, err := hostConfig(i)
 	if err != nil {
 		return fmt.Errorf("platform: 宿主配置段缺失（Options.HostConfig 未设置）: %w", err)
+	}
+	m.quotaDegraded = cfg.License.QuotaDegraded
+	if m.quotaDegraded {
+		logx.L().Warn("配额门禁 degraded 应急开关已开启：计数异常时放行创建，恢复后请关闭 license.quotaDegraded")
 	}
 	// 引导模式（空库、未配置 database.driver）下只跑向导，此时业务配置尚未就位，
 	// 跳过校验以免把初始化向导挡在门外；正常模式一律快速失败。
@@ -147,18 +156,58 @@ func (m *platformModule) Seeds(db *gorm.DB) error {
 //   - 配额门禁：按注册文件的 quotaResources 拦截创建类请求（POST/PUT），业务零侵入。
 //
 // 挂在框架的 /api 组上（早于鉴权中间件），因此框架内置路由同样受控。
+//
+// 配额门禁 fail-closed（决策 D5）：注册表/计数异常默认拒绝创建，
+// 仅 license.quotaDegraded 显式开启时 degraded 放行。两层前置跳过：
+//   - 白名单路径跳过：登录/导入授权/投放等自救通道不能被计数故障锁死；
+//   - 未登录（无有效 access token）跳过计数：门禁在鉴权前执行，
+//     未登录探测不得拿到配额上限/用量信息，统一由鉴权中间件回 401。
 func (m *platformModule) GuardAPI(i *do.Injector) []gin.HandlerFunc {
 	licenseSvc := do.MustInvoke[*service.LicenseService](i)
 	registry, _ := do.Invoke[*quota.Registry](i)
+	policy := quota.FailurePolicyFailClosed
+	if m.quotaDegraded {
+		policy = quota.FailurePolicyDegraded
+	}
+	quotaGate := quota.MiddlewareWithOptions(licenseSvc, registry, m.quotaCounters(i), quota.MiddlewareOptions{
+		FailurePolicy: policy,
+	})
+	tokenMgr, _ := do.Invoke[*tokenx.Manager[uint]](i)
 	return []gin.HandlerFunc{
 		middleware.License(licenseSvc),
-		quota.Middleware(licenseSvc, registry, m.quotaCounters(i)),
+		quotaGateAfterAuthProbe(quotaGate, tokenMgr),
+	}
+}
+
+// quotaGateAfterAuthProbe 给配额门禁加白名单与未登录跳过。
+// tokenMgr 缺失（框架不变量被破坏）时不跳过未登录，宁可保留旧探测面也不放行配额。
+func quotaGateAfterAuthProbe(gate gin.HandlerFunc, tokenMgr *tokenx.Manager[uint]) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		for _, prefix := range middleware.LicenseWhitelist {
+			if strings.HasPrefix(c.Request.URL.Path, prefix) {
+				c.Next()
+				return
+			}
+		}
+		if tokenMgr != nil {
+			raw, ok := adminmiddleware.BearerToken(c)
+			if !ok {
+				c.Next() // 未登录：不计数、不泄露配额，鉴权中间件统一回 401
+				return
+			}
+			if _, err := tokenMgr.Parse(raw); err != nil {
+				c.Next() // 令牌无效/过期：同未登录处理
+				return
+			}
+		}
+		gate(c)
 	}
 }
 
 // quotaCounters 装配注册文件中 7 个配额键的计数函数（各业务仓储 CountAll/List）。
 // 各系统的计数映射集中在此处：新增受配额资源时同步注册文件 + 本函数。
-// 缺失的仓储（未注册该模块）自动跳过，由门禁的「计数缺失即放行」兜底。
+// 缺失的仓储（未注册该模块）不登记计数函数，门禁按 fail-closed 拒绝该资源创建
+// （degraded 开关开启时才放行）。
 func (m *platformModule) quotaCounters(i *do.Injector) map[string]func(context.Context) (int64, error) {
 	m.countersOnce.Do(func() {
 		out := make(map[string]func(context.Context) (int64, error), 7)

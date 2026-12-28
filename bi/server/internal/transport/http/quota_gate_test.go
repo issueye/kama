@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/gin-gonic/gin"
@@ -183,4 +184,46 @@ func TestQuotaGateBlocksAllScreenCreateFlows(t *testing.T) {
 	if resp.Status != http.StatusOK {
 		t.Errorf("配额满后大屏列表被误拦: status=%d body=%s", resp.Status, resp.Body)
 	}
+}
+
+// TestQuotaGateUnauthenticatedProbeNoQuotaInfo 未登录探测不得拿到配额信息：
+// 配额已满时，未登录/无效令牌请求创建接口只回鉴权错误（401/A0211），
+// 不回 B0540、不含配额上限/用量；登录后同一请求才回 B0540。
+func TestQuotaGateUnauthenticatedProbeNoQuotaInfo(t *testing.T) {
+	app := apptest.NewApp(t, true)
+	// screen=1，种子演示大屏已占满。
+	app.IssueLicense(map[string]int{"screen": 1}, nil)
+
+	for _, tc := range []struct {
+		name       string
+		token      apptest.Token
+		wantStatus int
+	}{
+		{"未登录", "", http.StatusUnauthorized},
+		// 无效令牌由鉴权中间件统一回 400 A0211（令牌无效），同样不含配额信息。
+		{"无效令牌", "not-a-real-token", http.StatusBadRequest},
+	} {
+		resp := app.Do(http.MethodPost, "/api/screens",
+			map[string]any{"name": "探测", "width": 1920, "height": 1080}, tc.token)
+		if resp.Status != tc.wantStatus {
+			t.Errorf("%s探测 status=%d，期望 %d，body=%s", tc.name, resp.Status, tc.wantStatus, resp.Body)
+		}
+		if resp.Code == "B0540" {
+			t.Errorf("%s探测泄露配额错误码: %s", tc.name, resp.Body)
+		}
+		for _, leak := range []string{"配额", "上限", "B0540"} {
+			if strings.Contains(resp.Body, leak) {
+				t.Errorf("%s探测响应含配额信息 %q: %s", tc.name, leak, resp.Body)
+			}
+		}
+	}
+
+	// 登录后配额门禁照常执行：已满回 B0540。
+	admin := app.Login("admin", "Admin@123")
+	resp := app.Do(http.MethodPost, "/api/screens",
+		map[string]any{"name": "超限", "width": 1920, "height": 1080}, admin)
+	if resp.Status != http.StatusForbidden {
+		t.Fatalf("登录后超限 status=%d，期望 403，body=%s", resp.Status, resp.Body)
+	}
+	resp.FailWith(t, "B0540")
 }

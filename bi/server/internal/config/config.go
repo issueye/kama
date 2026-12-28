@@ -60,6 +60,10 @@ type LicenseCfg struct {
 	// 缺失键跟随版本预设）；true = 影子模式（旧行为：载荷原样、缺失键不限，只记差异日志）。
 	// 存量授权切强制后撞限时置 true 回滚，不回退代码（DEV-PLAN §5.3）。
 	QuotaShadow bool `yaml:"quotaShadow" env:"LICENSE_QUOTA_SHADOW"`
+	// QuotaDegraded 配额门禁故障应急开关：默认 false = fail-closed（注册表/计数异常时
+	// 拒绝创建）；true = degraded 放行并返回 X-Admin-Quota-Status: degraded 头。
+	// 仅现场计数故障应急时开启，恢复后立即关闭（决策 D5）。
+	QuotaDegraded bool `yaml:"quotaDegraded" env:"LICENSE_QUOTA_DEGRADED"`
 }
 
 // ResourceCfg 资源文件（缩略图、图片、视频）落盘与大小上限。
