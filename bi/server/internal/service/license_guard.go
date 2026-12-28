@@ -215,3 +215,61 @@ func (s *LicenseService) UpdateRevokedLicenseIDs(ctx context.Context, ids []stri
 		fmt.Sprintf("更新本地授权吊销清单（%d 条）", len(clean)), ip)
 	return nil
 }
+
+// expiryAssessment 是过期/宽限判定结果（决策 D8=C）。
+type expiryAssessment struct {
+	expired            bool
+	gracePeriod        bool
+	graceRemainingDays int
+	daysToExpiry       *int
+	warning            string
+}
+
+// assessExpiry 按有效时间（时钟高水位口径）判定到期状态：
+// 未到期且 ≤30 天给提前提醒；已过期在宽限内仍有效并告警；宽限后拒绝。
+func (s *LicenseService) assessExpiry(payload *license.Payload, effectiveNow time.Time) expiryAssessment {
+	var out expiryAssessment
+	if payload == nil || payload.ExpiresAt == nil {
+		return out // 永久授权
+	}
+	days := int(payload.ExpiresAt.Sub(effectiveNow).Hours() / 24)
+	if payload.ExpiresAt.After(effectiveNow) && payload.ExpiresAt.Sub(effectiveNow)%(24*time.Hour) != 0 {
+		days++ // 向上取整：不足一天按 1 天计
+	}
+	out.daysToExpiry = &days
+	if !payload.ExpiresAt.Before(effectiveNow) {
+		if days <= 30 {
+			out.warning = fmt.Sprintf("授权将于 %d 天后到期（%s），请提前联系供应商续期", days, payload.ExpiresAt.Format("2006-01-02"))
+		}
+		return out
+	}
+	out.expired = true
+	graceEnd := payload.ExpiresAt.AddDate(0, 0, s.graceDays)
+	if s.graceDays > 0 && !effectiveNow.After(graceEnd) {
+		out.gracePeriod = true
+		remaining := int(graceEnd.Sub(effectiveNow).Hours() / 24)
+		if graceEnd.Sub(effectiveNow)%(24*time.Hour) != 0 {
+			remaining++
+		}
+		out.graceRemainingDays = remaining
+		out.warning = fmt.Sprintf("授权已过期，处于 %d 天宽限期（剩余 %d 天），请尽快联系供应商续期，宽限后将拒绝访问",
+			s.graceDays, remaining)
+	}
+	return out
+}
+
+// logExpiryWarning 到期提醒/宽限告警日志（同授权同档位只记一次）。
+func (s *LicenseService) logExpiryWarning(licenseID, warning string) {
+	if warning == "" {
+		return
+	}
+	sig := licenseID + "|" + warning
+	s.mu.Lock()
+	if s.expiryWarnLogged == sig {
+		s.mu.Unlock()
+		return
+	}
+	s.expiryWarnLogged = sig
+	s.mu.Unlock()
+	logx.L().Warn("授权到期提醒", "licenseId", licenseID, "warning", warning)
+}

@@ -612,10 +612,20 @@ function LicenseTab({
           <div className="mt-3 flex items-center gap-2 text-xs text-ink-3">
             <span>{t('settings.license.expiresAt', { time: new Date(licenseStatus.expiresAt).toLocaleString('zh-CN') })}</span>
             {expired ? <Tag tone="danger" size="sm">{t('settings.license.expired')}</Tag> : null}
+            {licenseStatus?.gracePeriod ? (
+              <Tag tone="warning" size="sm">
+                {t('settings.license.gracePeriod', { days: licenseStatus.graceRemainingDays ?? 0 })}
+              </Tag>
+            ) : null}
           </div>
         ) : valid && !licenseStatus?.expiresAt ? (
           <div className="mt-3 flex items-center gap-2 text-xs text-ink-3">
             <Tag tone="success" size="sm">{t('settings.license.permanent')}</Tag>
+          </div>
+        ) : null}
+        {licenseStatus?.expiryWarning && !licenseStatus?.gracePeriod ? (
+          <div className="mt-3 flex items-center gap-2 text-xs text-warning">
+            <span>{licenseStatus.expiryWarning}</span>
           </div>
         ) : null}
       </div>

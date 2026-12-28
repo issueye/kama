@@ -334,6 +334,8 @@
       "expiresAt": "有效期至：{{time}}",
       "expired": "已过期",
       "permanent": "永久授权",
+      "gracePeriod": "宽限期剩余 {{days}} 天，请尽快续期",
+      "expiryWarning": "{{warning}}",
       "licensee": "授权对象：{{name}}",
       "issuedAt": "签发时间：{{time}}",
       "quotaHeading": "配额限制",

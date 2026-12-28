@@ -334,6 +334,8 @@
       "expiresAt": "Valid until: {{time}}",
       "expired": "Expired",
       "permanent": "Perpetual license",
+      "gracePeriod": "Grace period: {{days}} days left, please renew soon",
+      "expiryWarning": "{{warning}}",
       "licensee": "Licensed to: {{name}}",
       "issuedAt": "Issued at: {{time}}",
       "quotaHeading": "Quota Limits",

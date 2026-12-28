@@ -14,7 +14,8 @@ import (
 
 // LicenseWhitelist 定义不需要授权即可访问的路径前缀（全路径匹配）。
 // 设置页和授权管理端点是白名单——用户必须在无授权时也能进入设置页导入授权。
-// /api/publish/ 是投放免登录通道（DOC-04 §3.19）：未授权环境连投放页都要能打开；
+// /api/publish/ 是投放免登录通道（DOC-04 §3.19）：未授权/宽限期内投放页可打开；
+// 授权过期且超过宽限期后投放同步收紧（决策 D8=C，见 License 中间件特判）。
 // 精确到该前缀，绝不能放开 /api/screens/（否则全部大屏写接口都会绕过授权门禁）。
 var LicenseWhitelist = []string{
 	"/api/auth/",
@@ -36,6 +37,20 @@ func License(svc *service.LicenseService) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		path := c.Request.URL.Path
 
+		// 投放通道宽限后同步收紧（决策 D8=C）：授权已过期且超过宽限期时
+		// 免登录投放同样 403 + 续期引导；未导入授权/宽限期内维持白名单放行
+		// （未授权环境投放页可打开的既有口径不变）。
+		if strings.HasPrefix(path, "/api/publish/") {
+			if status, err := svc.GetStatus(c.Request.Context()); err == nil && status != nil &&
+				status.Expired && !status.Valid {
+				response.Fail(c, errcode.B0520, errcode.WithMsg(status.Message))
+				c.Abort()
+				return
+			}
+			c.Next()
+			return
+		}
+
 		// 白名单放行
 		for _, prefix := range LicenseWhitelist {
 			if strings.HasPrefix(path, prefix) {
@@ -44,10 +59,14 @@ func License(svc *service.LicenseService) gin.HandlerFunc {
 			}
 		}
 
-		// 检查授权状态
+		// 检查授权状态（宽限期内 Valid=true 放行；宽限后回续期引导文案）
 		status, err := svc.GetStatus(c.Request.Context())
 		if err != nil || status == nil || !status.Valid {
-			response.Fail(c, errcode.B0520, errcode.WithMsg("未激活授权，请先在系统设置中导入授权文件"))
+			msg := "未激活授权，请先在系统设置中导入授权文件"
+			if status != nil && status.Expired && status.Message != "" {
+				msg = status.Message
+			}
+			response.Fail(c, errcode.B0520, errcode.WithMsg(msg))
 			c.Abort()
 			return
 		}

@@ -33,6 +33,12 @@ export interface LicenseStatus {
   matchedKeyFingerprint?: string;
   clockHighWater?: string;
   revoked?: boolean;
+  /** 过期宽限（D8=C）：宽限内 valid 仍 true */
+  gracePeriod?: boolean;
+  graceDays?: number;
+  graceRemainingDays?: number;
+  daysToExpiry?: number;
+  expiryWarning?: string;
   token?: string;
   message?: string;
 }

@@ -1533,8 +1533,15 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
 `bi/server/internal/transport/http/middleware/license.go` 的门禁对**全部 `/api` 路由**生效
 （含框架内置路由，因为挂在框架的 `/api` 组上）：
 
-- 无有效授权（未导入 / 验签失败 / 已过期）时，**非白名单**请求一律返回 **403 `B0520`**
-  （message：`未激活授权，请先在系统设置中导入授权文件`，见 §1.3 同码不同义说明）；
+- 无有效授权（未导入 / 验签失败 / 过期超宽限）时，**非白名单**请求一律返回 **403 `B0520`**
+  （message：`未激活授权，请先在系统设置中导入授权文件`，过期超宽限时为续期引导文案，
+  见 §1.3 同码不同义说明）；
+- **过期宽限（决策 D8=C）**：`license.expiryGraceDays` 默认 30 天（环境变量
+  `BI_LICENSE_EXPIRY_GRACE_DAYS`，0=无宽限）。过期在宽限内 `valid=true` + `expired=true` +
+  `gracePeriod=true`，状态回 `graceDays`/`graceRemainingDays`/`daysToExpiry`/`expiryWarning`
+  并记 warn 日志，业务与投放照常；宽限后 `valid=false`，非白名单与**投放通道同步 403
+  `B0520` + 续期引导**（未导入授权时投放维持白名单放行口径不变）。到期前 30 天起
+  `expiryWarning` 提前提醒（状态字段 + 日志）。宽限内授权可导入，宽限后导入拒绝 `B0100`；
 - 白名单按**路径前缀**匹配，当前集合（与代码逐字一致，改动需同步本节）：
 
 | 前缀 | 放行原因 |
@@ -1543,7 +1550,7 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
 | `/api/settings/public` | 登录页读取站点信息 |
 | `/api/settings` | 设置页读取与写入（含 `/api/settings/platform`） |
 | `/api/license` | 授权状态 / 导入 / 指纹 / 公钥（**未授权时唯一的自救入口**） |
-| `/api/publish/` | 大屏投放免登录通道（§3.19） |
+| `/api/publish/` | 大屏投放免登录通道（§3.19）；授权过期超宽限后同步收紧 403（D8=C） |
 | `/api/setup/` | 初始化向导四步（全新实例尚未持有授权） |
 | `/api/features` | 特性开关（无授权时读不到会让开关静默回落默认值） |
 | `/api/preferences` | 用户外观偏好（否则每个页面一条 403 噪音） |
@@ -1809,7 +1816,8 @@ setCollapseStorageKey('bi.sidebar.collapsed');
 - [ ] 无痕（不带 `Authorization`）`GET /api/publish/screens/{code}/view?token=<正确令牌>` → 200，且响应与 #52 逐字段一致
 - [ ] 同上去掉 `token` 或改错一位 → 403 `B0541`；把大屏置 `offline` 后 → 403 `B0521`（链接立即失效）
 - [ ] `POST /api/publish/screens/{code}/query/batch`：带该屏引用的 `datasetId` → 返回 `QueryResult`；带**未被该屏引用**的 `datasetId` → 该项为 `{"error":{"code":"B0542"}}`，同批其它项照常返回
-- [ ] License 无效时 `/api/publish/*` 仍可访问（白名单生效），而 `/api/screens/*` 返回 `B0520`
+- [ ] License 未导入时 `/api/publish/*` 仍可访问（白名单生效），而 `/api/screens/*` 返回 `B0520`；
+  授权过期超宽限后 `/api/publish/*` 同步返回 `B0520`（D8=C），宽限内两者均放行
 - [ ] `viewer` 令牌调 `POST /api/datasets/query/batch`：屏内（被某张已发布大屏引用）数据集正常返回、屏外数据集该项 `B0542`；`dev` 令牌查同一屏外数据集不受限（范围收敛口径见 §6.3）
 - [ ] 上传非图片后缀伪装文件到 `POST /api/screens/{id}/thumb` → `A0100`（`fieldErrors.file`）；换图后旧 URL 返回 404；`PUT /screens/{id}` 省略 `thumb` 即清空并删除文件；`GET /api/files/screen/..%2f..%2fx` → 404
 - [ ] 大屏 20 个组件绑定同一数据集，进入预览只发出 1 次批量取数请求

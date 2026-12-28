@@ -62,6 +62,8 @@ license:
     # 机器指纹校验：false（默认）= 宽限模式，不匹配/未绑定只告警不拒绝（状态页明示）；
     # 收集本机指纹重签并确认匹配后置 true 切强制，不匹配与空指纹授权将被拒绝。
     fingerprintEnforce: false
+    # 过期宽限（决策 D8）：默认 30 天，宽限内仍有效并告警续期，宽限后门禁与投放同步拒绝；0=无宽限。
+    expiryGraceDays: 30
 resource:
     dir: data/uploads/asset
     maxImageMB: 10

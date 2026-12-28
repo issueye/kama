@@ -93,8 +93,16 @@ type LicenseStatus struct {
 	// Revoked 当前授权是否在本地吊销清单内。
 	ClockHighWater *time.Time `json:"clockHighWater,omitempty"`
 	Revoked        bool       `json:"revoked"`
-	Token          string     `json:"token,omitempty"`
-	Message        string     `json:"message,omitempty"`
+	// 过期宽限（决策 D8=C）：GracePeriod=已过期但在宽限内（valid 仍 true）；
+	// GraceRemainingDays 宽限剩余天数；DaysToExpiry 距到期天数（负=已过期天数，永久省略）；
+	// ExpiryWarning 到期提前提醒/宽限告警文案。
+	GracePeriod        bool   `json:"gracePeriod"`
+	GraceDays          int    `json:"graceDays"`
+	GraceRemainingDays int    `json:"graceRemainingDays,omitempty"`
+	DaysToExpiry       *int   `json:"daysToExpiry,omitempty"`
+	ExpiryWarning      string `json:"expiryWarning,omitempty"`
+	Token              string `json:"token,omitempty"`
+	Message            string `json:"message,omitempty"`
 }
 
 // LicenseService 负责授权文件的验签、存储与状态查询，以及机器指纹生成。
@@ -118,11 +126,12 @@ type LicenseService struct {
 	graceDays int
 	nowFn     func() time.Time
 
-	mu           sync.Mutex
-	cached       *LicenseStatus
-	cacheAt      time.Time
-	shadowLogged string // 上次影子日志签名（licenseId+diff），去重防刷屏
-	fpWarnLogged string // 上次指纹告警签名（licenseId+原因），去重防刷屏
+	mu               sync.Mutex
+	cached           *LicenseStatus
+	cacheAt          time.Time
+	shadowLogged     string // 上次影子日志签名（licenseId+diff），去重防刷屏
+	fpWarnLogged     string // 上次指纹告警签名（licenseId+原因），去重防刷屏
+	expiryWarnLogged string // 上次到期提醒签名（licenseId+天数档），去重防刷屏
 }
 
 // LicenseOption 是 LicenseService 的可选配置（附加公钥/宽限/时钟），保持既有构造签名兼容。
@@ -328,14 +337,25 @@ func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error
 		s.logFingerprintWarning(payload.LicenseID, fpReason)
 	}
 
-	if payload.ExpiresAt != nil && payload.ExpiresAt.Before(effectiveNow) {
-		st.Expired = true
+	// 过期宽限（决策 D8=C）：宽限内 valid+告警，宽限后拒绝并给续期引导。
+	expiry := s.assessExpiry(payload, effectiveNow)
+	st.Expired = expiry.expired
+	st.GracePeriod = expiry.gracePeriod
+	st.GraceDays = s.graceDays
+	st.GraceRemainingDays = expiry.graceRemainingDays
+	st.DaysToExpiry = expiry.daysToExpiry
+	st.ExpiryWarning = expiry.warning
+	s.logExpiryWarning(payload.LicenseID, expiry.warning)
+	if expiry.expired && !expiry.gracePeriod {
 		st.Valid = false
-		st.Message = "授权已过期，请联系供应商续期"
+		st.Message = fmt.Sprintf("授权已过期且超过 %d 天宽限期，请联系供应商续期后重新导入授权文件", s.graceDays)
 		return st, nil
 	}
 
 	st.Message = fmt.Sprintf("授权有效，%s | %s", license.EditionName(payload.Edition), payload.LicenseID)
+	if expiry.warning != "" {
+		st.Message += "；警告：" + expiry.warning
+	}
 	if st.FingerprintWarning != "" {
 		st.Message += "；警告：" + st.FingerprintWarning + "（宽限模式仅告警，切强制前请重签绑定本机指纹）"
 	}
@@ -372,9 +392,10 @@ func (s *LicenseService) Import(ctx context.Context, token, operator, ip string)
 		return nil, errcode.New(errcode.B0100, errcode.WithMsg(reason))
 	}
 
-	// 检查过期（时钟高水位口径：回拨不延长）
-	if payload.ExpiresAt != nil && payload.ExpiresAt.Before(s.effectiveNow(ctx)) {
-		return nil, errcode.New(errcode.B0100, errcode.WithMsg("授权文件已过期，无法导入"))
+	// 检查过期（时钟高水位口径：回拨不延长；宽限内允许导入，宽限后拒绝）
+	if expiry := s.assessExpiry(payload, s.effectiveNow(ctx)); expiry.expired && !expiry.gracePeriod {
+		return nil, errcode.New(errcode.B0100, errcode.WithMsg(
+			fmt.Sprintf("授权文件已过期且超过 %d 天宽限期，无法导入，请联系供应商续期", s.graceDays)))
 	}
 
 	// 强制合并模式下导入前预检：未知版本/非法配额值在导入时就拒绝，

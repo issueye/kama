@@ -72,6 +72,9 @@ type LicenseCfg struct {
 	// true = 强制模式（不匹配与空指纹一律拒绝授权，导入预检同样拒绝）。
 	// 命名取义使零值落在宽限侧：升级不改配置不会突然锁死存量授权。
 	FingerprintEnforce bool `yaml:"fingerprintEnforce" env:"LICENSE_FINGERPRINT_ENFORCE"`
+	// ExpiryGraceDays 过期宽限天数（决策 D8=C）：默认 30，宽限内授权仍有效并告警，
+	// 宽限后门禁与投放通道同步 403；0 = 无宽限（过期即拒绝）。
+	ExpiryGraceDays int `yaml:"expiryGraceDays" env:"LICENSE_EXPIRY_GRACE_DAYS"`
 }
 
 // ResourceCfg 资源文件（缩略图、图片、视频）落盘与大小上限。
@@ -110,6 +113,7 @@ func Default() *Config {
 		Map: MapCfg{
 			TiandituToken: "8a1e2f759600e236a2222272e023b477", // 默认公开开发者演示 Token
 		},
+		License: LicenseCfg{ExpiryGraceDays: 30},
 		Resource: ResourceCfg{
 			Dir:        "data/uploads/asset",
 			MaxImageMB: 10,
@@ -171,6 +175,9 @@ func (c *Config) Validate() error {
 
 	if err := c.validateDatasourceKey(); err != nil {
 		missing = append(missing, err.Error())
+	}
+	if c.License.ExpiryGraceDays < 0 || c.License.ExpiryGraceDays > 365 {
+		missing = append(missing, fmt.Sprintf("license.expiryGraceDays=%d 必须在 0-365 天", c.License.ExpiryGraceDays))
 	}
 	if c.Query.MaxRows <= 0 || c.Query.HardMaxRows < c.Query.MaxRows {
 		missing = append(missing, fmt.Sprintf(
