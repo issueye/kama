@@ -7,7 +7,7 @@
 
 ## 0. 定位与形态
 
-- **签发端**：持有 Ed25519 私钥，签发 `KAMA-LICENSE-V1` 授权文件；对应验签端是 `bi`（只验签、不签发）。
+- **签发端**：持有 Ed25519 私钥，新签发 `KAMA-LICENSE-V2` 授权文件（存量 V1 验签兼容）；对应验签端是 `bi`（只验签、不签发）。
 - **服务形态**：仅 Web。`cmd/license web` 启动 HTTP 服务（adminserver 内核），默认监听 `127.0.0.1:7800`。
   历史 CLI 子命令（`keygen` / `import` / `list` / `sign` / `verify` / `show`）**已移除**，
   密钥生成/轮换、注册文件导入、签发/验签均在 Web 内完成（见 `cmd/license/main.go`）。
@@ -20,8 +20,10 @@
 ## 1. 领域红线（违反即返工）
 
 1. **授权文件格式冻结**
-   格式为 `KAMA-LICENSE-V1.<base64url(payload)>.<base64url(signature)>`；
-   载荷字段顺序即签名字节布局——**任何字段增删或重排都必须先改契约，并同步 bi 验签端**。
+   新签发格式为 `KAMA-LICENSE-V2.<base64url(payload)>.<base64url(signature)>`
+   （签名对象 `KAMA-LICENSE-V2.`+载荷字节，载荷尾部 `kid`/`seq`）；存量 V1
+   （签名对象为载荷字节）验签口径永不改变。载荷字段顺序即签名字节布局——
+   **任何字段增删或重排都必须先改契约，并同步 bi 验签端；新增字段只能尾部追加且 omitempty**。
    载荷的序列化一律走 `backend/pkg/license`，**禁止**在宿主里自行 `json.Marshal` 载荷。
 
 2. **签发闸门不可削弱**

@@ -1464,6 +1464,8 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
     载荷无「永久不绑机」标记字段（空 `fingerprints` 与未绑定不可区分），故强制模式下
     不绑机授权无法表达，须为每台机器签发带指纹授权；切强制前先在宽限模式核对
     `fingerprintMatched=true` 再切换，回滚 = 关开关重启，不回退代码；
+- 授权文件格式：`KAMA-LICENSE-V2`（新签发，域分离签名 + 载荷尾部 `kid`/`seq`）与
+  存量 `KAMA-LICENSE-V1` 均可导入验签；解析拒绝超大文本/载荷、重复键与未知字段；
 - `token` 为库中授权文件原文（用于备份/迁移；不是私钥，泄漏风险限于该授权本身）；
 - `publicKey` 优先取 `sys_setting` 的 `license.publicKey`，缺省回落到 `config.yaml` 的 `license.publicKey` 内嵌默认值；
 - `PUT /api/license/public-key` 只做 base64 + 32 字节长度校验，非法 → `B0100`（含可读原因）；

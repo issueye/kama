@@ -17,7 +17,12 @@
 - 分页：请求 `page`（默认 1）、`pageSize`（默认 20）；响应 `{ list, total, page, pageSize }`。
 - 参数校验失败：HTTP 400 + `A0100` + `data.fieldErrors`（字段级错误）。
 - 时间字段：`issuedAt`/`createdAt` 等为 RFC3339；`expiresAt = null` 表示**永久授权**。
-- 授权文件格式：`KAMA-LICENSE-V1.<payload>.<signature>`，Ed25519，载荷字段顺序即签名字节布局（内核 `backend/pkg/license`）。
+- 授权文件格式（P3-3）：新签发为 `KAMA-LICENSE-V2.<payload>.<signature>`，Ed25519，
+  签名对象为 `KAMA-LICENSE-V2.` + 载荷原始字节（域分离），载荷尾部携带 `kid`
+  （签发公钥指纹，SHA-256 前 8 字节 hex）与单调 `seq`；存量 `KAMA-LICENSE-V1`
+  （签名对象为载荷原始字节）验签端永久兼容。载荷字段顺序即签名字节布局，
+  新增字段只能尾部追加且 `omitempty`（内核 `backend/pkg/license`）。
+  解析硬化：文本上限 64KiB、载荷上限 32KiB、重复键与未知字段一律拒绝。
 
 ### 0.1 领域业务码
 

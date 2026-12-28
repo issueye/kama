@@ -141,7 +141,7 @@ func TestValidateRejectsInvalidPayloads(t *testing.T) {
 		mutate  func(*Payload)
 		wantErr string
 	}{
-		{"版本号非 1", func(p *Payload) { p.V = 2 }, "不支持的凭证版本"},
+		{"版本号不支持", func(p *Payload) { p.V = 3 }, "与文件格式"},
 		{"licenseId 为空", func(p *Payload) { p.LicenseID = "" }, "licenseId 不能为空"},
 		{"licenseId 纯空白", func(p *Payload) { p.LicenseID = "   " }, "licenseId 不能为空"},
 		{"版本名为空", func(p *Payload) { p.Edition = "" }, "edition 名称"},

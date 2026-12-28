@@ -41,8 +41,19 @@ func Validate(p *Payload) error {
 	if p == nil {
 		return fmt.Errorf("%w: 载荷为空", ErrInvalidLicense)
 	}
-	if p.V != FormatVersion {
+	if p.V != FormatVersion && p.V != FormatVersionV2 {
 		return fmt.Errorf("%w: 不支持的凭证版本 v=%d", ErrInvalidLicense, p.V)
+	}
+	if p.V == FormatVersion && (p.Kid != "" || p.Seq != 0) {
+		return fmt.Errorf("%w: V1 载荷不得携带 kid/seq（V2 字段）", ErrInvalidLicense)
+	}
+	if p.V == FormatVersionV2 {
+		if len(p.Kid) != 16 || !isLowerHex(p.Kid) {
+			return fmt.Errorf("%w: V2 载荷 kid 非法（应为公钥指纹 16 位 hex）", ErrInvalidLicense)
+		}
+		if p.Seq < 0 {
+			return fmt.Errorf("%w: V2 载荷 seq 不得为负", ErrInvalidLicense)
+		}
 	}
 	if strings.TrimSpace(p.LicenseID) == "" {
 		return fmt.Errorf("%w: licenseId 不能为空", ErrInvalidLicense)
@@ -119,4 +130,14 @@ func NormalizeTimes(p *Payload) {
 		t := p.ExpiresAt.UTC().Truncate(time.Second)
 		p.ExpiresAt = &t
 	}
+}
+
+// isLowerHex 判断字符串是否为小写 hex（kid 口径：KeyID 输出小写）。
+func isLowerHex(s string) bool {
+	for _, r := range s {
+		if !(r >= '0' && r <= '9' || r >= 'a' && r <= 'f') {
+			return false
+		}
+	}
+	return len(s) > 0
 }
