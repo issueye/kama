@@ -386,7 +386,11 @@
       "pubKeyModalTitle": "更新签发公钥",
       "pubKeyModalBody": "请粘贴 Ed25519 公钥的 base64 标准编码（32 字节原始密钥的 base64 字符串）。 此公钥必须与 lsd 签发端使用的公钥完全一致，否则已签发的授权文件将无法通过验签。",
       "pubKeyFieldLabel": "公钥（base64）",
-      "pubKeyFieldPlaceholder": "base64 编码的 Ed25519 公钥"
+      "pubKeyFieldPlaceholder": "base64 编码的 Ed25519 公钥",
+      "fingerprintModeGrace": "宽限模式（不匹配仅告警）",
+      "fingerprintModeEnforce": "强制模式（不匹配拒绝）",
+      "fingerprintMatched": "授权已绑定本机指纹",
+      "fingerprintBound": "授权绑定指纹：{{list}}"
     }
   }
 }

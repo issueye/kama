@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -63,11 +65,20 @@ type LicenseStatus struct {
 	Quotas      map[string]int `json:"quotas,omitempty"`
 	Features    []string       `json:"features,omitempty"`
 	Fingerprint string         `json:"fingerprint,omitempty"`
-	PublicKey   string         `json:"publicKey,omitempty"`
-	KeyFP       string         `json:"keyFingerprint,omitempty"`
-	KeyExists   bool           `json:"keyExists"`
-	Token       string         `json:"token,omitempty"`
-	Message     string         `json:"message,omitempty"`
+	// FingerprintMode 当前指纹校验模式：grace（宽限，默认）| enforce（强制）。
+	FingerprintMode string `json:"fingerprintMode,omitempty"`
+	// FingerprintMatched 授权绑定的指纹是否命中本机指纹（未导入授权时为 false）。
+	FingerprintMatched bool `json:"fingerprintMatched"`
+	// LicenseFingerprints 授权载荷绑定的指纹清单；为空表示未绑定。
+	LicenseFingerprints []string `json:"licenseFingerprints,omitempty"`
+	// FingerprintWarning 指纹不匹配/未绑定的原因说明（状态页明示）；
+	// 宽限模式下授权仍有效，强制模式下 valid=false 且 Message 同步说明。
+	FingerprintWarning string `json:"fingerprintWarning,omitempty"`
+	PublicKey          string `json:"publicKey,omitempty"`
+	KeyFP              string `json:"keyFingerprint,omitempty"`
+	KeyExists          bool   `json:"keyExists"`
+	Token              string `json:"token,omitempty"`
+	Message            string `json:"message,omitempty"`
 }
 
 // LicenseService 负责授权文件的验签、存储与状态查询，以及机器指纹生成。
@@ -80,15 +91,41 @@ type LicenseService struct {
 	// quotaShadow=true 时回滚到旧行为（载荷配额原样、缺失键不限、只记影子差异日志）；
 	// 默认 false = 强制合并。开关来自 license.quotaShadow，存量撞限应急回滚用。
 	quotaShadow bool
+	// fingerprintEnforce=false（默认）为宽限模式：指纹不匹配/授权未绑定只告警不拒绝；
+	// true 为强制模式：不匹配与空指纹一律拒绝（决策 D1）。开关来自 license.fingerprintEnforce。
+	fingerprintEnforce bool
+	// fingerprintFn 本机指纹来源，默认 machineFingerprint；单测注入固定值。
+	fingerprintFn func() string
 
 	mu           sync.Mutex
 	cached       *LicenseStatus
 	cacheAt      time.Time
 	shadowLogged string // 上次影子日志签名（licenseId+diff），去重防刷屏
+	fpWarnLogged string // 上次指纹告警签名（licenseId+原因），去重防刷屏
 }
 
-func NewLicenseService(settings SettingStore, pubKey, system string, audit AuditLogger, registry *quota.Registry, quotaShadow bool) *LicenseService {
-	return &LicenseService{settings: settings, pubKey: pubKey, system: system, audit: audit, registry: registry, quotaShadow: quotaShadow}
+func NewLicenseService(settings SettingStore, pubKey, system string, audit AuditLogger, registry *quota.Registry, quotaShadow, fingerprintEnforce bool) *LicenseService {
+	return &LicenseService{
+		settings: settings, pubKey: pubKey, system: system, audit: audit, registry: registry,
+		quotaShadow: quotaShadow, fingerprintEnforce: fingerprintEnforce,
+		fingerprintFn: machineFingerprint,
+	}
+}
+
+// fingerprintMode 返回当前指纹校验模式标识（状态页与契约口径）。
+func (s *LicenseService) fingerprintMode() string {
+	if s.fingerprintEnforce {
+		return "enforce"
+	}
+	return "grace"
+}
+
+// localFingerprint 返回本机指纹（注入点优先，零值服务回落真实生成）。
+func (s *LicenseService) localFingerprint() string {
+	if s.fingerprintFn != nil {
+		return s.fingerprintFn()
+	}
+	return machineFingerprint()
 }
 
 // GetStatus 返回当前授权状态（优先从缓存读取，60s 过期）。
@@ -122,7 +159,7 @@ func (s *LicenseService) InvalidateCache() {
 
 // buildStatus 从 DB 读取授权令牌并验签，构造完整状态。
 func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error) {
-	st := &LicenseStatus{}
+	st := &LicenseStatus{FingerprintMode: s.fingerprintMode()}
 
 	// 读取公钥
 	pubRaw, err := s.resolvePublicKey(ctx)
@@ -142,7 +179,7 @@ func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error
 	token, err := s.settings.GetByKey(ctx, licenseTokenKey)
 	if err != nil || token == nil || token.Value == "" {
 		st.Message = "未导入授权文件，请先激活授权"
-		st.Fingerprint = machineFingerprint()
+		st.Fingerprint = s.localFingerprint()
 		return st, nil
 	}
 	st.Token = token.Value
@@ -151,7 +188,7 @@ func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error
 	pubBytes, err := base64.StdEncoding.DecodeString(pubRaw)
 	if err != nil {
 		st.Message = "公钥配置异常，无法验签"
-		st.Fingerprint = machineFingerprint()
+		st.Fingerprint = s.localFingerprint()
 		return st, nil
 	}
 	pub := ed25519.PublicKey(pubBytes)
@@ -159,14 +196,14 @@ func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error
 	payload, err := license.Verify(pub, token.Value)
 	if err != nil {
 		st.Message = "授权文件验签失败，请重新导入"
-		st.Fingerprint = machineFingerprint()
+		st.Fingerprint = s.localFingerprint()
 		return st, nil
 	}
 
 	// 系统标识匹配：载荷显式指定了其他系统 → 本系统不可用（防误导入他系统授权）。
 	if msg := s.systemMismatch(payload.System); msg != "" {
 		st.Message = msg
-		st.Fingerprint = machineFingerprint()
+		st.Fingerprint = s.localFingerprint()
 		return st, nil
 	}
 
@@ -189,13 +226,27 @@ func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error
 		if err != nil {
 			st.Valid = false
 			st.Message = "授权配额无法生效：" + err.Error()
-			st.Fingerprint = machineFingerprint()
+			st.Fingerprint = s.localFingerprint()
 			return st, nil
 		}
 		st.Quotas = merged
 		st.Features = effectiveFeatures(payload, s.registry)
 	}
-	st.Fingerprint = machineFingerprint()
+	st.Fingerprint = s.localFingerprint()
+	st.LicenseFingerprints = payload.Fingerprints
+	fpMatched, fpReason := evaluateFingerprint(payload.Fingerprints, st.Fingerprint)
+	st.FingerprintMatched = fpMatched
+	if !fpMatched {
+		st.FingerprintWarning = fpReason
+		if s.fingerprintEnforce {
+			// 强制模式：指纹不匹配/未绑定即授权不可用（字段仍填充供状态页诊断）。
+			st.Valid = false
+			st.Message = fpReason + "；当前为指纹强制模式，授权已被拒绝，请收集本机指纹重签后重新导入"
+			return st, nil
+		}
+		// 宽限模式：只告警不拒绝，存量授权在此期间收集指纹重签（决策 D1）。
+		s.logFingerprintWarning(payload.LicenseID, fpReason)
+	}
 
 	if payload.ExpiresAt != nil && payload.ExpiresAt.Before(time.Now()) {
 		st.Expired = true
@@ -205,6 +256,9 @@ func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error
 	}
 
 	st.Message = fmt.Sprintf("授权有效，%s | %s", license.EditionName(payload.Edition), payload.LicenseID)
+	if st.FingerprintWarning != "" {
+		st.Message += "；警告：" + st.FingerprintWarning + "（宽限模式仅告警，切强制前请重签绑定本机指纹）"
+	}
 	return st, nil
 }
 
@@ -247,6 +301,14 @@ func (s *LicenseService) Import(ctx context.Context, token, operator, ip string)
 		}
 	}
 
+	// 强制模式下导入前预检指纹：不匹配/未绑定直接拒绝且不落库，
+	// 不让「导入成功但授权不可用」的授权覆盖现有授权。宽限模式放行并在状态中告警。
+	if s.fingerprintEnforce {
+		if matched, reason := evaluateFingerprint(payload.Fingerprints, s.localFingerprint()); !matched {
+			return nil, errcode.New(errcode.B0100, errcode.WithMsg(reason+"；当前为指纹强制模式，拒绝导入，请收集本机指纹重签"))
+		}
+	}
+
 	// 写入 DB
 	err = s.settings.SaveMap(ctx, map[string]string{licenseTokenKey: token})
 	if err != nil {
@@ -261,7 +323,7 @@ func (s *LicenseService) Import(ctx context.Context, token, operator, ip string)
 	if err != nil {
 		return nil, err
 	}
-	status.Fingerprint = machineFingerprint()
+	status.Fingerprint = s.localFingerprint()
 	return status, nil
 }
 
@@ -325,7 +387,39 @@ func (s *LicenseService) systemMismatch(payloadSystem string) string {
 
 // MachineFingerprint 返回本机机器指纹（32 位 hex）。
 func (s *LicenseService) MachineFingerprint() string {
-	return machineFingerprint()
+	return s.localFingerprint()
+}
+
+// FingerprintEnforce 报告是否处于指纹强制模式，供装配期日志与诊断使用。
+func (s *LicenseService) FingerprintEnforce() bool { return s.fingerprintEnforce }
+
+// evaluateFingerprint 比对授权绑定指纹与本机指纹（大小写不敏感，与签发端校验口径一致）。
+// 命中返回 (true, "")；未绑定或不匹配返回 (false, 原因)，原因含本机指纹与绑定个数供状态页诊断。
+// 载荷无「永久不绑机」标记：空清单与未绑定不可区分，处置由宽限/强制模式决定（决策 D1）。
+func evaluateFingerprint(bound []string, local string) (bool, string) {
+	if len(bound) == 0 {
+		return false, fmt.Sprintf("授权未绑定机器指纹（fingerprints 为空），本机指纹为 %s", local)
+	}
+	for _, fp := range bound {
+		if strings.EqualFold(strings.TrimSpace(fp), local) {
+			return true, ""
+		}
+	}
+	return false, fmt.Sprintf("授权绑定的机器指纹与本机不匹配（授权绑定 %d 个，本机指纹为 %s）", len(bound), local)
+}
+
+// logFingerprintWarning 宽限模式指纹告警：同一授权同一原因只记一次，防状态缓存刷新刷屏。
+func (s *LicenseService) logFingerprintWarning(licenseID, reason string) {
+	sig := licenseID + "|" + reason
+	s.mu.Lock()
+	if s.fpWarnLogged == sig {
+		s.mu.Unlock()
+		return
+	}
+	s.fpWarnLogged = sig
+	s.mu.Unlock()
+	logx.L().Warn("机器指纹宽限告警：授权未绑定本机指纹，切强制前请重签",
+		"licenseId", licenseID, "reason", reason)
 }
 
 // CheckQuota 检查指定配额键是否已达上限。
@@ -427,18 +521,87 @@ func machineFingerprint() string {
 	return hex.EncodeToString(h[:16])
 }
 
-// machineMAC 返回第一个非回环网卡的 MAC 地址字符串。
+// virtualIfacePrefixes 是常见虚拟网卡名（小写）前缀：容器/虚拟化桥接网卡的 MAC
+// 随环境重建漂移，且枚举顺序不稳定，指纹生成时有物理网卡可选则一律避开（ANALYSIS §3.4）。
+var virtualIfacePrefixes = []string{
+	"docker", "veth", "virbr", "vmnet", "vboxnet", "tun", "tap", "bridge", "br-", "vethernet",
+}
+
+// machineMAC 返回指纹用的 MAC 地址字符串。选取口径（确定性优先于枚举顺序）：
+// 非回环且有硬件地址的网卡中，先取已启用（FlagUp）者（无启用者回落全部），
+// 再优先非虚拟网卡（无物理网卡时回落虚拟），最后按 MAC 字符串排序取首个——
+// 网卡增减/枚举顺序变化不再改变指纹；单物理网卡机器与旧口径结果一致。
 func machineMAC() string {
 	ifaces, err := net.Interfaces()
 	if err != nil {
 		return "unknown"
 	}
-	for _, iface := range ifaces {
-		if iface.Flags&net.FlagLoopback == 0 && len(iface.HardwareAddr) > 0 {
-			return iface.HardwareAddr.String()
-		}
+	if mac := pickMachineMAC(ifaces); mac != "" {
+		return mac
 	}
 	return "unknown"
+}
+
+// pickMachineMAC 是 machineMAC 的纯函数核心，供单测钉死选取口径。
+func pickMachineMAC(ifaces []net.Interface) string {
+	var candidates []net.Interface
+	for _, iface := range ifaces {
+		if iface.Flags&net.FlagLoopback != 0 || len(iface.HardwareAddr) == 0 {
+			continue
+		}
+		if isZeroMAC(iface.HardwareAddr) {
+			continue
+		}
+		candidates = append(candidates, iface)
+	}
+	if len(candidates) == 0 {
+		return ""
+	}
+	// 已启用优先：停用网卡（如未插线的第二块网卡）不应抢占指纹。
+	var up []net.Interface
+	for _, iface := range candidates {
+		if iface.Flags&net.FlagUp != 0 {
+			up = append(up, iface)
+		}
+	}
+	if len(up) > 0 {
+		candidates = up
+	}
+	// 物理网卡优先：虚拟网卡 MAC 随容器/虚拟机重建漂移。
+	var physical []net.Interface
+	for _, iface := range candidates {
+		if !isVirtualIface(iface.Name) {
+			physical = append(physical, iface)
+		}
+	}
+	if len(physical) > 0 {
+		candidates = physical
+	}
+	macs := make([]string, 0, len(candidates))
+	for _, iface := range candidates {
+		macs = append(macs, iface.HardwareAddr.String())
+	}
+	sort.Strings(macs)
+	return macs[0]
+}
+
+func isZeroMAC(addr net.HardwareAddr) bool {
+	for _, b := range addr {
+		if b != 0 {
+			return false
+		}
+	}
+	return true
+}
+
+func isVirtualIface(name string) bool {
+	lower := strings.ToLower(name)
+	for _, prefix := range virtualIfacePrefixes {
+		if strings.HasPrefix(lower, prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 // shortFingerprint 计算公钥 SHA-256 前 8 字节的 hex 指纹（与 license 签发端口径一致）。

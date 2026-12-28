@@ -64,6 +64,11 @@ type LicenseCfg struct {
 	// 拒绝创建）；true = degraded 放行并返回 X-Admin-Quota-Status: degraded 头。
 	// 仅现场计数故障应急时开启，恢复后立即关闭（决策 D5）。
 	QuotaDegraded bool `yaml:"quotaDegraded" env:"LICENSE_QUOTA_DEGRADED"`
+	// FingerprintEnforce 机器指纹校验模式（决策 D1）：默认 false = 宽限模式
+	// （指纹不匹配/授权未绑定指纹只告警、状态页明示，不拒绝，存量授权收集指纹重签）；
+	// true = 强制模式（不匹配与空指纹一律拒绝授权，导入预检同样拒绝）。
+	// 命名取义使零值落在宽限侧：升级不改配置不会突然锁死存量授权。
+	FingerprintEnforce bool `yaml:"fingerprintEnforce" env:"LICENSE_FINGERPRINT_ENFORCE"`
 }
 
 // ResourceCfg 资源文件（缩略图、图片、视频）落盘与大小上限。

@@ -711,6 +711,29 @@ function LicenseTab({
         <p className="mb-2 text-xs text-ink-3">
           {t('settings.license.fingerprintIntro')}
         </p>
+        {licenseStatus?.fingerprintWarning ? (
+          <div className="mb-2 flex items-start gap-2 rounded border border-warning-border bg-warning-bg/20 px-3 py-2 text-xs text-ink-2">
+            <Icon name="warning" size={14} className="mt-0.5 shrink-0 text-warning" />
+            <span>{licenseStatus.fingerprintWarning}</span>
+          </div>
+        ) : null}
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-ink-3">
+          {licenseStatus?.fingerprintMode ? (
+            <Tag tone={licenseStatus.fingerprintMode === 'enforce' ? 'danger' : 'warning'} size="sm">
+              {licenseStatus.fingerprintMode === 'enforce'
+                ? t('settings.license.fingerprintModeEnforce')
+                : t('settings.license.fingerprintModeGrace')}
+            </Tag>
+          ) : null}
+          {licenseStatus?.fingerprintMatched ? (
+            <Tag tone="success" size="sm">{t('settings.license.fingerprintMatched')}</Tag>
+          ) : null}
+          {licenseStatus?.licenseFingerprints?.length ? (
+            <span className="mono break-all">
+              {t('settings.license.fingerprintBound', { list: licenseStatus.licenseFingerprints.join(', ') })}
+            </span>
+          ) : null}
+        </div>
         <div className="flex items-center gap-2">
           <code className="flex-1 rounded border border-line bg-sunken px-3 py-2 text-xs font-mono break-all">
             {fingerprint || t('settings.license.loadingShort')}

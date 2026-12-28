@@ -105,7 +105,7 @@ func TestLicenseServiceMergedStatusAndImport(t *testing.T) {
 func TestLicenseServiceQuotaShadowRollback(t *testing.T) {
 	f := newLicenseFixture(t)
 	// 同一存储与公钥，影子模式服务：旧行为回滚。
-	shadowSvc := NewLicenseService(f.store, base64.StdEncoding.EncodeToString(f.pub), "bi", nil, shadowRegistry(), true)
+	shadowSvc := NewLicenseService(f.store, base64.StdEncoding.EncodeToString(f.pub), "bi", nil, shadowRegistry(), true, false)
 	ctx := context.Background()
 
 	token := f.sign(t, &license.Payload{System: "bi", Quotas: map[string]int{"screen": 2}})

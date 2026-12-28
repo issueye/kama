@@ -1421,7 +1421,9 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
   "licenseId": "LIC-2026-0001", "licensee": "某某公司",
   "issuedAt": "2026-08-01T00:00:00Z", "expiresAt": "2027-08-01T00:00:00Z", "expired": false,
   "quotas": { "screen": 20, "template": -1 }, "features": ["export"],
-  "fingerprint": "3f2a...", "publicKey": "MCow...", "keyFingerprint": "a1b2c3d4",
+  "fingerprint": "3f2a...", "fingerprintMode": "grace", "fingerprintMatched": true,
+  "licenseFingerprints": ["3f2a..."],
+  "publicKey": "MCow...", "keyFingerprint": "a1b2c3d4",
   "keyExists": true, "token": "<授权文件原文>",
   "message": "授权有效，企业版 | LIC-2026-0001"
 }
@@ -1435,11 +1437,25 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
   `quotas` 为载荷原样、缺失键不限，仅记录合并差异日志（存量撞限应急，勿长期开启）；
 - `features` 为**生效功能键**：载荷显式清单全量生效，为空时跟随版本预设（签发表单预设模式）；
   未知功能键丢弃不授权；判定点与仅展示键见 §3.22.2；
-- `fingerprint` 机器指纹 = `SHA-256(MAC | hostname)` 前 16 字节（32 位 hex），**签发授权前需提供给签发端**；
+- `fingerprint` 机器指纹 = `SHA-256(MAC | hostname)` 前 16 字节（32 位 hex），**签发授权前需提供给签发端**。
+  MAC 选取口径：非回环、已启用网卡中优先物理网卡（过滤 docker/veth/virbr/vmnet/vboxnet/tun/tap 等虚拟网卡名），
+  多候选时按 MAC 字符串排序取首个，保证枚举顺序变化不改变指纹；无启用网卡时回落全部非回环网卡；
+- **机器指纹校验（决策 D1：宽限期告警后强制）**：验签后比对载荷 `fingerprints` 与本机 `fingerprint`
+  （大小写不敏感）。`fingerprintMode` 为当前模式，`fingerprintMatched` 为是否命中，
+  `licenseFingerprints` 为授权绑定的指纹清单（未绑定时省略），不匹配/未绑定时另有
+  `fingerprintWarning` 说明原因（含本机指纹与绑定个数，状态页明示）：
+  - **宽限模式（默认）** `license.fingerprintEnforce=false`：不匹配或载荷 `fingerprints` 为空
+    只告警（`fingerprintWarning` + 服务端 warn 日志），授权照常有效——存量无指纹/指纹漂移授权
+    在此期间收集本机指纹重签；
+  - **强制模式** `license.fingerprintEnforce=true`（环境变量 `BI_LICENSE_FINGERPRINT_ENFORCE`）：
+    不匹配或为空一律 `valid=false`（非白名单接口 403 `B0520`），导入时预检拒绝且不落库。
+    载荷无「永久不绑机」标记字段（空 `fingerprints` 与未绑定不可区分），故强制模式下
+    不绑机授权无法表达，须为每台机器签发带指纹授权；切强制前先在宽限模式核对
+    `fingerprintMatched=true` 再切换，回滚 = 关开关重启，不回退代码；
 - `token` 为库中授权文件原文（用于备份/迁移；不是私钥，泄漏风险限于该授权本身）；
 - `publicKey` 优先取 `sys_setting` 的 `license.publicKey`，缺省回落到 `config.yaml` 的 `license.publicKey` 内嵌默认值；
 - `PUT /api/license/public-key` 只做 base64 + 32 字节长度校验，非法 → `B0100`（含可读原因）；
-- 导入失败（验签失败 / 已过期 / 目标系统不匹配 / 公钥缺失）→ `B0100`，`message` 直接说明原因；
+- 导入失败（验签失败 / 已过期 / 目标系统不匹配 / 公钥缺失 / 强制模式下指纹不匹配或未绑定）→ `B0100`，`message` 直接说明原因；
   授权目标系统由 `license-registry.json` 的 `system` 字段与本机比对，载荷省略 `system` 视为通用授权。
 
 #### 3.22.2 配额门禁（创建类接口）

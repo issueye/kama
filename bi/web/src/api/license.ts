@@ -15,6 +15,12 @@ export interface LicenseStatus {
   quotas?: Record<string, number>;
   features?: string[];
   fingerprint?: string;
+  /** 指纹校验模式：grace 宽限（默认，只告警）| enforce 强制（不匹配拒绝） */
+  fingerprintMode?: 'grace' | 'enforce';
+  fingerprintMatched?: boolean;
+  licenseFingerprints?: string[];
+  /** 指纹不匹配/未绑定原因（状态页明示）；宽限模式下授权仍有效 */
+  fingerprintWarning?: string;
   publicKey?: string;
   keyFingerprint?: string;
   keyExists?: boolean;

@@ -62,6 +62,9 @@ func (m *platformModule) RegisterDI(i *do.Injector, db *gorm.DB) error {
 	if m.quotaDegraded {
 		logx.L().Warn("配额门禁 degraded 应急开关已开启：计数异常时放行创建，恢复后请关闭 license.quotaDegraded")
 	}
+	if cfg.License.FingerprintEnforce {
+		logx.L().Warn("机器指纹强制模式已开启：指纹不匹配或未绑定指纹的授权将被拒绝（license.fingerprintEnforce）")
+	}
 	// 引导模式（空库、未配置 database.driver）下只跑向导，此时业务配置尚未就位，
 	// 跳过校验以免把初始化向导挡在门外；正常模式一律快速失败。
 	if fwCfg, fwErr := do.Invoke[*adminconfig.Config](i); fwErr == nil && fwCfg != nil {
@@ -121,6 +124,7 @@ func (m *platformModule) RegisterDI(i *do.Injector, db *gorm.DB) error {
 			auditRepo,
 			reg,
 			cfg.License.QuotaShadow,
+			cfg.License.FingerprintEnforce,
 		), nil
 	})
 	do.Provide(i, func(inj *do.Injector) (*service.PlatformSettings, error) {

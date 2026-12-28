@@ -56,6 +56,9 @@ license:
     # 配额门禁故障模式：false（默认）= fail-closed，注册表/计数异常时拒绝创建；
     # true = degraded 应急放行（响应头 X-Admin-Quota-Status: degraded），恢复后立即关闭。
     quotaDegraded: false
+    # 机器指纹校验：false（默认）= 宽限模式，不匹配/未绑定只告警不拒绝（状态页明示）；
+    # 收集本机指纹重签并确认匹配后置 true 切强制，不匹配与空指纹授权将被拒绝。
+    fingerprintEnforce: false
 resource:
     dir: data/uploads/asset
     maxImageMB: 10

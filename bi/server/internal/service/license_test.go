@@ -54,7 +54,7 @@ func newLicenseFixture(t *testing.T) *licenseFixture {
 		t.Fatalf("生成密钥失败: %v", err)
 	}
 	store := newFakeStore()
-	svc := NewLicenseService(store, base64.StdEncoding.EncodeToString(pub), "bi", nil, shadowRegistry(), false)
+	svc := NewLicenseService(store, base64.StdEncoding.EncodeToString(pub), "bi", nil, shadowRegistry(), false, false)
 	return &licenseFixture{svc: svc, store: store, priv: priv, pub: pub}
 }
 

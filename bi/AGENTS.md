@@ -272,6 +272,10 @@ Request
 命中规则的请求「计数→判定→创建」串行化防 TOCTOU。生效配额按签发语义合并版本预设
 （`license.quotaShadow` 回滚影子旧行为），剩余配额与功能键由 `service/entitlement.go` 判定点执行。
 
+机器指纹校验默认宽限模式（`license.fingerprintEnforce=false`：不匹配/未绑定只告警、
+状态页明示，不拒绝），切 `true` 后不匹配与空指纹一律拒绝且导入预检不落库（决策 D1）；
+载荷无永久不绑机标记，强制模式下不绑机授权无法表达。
+
 配额计数函数表在 `quotaCounters`（`sync.Once` 惰性装配，此时各模块仓储已就绪）：
 `screen/template/composite/datasource/dataset/announcement` 走各业务仓储的 `CountAll`，
 `member` 走框架 RBAC 用户仓储的 `CountUsers`；缺失仓储不登记计数，门禁 fail-closed 拒绝该资源创建。

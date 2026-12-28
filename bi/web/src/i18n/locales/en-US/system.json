@@ -386,7 +386,11 @@
       "pubKeyModalTitle": "Update Signing Public Key",
       "pubKeyModalBody": "Paste the base64 standard encoding of an Ed25519 public key (base64 string of the 32-byte raw key). This key must exactly match the one used by the lsd issuing side, otherwise issued license files will fail verification.",
       "pubKeyFieldLabel": "Public key (base64)",
-      "pubKeyFieldPlaceholder": "base64-encoded Ed25519 public key"
+      "pubKeyFieldPlaceholder": "base64-encoded Ed25519 public key",
+      "fingerprintModeGrace": "Grace mode (mismatch warns only)",
+      "fingerprintModeEnforce": "Enforce mode (mismatch rejected)",
+      "fingerprintMatched": "License is bound to this machine",
+      "fingerprintBound": "License-bound fingerprints: {{list}}"
     }
   }
 }
