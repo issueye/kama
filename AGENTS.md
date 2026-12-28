@@ -227,7 +227,9 @@ cd <system>/web && npm run typecheck && npm run build
 
 # 组件库 / 外壳（改动时）
 cd frontend/chestnut && npm run typecheck && npm run test && npm run build
-cd frontend/admin-web && npm run typecheck && npm run build
+cd frontend/admin-web && npm run typecheck && npm run test && npm run build
+cd license/web && npm run typecheck && npm run test && npm run build
+node scripts/check-shared-sync.mjs   # tokens 四份一致 + peer 对齐（P2-5）
 
 # 端到端回归（bi 有；自带临时库与自签授权，不碰本地库）
 cd bi/web && npm run e2e
@@ -243,8 +245,8 @@ cd bi/web && npm run e2e
 - 初始化向导写出的 `server/configs/db.generated.yaml`（含口令，0600）**严禁入库**；
 - **`frontend/chestnut/dist/` 与 `frontend/admin-web/dist/` 是忽略的构建产物**：拉到含库新导出的代码后，
   **必须先 `npm run build` 两个库**，否则宿主 `tsc --noEmit` 会报 `Module '"chestnut"' has no exported member '...'`；
-- 两个库都是 `file:` 依赖（`.npmrc` 的 `install-links=true` 复制安装）：改了库必须在宿主
-  `rm -rf node_modules/chestnut node_modules/@aluka/admin-web && npm i` 重装本地副本。
+- 两个库都是 `file:` 依赖（`.npmrc` 的 `install-links=true` 复制安装）：改了库跑
+  `bash scripts/reinstall-frontend-libs.sh` 一键重建两库并重装宿主本地副本（勿手动）。
 
 ### 2.6 提交规范
 
@@ -366,7 +368,7 @@ DOC-05 §2 列了 16 条症状与替代做法，以下几条**必须背下来**�
 
 ```bash
 cd bi && node scripts/gen-tokens.mjs
-# tokens -> ../docs/assets/tokens.css, web/src/styles/tokens.css（license/web 需同步同一份）
+# tokens -> docs/assets + bi/web + license/web + frontend/chestnut 四份逐字一致（生成器一次写齐）
 ```
 
 脚本内置 **114 项对比度断言**，**色值改动必须先过生成门禁，再谈视觉**。

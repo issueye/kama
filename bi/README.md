@@ -336,4 +336,4 @@ bi/
 
 ## 📄 开源与许可证
 
-本项目采用 [MIT License](LICENSE) 许可证。
+本项目采用 MIT License 许可证。

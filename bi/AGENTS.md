@@ -376,8 +376,8 @@ cd web && npm run dev
 | 2 | 标签页**关闭时**的未保存确认缺失：`UnsavedGuard` 只能拦链接点击与 `beforeunload`（框架用 `BrowserRouter`，`useBlocker` 不可用） | 需框架在 chestnut `PageTabs` 提供关闭钩子 |
 | 3 | 框架外壳（侧栏/标签/系统页）文案为中文、不做 i18n；BI 业务页保留中英双语，菜单标题来自后端 `sys_permission.name` | 框架侧 i18n 另立阶段；语言切换经 `topbarExtra` 插槽保留 |
 | 4 | 空值占位不统一：`web/src/utils/format.ts` 与框架一致用 `-`，DOC-05 要求 `—`（em dash） | 跨宿主整改项，改则一起改 |
-| 5 | 遗留配置键：`configs/config.yaml` 里的 `server.externalURL` 在框架配置结构中**不存在**（无作用） | 可从模板中移除 |
-| 6 | `server/README.md` 与 `server/scripts/smoke_test.sh` 仍是迁移前口径（默认 `:8080`、`static.dir` 托管 `web/dist`），未随框架切换复验 | 以本文件与根 `README.md` 为准；复验后再更新 |
+| 5 | 遗留配置键 `server.externalURL` 已核查：当前 config.yaml 无此键（P2-6 复核关闭） | — |
+| 6 | `server/README.md` 已按现行口径修订（P2-6：8099、种子默认关、密钥须注入、embed 托管）；`smoke_test.sh` 未随框架切换复验 | 以本文件与根 `README.md` 为准；冒烟脚本复验后再更新 |
 | 7 | 配额键常量已从共享内核下沉到 `internal/service/license.go`（`quotaKeyScreen` 等 6 个）：内核不再内置任何产品白名单，产品差异只在 `license-registry.json` | 新增受配额资源时在此处加常量并同步注册文件 |
 
 ---

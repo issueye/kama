@@ -5,7 +5,7 @@
 | 文档编号 | DOC-03 |
 | 版本 | v2.0（框架化重写） |
 | 日期 | 2026-09-24 |
-| 上游 | [DOC-01 需求分析](./01-requirements.md) · 契约以 [DOC-04](./04-api-contract.md) 为准 · 视觉以 [DOC-05](../docs/05-ued-spec.md) 为准 · 红线见 [../AGENTS.md](../AGENTS.md) |
+| 上游 | [DOC-01 需求分析](./01-requirements.md) · 契约以 [DOC-04](./04-api-contract.md) 为准 · 视觉以 [DOC-05](../../docs/05-ued-spec.md) 为准 · 红线见 [../AGENTS.md](../AGENTS.md) |
 | 模块路径 | `web/` |
 | 变更摘要 | 自建 `router/`、`layouts/`、`pages/login/`、认证 store 与系统管理页已删除，HTTP 单例（`api/http.ts` 的 Axios 拦截器实现）与 `hooks/*` 收敛为框架的薄桥；业务页面、设计器与投放页保留，外壳改由 `@aluka/admin-web` 的 `<AdminApp />` 提供 |
 
@@ -412,7 +412,7 @@ rm -rf node_modules/chestnut node_modules/@aluka/admin-web && npm i
 
 ## 10. 视觉规范
 
-**唯一依据是仓库级 [docs/05-ued-spec.md](../docs/05-ued-spec.md)（DOC-05）**，本文件不复述细则。前端落地要求：
+**唯一依据是仓库级 [docs/05-ued-spec.md](../../docs/05-ued-spec.md)（DOC-05）**，本文件不复述细则。前端落地要求：
 
 - 只用语义 token（Tailwind 已映射 `bg-surface` / `text-ink-2` / `border-line` 等）；禁止裸色值、
   `text-gray-*`、`rounded-2xl`、`bg-gradient-*`、`backdrop-blur`、`hover:scale-*`、emoji 图标；

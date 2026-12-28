@@ -17,19 +17,17 @@ go run ./cmd/server                                # 默认 :8099（配置见 co
 curl http://127.0.0.1:8099/healthz                 # {"status":"ok",...}
 ```
 
-首次启动自动完成：元数据库建表（框架 `sys_*` + BI `bi_*`/部门/字典）→ 幂等种子（框架内置角色与菜单 / BI 权限目录与演示账号 /
+首次启动自动完成：元数据库建表（框架 `sys_*` + BI `bi_*`/部门/字典）→ 幂等种子（框架内置角色与菜单 / BI 权限目录 /
 演示数据源与数据集 / 已发布演示大屏 / 3 个内置模板）→ 演示业务库 `data/demo.db` 自建示例表与数据。
+生产模式（非 debug）下 `BI_AUTH_JWT_SECRET` 与 `BI_SECURITY_DATASOURCE_KEY` 必须经环境变量注入随机值，
+为空或已知默认值时拒绝启动（debug 放行并告警）。
 
 无有效授权时只有白名单接口可用（`/api/auth/`、`/api/settings*`、`/api/license`、`/api/setup/`、`/api/features`、`/api/preferences`、`/api/publish/`），
 其余返回 `B0520`；在平台设置页（`/system/platform`）导入授权后放开。
 
-默认账号（种子写入，登录后请立即改密）：
-
-| 账号 | 口令 | 角色 |
-| --- | --- | --- |
-| `admin` | `Admin@123` | 超级管理员（全部权限） |
-| `dev` | `Dev@123` | 数据开发（bi 域） |
-| `viewer` | `Viewer@123` | 只读（仅已发布大屏） |
+账号：默认**不播种任何账号**（`seedDemoUsers: false`），首次启动走初始化向导创建首个管理员。
+仅当显式开启 `seedDemoUsers`（本地演示）时才播种 `admin` / `dev` / `viewer` 演示账号，口令见种子代码，
+开启后登录须立即改密，切勿在对外环境开启。
 
 ## 接口冒烟自测（B18）
 
@@ -49,13 +47,13 @@ BASE_URL=http://127.0.0.1:9000 ADMIN_PASS='xxx' bash scripts/smoke_test.sh
 
 | 环境变量 | 默认 | 说明 |
 | --- | --- | --- |
-| `BI_SERVER_PORT` | `8080` | 监听端口 |
+| `BI_SERVER_PORT` | `8099` | 监听端口（默认监听 127.0.0.1） |
 | `BI_DATABASE_DRIVER` | `sqlite` | 元数据库：sqlite / mysql / postgres / sqlserver |
 | `BI_DATABASE_DSN` | `data/bi.db` | 各驱动 DSN 见下节 |
-| **`BI_AUTH_JWT_SECRET`** | 开发默认 | JWT 签名密钥，生产必须覆盖 |
-| **`BI_SECURITY_DATASOURCE_KEY`** | 开发默认 | 数据源口令加密密钥，32 字节 hex（64 字符），生产必须覆盖 |
+| **`BI_AUTH_JWT_SECRET`** | 空（须注入） | JWT 签名密钥，生产为空/已知默认值拒绝启动 |
+| **`BI_SECURITY_DATASOURCE_KEY`** | 空（须注入） | 数据源口令加密密钥，32 字节 hex（64 字符），生产必须注入 |
 | `BI_QUERY_MAXROWS` / `BI_QUERY_HARDMAXROWS` / `BI_QUERY_TIMEOUTSEC` | 1000 / 10000 / 10 | 取数行数上限与超时 |
-| `BI_STATIC_ENABLE` / `BI_STATIC_DIR` | false / - | 托管 `web/dist` 实现单进程同源部署 |
+| （前端托管） | 内嵌 | 前端构建产物经 `go:embed` 内嵌 `internal/static/dist`，无 static.dir 配置 |
 
 切换元数据库示例（MySQL / PostgreSQL / SQL Server）见根 [README](../README.md#切换元数据库)。生产建议元数据库用 MySQL/PostgreSQL（SQLite 写并发受 `maxOpenConns=1` 限制）。
 
@@ -68,8 +66,8 @@ server/
 ├── scripts/smoke_test.sh     # 接口冒烟自测（B18）
 ├── data/                     # SQLite 元数据库 + 演示库（gitignore）
 └── internal/
-    ├── config/               # 配置加载 + env 覆盖 + 校验
-    ├── di/                   # samber/do 容器装配（唯一 Provide 处）+ 元数据库工厂
+    ├── config/               # 宿主配置段 + env 覆盖 + 校验
+    ├── modules/              # ★ 唯一装配层（adminserver.Module，do.Provide 只在此处）
     ├── model/
     │   ├── entity/           # 表映射（PO），sys_* / bi_*
     │   └── types/            # JSONRaw 等跨方言字段类型
@@ -79,7 +77,7 @@ server/
     ├── transport/http/       # 路由注册 + 中间件 + 静态托管（SPA fallback）
     ├── driver/               # 动态数据源连接池 + SQL 安全网关 + 取数执行
     ├── migrator/             # AutoMigrate + 注册表式幂等种子
-    └── pkg/                  # response / errcode / tokenx / cryptox / logx / pagex / idd / hashx
+    └── pkg/                  # filestore 等 BI 本地包（通用包在仓库根 backend/pkg）
 ```
 
 ## 安全模型（运维必读）

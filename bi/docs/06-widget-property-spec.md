@@ -6,7 +6,7 @@
 | 版本 | v1.0 |
 | 日期 | 2026-09-04 |
 | 适用范围 | `web/src/widgets/impl/` 全部组件的 option 属性设计、Config 面板与渲染消费 |
-| 关联 | [组件属性审查报告](../.work/reports/20260904-widget-property-audit.md) · DOC-03 §7.1 WidgetDef |
+| 关联 | 组件属性审查报告（.work 本地看板产物，未入库） · DOC-03 §7.1 WidgetDef |
 
 > 本文档是组件属性设计的契约（M54 起）。新增组件或改动既有属性时必须遵守；
 > 审查报告 §7 阶段三的存量收敛以此为目标形态。
