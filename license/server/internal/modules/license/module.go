@@ -178,6 +178,7 @@ func (m *Module) RegisterRoutes(_ *gin.RouterGroup, protected *gin.RouterGroup, 
 	// 密钥管理
 	protected.GET("/key", perm("key:read"), func(c *gin.Context) { keyH().Status(c) })
 	protected.POST("/key/rotate", perm("key:rotate"), func(c *gin.Context) { keyH().Rotate(c) })
+	protected.POST("/key/encrypt", perm("key:rotate"), func(c *gin.Context) { keyH().EncryptPrivate(c) })
 }
 
 // Contribution 向框架工作台贡献授权域统计（stats）与业务字段（顶层 data 键）。

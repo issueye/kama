@@ -246,13 +246,16 @@ SSO 只管理控制台登录，不把 Ed25519 私钥、签发能力、密钥路�
 | :--- | :--- | :--- | :--- |
 | GET | `/api/key` | `key:read` | 密钥状态（不返回私钥内容，只返回公钥与指纹） |
 | POST | `/api/key/rotate` | `key:rotate` | 生成或轮换密钥对；请求体必须 `{ "confirm": "REPLACE" }` |
+| POST | `/api/key/encrypt` | `key:rotate` | 明文私钥原地口令加密；请求体必须 `{ "confirm": "ENCRYPT" }`，落审计 `key.encrypt` |
 
 ```json
 // KeyStatusView
 { "algorithm": "ed25519", "keyPath": "./keys/ed25519.key", "pubPath": "./keys/ed25519.pub",
   "keyExists": true, "pubExists": true, "publicKey": "base64…", "fingerprint": "a1b2c3d4…",
   "kid": "a1b2c3d4…",
-  "archivedPublicKeys": [{ "kid": "…", "publicKey": "base64…", "fingerprint": "…" }] }
+  "archivedPublicKeys": [{ "kid": "…", "publicKey": "base64…", "fingerprint": "…" }],
+  "privateKeyEncrypted": true, "passphraseConfigured": true, "paired": true,
+  "pairWarning": "", "encryptionWarning": "" }
 ```
 
 > 轮换语义：**首次生成与轮换是同一端点**（密钥不存在时 `confirm` 亦必填，保持操作一致性）。
@@ -261,6 +264,15 @@ SSO 只管理控制台登录，不把 Ed25519 私钥、签发能力、密钥路�
 > 验签端登记新主公钥 + 归档旧公钥后，旧钥授权（V1 与旧钥 V2）在重叠期继续可验，
 > 新签发用新钥 V2（kid 指向新钥）。复核验签（§6 verify）同样用当前+归档多钥尝试，
 > summary 回 `kid`/`seq`/`keyFingerprint`（实际命中钥）。
+>
+> **私钥保管（决策 D7=A）**：口令只经环境变量 `LICENSE_KEY_PASSPHRASE` 注入
+> （不落库、不打印、不进审计详情）。注入后轮换的新私钥以
+> `KAMA-ENCRYPTED-KEY-V1` 格式口令加密落盘（PBKDF2-HMAC-SHA256 60 万次 +
+> AES-256-GCM，0600）；存量明文私钥兼容加载，状态回 `privateKeyEncrypted=false` +
+> `encryptionWarning` 告警，经 `POST /api/key/encrypt` 原地迁移（不留明文备份）。
+> 加密私钥在无口令/错口令时加载失败、签发拒绝（`B0500`）。状态另回
+> `passphraseConfigured`（只报是否注入）与公私钥配对检查 `paired`/`pairWarning`。
+> 备份/恢复流程见 `docs/密钥备份与恢复.md`。
 
 ---
 
@@ -303,7 +315,7 @@ SSO 只管理控制台登录，不把 Ed25519 私钥、签发能力、密钥路�
 | GET | `/api/audit` | `system:audit:list` | 分页；Query：`keyword`、`action`、`username` |
 
 领域动作常量：`license.sign`、`license.download`、`license.delete`、`license.revoke`、`license.restore`、
-`key.rotate`、`product.create`、`product.update`、`product.status`、`product.delete`、
+`key.rotate`、`key.encrypt`、`product.create`、`product.update`、`product.status`、`product.delete`、
 `customer.create`、`customer.update`、`customer.delete`。前端 `AUDIT_LABEL` 同步中文名。
 
 ---

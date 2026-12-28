@@ -18,6 +18,7 @@ const (
 	ActLicenseRevoke   = "license.revoke"
 	ActLicenseRestore  = "license.restore"
 	ActKeyRotate       = "key.rotate"
+	ActKeyEncrypt      = "key.encrypt"
 	ActProductCreate   = "product.create"
 	ActProductUpdate   = "product.update"
 	ActProductStatus   = "product.status"

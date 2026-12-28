@@ -160,6 +160,11 @@ export function rotateKey(): Promise<KeyStatus> {
   return request({ url: '/key/rotate', method: 'post', data: { confirm: 'REPLACE' } });
 }
 
+/** 把明文私钥原地口令加密（须服务端已注入 LICENSE_KEY_PASSPHRASE） */
+export function encryptKey(): Promise<KeyStatus> {
+  return request({ url: '/key/encrypt', method: 'post', data: { confirm: 'ENCRYPT' } });
+}
+
 export function getDashboard(): Promise<DashboardResp> {
   return request({ url: '/dashboard', method: 'get' });
 }

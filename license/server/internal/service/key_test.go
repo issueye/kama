@@ -53,3 +53,60 @@ func TestRotateWritesConfiguredPaths(t *testing.T) {
 		t.Fatalf("轮换应落一条审计，实际 %v", audit.actions)
 	}
 }
+
+// 口令加密（D7）：注入环境口令后轮换新私钥加密落盘、状态配对正常；
+// 错口令加载私钥失败（签发拒绝）；明文存量状态告警。
+func TestKeyServicePassphraseEncryption(t *testing.T) {
+	dir := t.TempDir()
+	cfg := config.Keys{
+		PrivatePath: filepath.Join(dir, "signing.key"),
+		PublicPath:  filepath.Join(dir, "signing.pub"),
+	}
+	svc := NewKeyService(cfg, &fakeAudit{})
+
+	// 无口令轮换：明文 + 状态告警。
+	t.Setenv(keys.PassphraseEnv, "")
+	st, err := svc.Rotate(context.Background(), "REPLACE", "admin", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st.PrivateKeyEncrypted || st.EncryptionWarning == "" || !st.Paired {
+		t.Fatalf("明文状态异常: %+v", st)
+	}
+
+	// 注入对口令并加密迁移：状态加密+配对，私钥可加载。
+	t.Setenv(keys.PassphraseEnv, "open-sesame")
+	if _, err := svc.EncryptPrivate(context.Background(), "WRONG", "admin", ""); err == nil {
+		t.Fatal("无确认词加密应拒绝")
+	}
+	st, err = svc.EncryptPrivate(context.Background(), "ENCRYPT", "admin", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !st.PrivateKeyEncrypted || !st.PassphraseConfigured || !st.Paired || st.EncryptionWarning != "" {
+		t.Fatalf("加密后状态异常: %+v", st)
+	}
+	if _, err := svc.LoadPrivate(); err != nil {
+		t.Fatalf("对口令加载私钥失败: %v", err)
+	}
+
+	// 错口令：新服务实例（无缓存）加载失败，状态配对告警。
+	t.Setenv(keys.PassphraseEnv, "wrong-pass")
+	svc2 := NewKeyService(cfg, &fakeAudit{})
+	if _, err := svc2.LoadPrivate(); err == nil {
+		t.Fatal("错口令应拒绝加载私钥（拒签）")
+	}
+	if st := svc2.Status(); st.Paired || st.PairWarning == "" {
+		t.Fatalf("错口令状态应配对告警: %+v", st)
+	}
+
+	// 对口令轮换：新私钥直接加密落盘，旧公钥归档。
+	t.Setenv(keys.PassphraseEnv, "open-sesame")
+	st, err = svc2.Rotate(context.Background(), "REPLACE", "admin", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !st.PrivateKeyEncrypted || !st.Paired || len(st.ArchivedPublicKeys) != 1 {
+		t.Fatalf("加密轮换状态异常: %+v", st)
+	}
+}

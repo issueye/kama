@@ -30,6 +30,7 @@ export const AUDIT_LABEL: Record<string, string> = {
   'license.revoke': '撤销授权',
   'license.restore': '恢复授权',
   'key.rotate': '更换密钥',
+  'key.encrypt': '加密私钥',
   'product.create': '导入产品',
   'product.update': '更新产品',
   'product.status': '启停产品',

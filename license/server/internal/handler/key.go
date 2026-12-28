@@ -33,3 +33,20 @@ func (h *KeyHandler) Rotate(c *gin.Context) {
 	}
 	response.OK(c, resp)
 }
+
+// EncryptPrivate 把明文私钥原地口令加密；请求体须携带 {"confirm":"ENCRYPT"}。
+func (h *KeyHandler) EncryptPrivate(c *gin.Context) {
+	var req struct {
+		Confirm string `json:"confirm"`
+	}
+	if err := bindJSON(c, &req); err != nil {
+		response.FailErr(c, err)
+		return
+	}
+	resp, err := h.keys.EncryptPrivate(c.Request.Context(), req.Confirm, currentUsername(c), currentClientIP(c))
+	if err != nil {
+		response.FailErr(c, err)
+		return
+	}
+	response.OK(c, resp)
+}

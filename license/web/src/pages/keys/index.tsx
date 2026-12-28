@@ -8,7 +8,7 @@ import { Icon, PageHeader } from 'chestnut';
 import { Button, ErrorState, Field, Input, Modal, Spinner, Tag, toast } from 'chestnut';
 import { usePermission } from '@aluka/admin-web';
 import { useRequest } from '@/hooks/useRequest';
-import { getKeyStatus, rotateKey } from '@/api/admin';
+import { encryptKey, getKeyStatus, rotateKey } from '@/api/admin';
 import type { KeyStatus } from '@/types/admin';
 import { PERM } from '@/types/permission';
 
@@ -22,6 +22,16 @@ export default function KeysPage() {
     void run().catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const handleEncrypt = async (): Promise<void> => {
+    try {
+      await encryptKey();
+      toast.success('私钥已口令加密存放');
+      void run().catch(() => undefined);
+    } catch {
+      /* http 拦截器已 toast */
+    }
+  };
 
   const handleRotate = async (confirmValue: string): Promise<void> => {
     if (confirmValue !== 'REPLACE') return;
@@ -47,9 +57,16 @@ export default function KeysPage() {
         icon="key"
         actions={
           perm.has(PERM.KEY_ROTATE) ? (
-            <Button variant="danger" icon="rotate" loading={rotating} onClick={() => setRotateOpen(true)}>
-              更换密钥对
-            </Button>
+            <div className="flex items-center gap-2">
+              {data?.keyExists && !data.privateKeyEncrypted && data.passphraseConfigured ? (
+                <Button variant="primary" icon="key" onClick={() => void handleEncrypt()}>
+                  加密私钥
+                </Button>
+              ) : null}
+              <Button variant="danger" icon="rotate" loading={rotating} onClick={() => setRotateOpen(true)}>
+                更换密钥对
+              </Button>
+            </div>
           ) : null
         }
       />
@@ -97,6 +114,33 @@ function KeyStatusCard({ status }: { status: KeyStatus }) {
               <Tag tone="warning" size="sm">不存在</Tag>
             )}
           </Row>
+          <Row label="私钥保管">
+            {status.privateKeyEncrypted ? (
+              <Tag tone="success" size="sm">口令加密</Tag>
+            ) : (
+              <Tag tone="warning" size="sm">明文存放</Tag>
+            )}
+            <span className="ml-2 text-ink-3 text-xs">
+              {status.passphraseConfigured ? '口令已注入' : '未注入 LICENSE_KEY_PASSPHRASE'}
+            </span>
+          </Row>
+          <Row label="公私钥配对">
+            {status.paired ? (
+              <Tag tone="success" size="sm">配对正常</Tag>
+            ) : (
+              <Tag tone="danger" size="sm">未配对/不可用</Tag>
+            )}
+          </Row>
+          {status.encryptionWarning ? (
+            <p className="rounded border border-warning-border bg-warning-bg px-3 py-2 text-13 text-warning">
+              {status.encryptionWarning}
+            </p>
+          ) : null}
+          {status.pairWarning ? (
+            <p role="alert" className="rounded border border-danger-border bg-danger-bg px-3 py-2 text-13 text-danger">
+              {status.pairWarning}
+            </p>
+          ) : null}
           <Row label="公钥文件">
             {status.pubExists ? (
               <Tag tone="success" size="sm">存在</Tag>

@@ -1,7 +1,8 @@
 // Package keys 负责 Ed25519 签发密钥对的生成、落盘与加载。
 //
-// 落盘格式为 base64 标准编码的单行文本：私钥 ed25519.key（64 字节原始密钥）、
-// 公钥 ed25519.pub（32 字节原始密钥）。私钥文件以 0600 权限写入，
+// 落盘格式为单行文本：私钥 ed25519.key（明文 base64 存量兼容，或口令加密
+// KAMA-ENCRYPTED-KEY-V1，见 encrypt.go）、公钥 ed25519.pub（base64）。
+// 私钥文件以 0600 权限写入，
 // SaveKeyPair 默认拒绝覆盖已存在的密钥，防止误删在用签发私钥。
 package keys
 
@@ -44,6 +45,12 @@ func SaveKeyPair(dir string, priv ed25519.PrivateKey, pub ed25519.PublicKey, for
 // 任一步失败回滚备份——绝不出现「私钥已删/已换、公钥还是旧的」的半成品状态，
 // 更不能像旧实现那样在公钥写失败时删掉（可能是原在用）私钥。
 func SaveKeyPairTo(privPath, pubPath string, priv ed25519.PrivateKey, pub ed25519.PublicKey, force bool) error {
+	return saveKeyPairContent(privPath, pubPath, priv, pub, force, base64Line(base64.StdEncoding, priv))
+}
+
+// saveKeyPairContent 是 SaveKeyPairTo 的实现：privContent 为私钥文件完整内容
+// （明文 base64 或口令加密单行），原子落盘与回滚口径一致。
+func saveKeyPairContent(privPath, pubPath string, priv ed25519.PrivateKey, pub ed25519.PublicKey, force bool, privContent []byte) error {
 	if len(priv) != ed25519.PrivateKeySize {
 		return fmt.Errorf("keys: 私钥长度 %d 字节，应为 %d", len(priv), ed25519.PrivateKeySize)
 	}
@@ -62,7 +69,7 @@ func SaveKeyPairTo(privPath, pubPath string, priv ed25519.PrivateKey, pub ed2551
 			}
 		}
 	}
-	privTmp, err := writeTemp(privPath, base64Line(base64.StdEncoding, priv), 0o600)
+	privTmp, err := writeTemp(privPath, privContent, 0o600)
 	if err != nil {
 		return fmt.Errorf("keys: 私钥落盘失败: %w", err)
 	}
@@ -132,16 +139,11 @@ func writeTemp(target string, data []byte, perm os.FileMode) (string, error) {
 	return name, nil
 }
 
-// LoadPrivate 从 base64 文本文件加载私钥并校验长度。
+// LoadPrivate 加载私钥：明文 base64 存量兼容直读；口令加密文件经
+// 环境变量 LICENSE_KEY_PASSPHRASE 解密（错口令/无口令报错，拒绝签发）。
 func LoadPrivate(path string) (ed25519.PrivateKey, error) {
-	raw, err := loadFile(path)
-	if err != nil {
-		return nil, err
-	}
-	if len(raw) != ed25519.PrivateKeySize {
-		return nil, fmt.Errorf("keys: %s 私钥长度 %d 字节，应为 %d", path, len(raw), ed25519.PrivateKeySize)
-	}
-	return ed25519.PrivateKey(raw), nil
+	priv, _, err := LoadPrivateWithPassphrase(path, PassphraseFromEnv())
+	return priv, err
 }
 
 // LoadPublic 从 base64 文本文件加载公钥并校验长度。

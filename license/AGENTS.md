@@ -30,9 +30,12 @@
    `ValidateForIssue`（时间窗、版本白名单、配额/功能键白名单、专业版配额下限、机器指纹 32 位 hex）
    与注册文件比对 `ValidateAgainstRegistry` 必须在**落库前**执行；放宽任一条都要有明确依据并记入契约。
 
-3. **私钥形态与路径不可变**
-   `./keys/ed25519.key`（0600，base64 单行文本）/ `./keys/ed25519.pub`（0644）；默认拒绝覆盖，写入前校验公私钥配对；
-   环境变量 `LICENSE_KEY` / `LICENSE_PUB` 可覆盖路径。**私钥与公钥严禁入库、严禁打印、严禁写日志**（日志只允许输出指纹）。
+3. **私钥形态与路径**
+   `./keys/ed25519.key`（0600；明文 base64 存量兼容，新轮换在注入
+   `LICENSE_KEY_PASSPHRASE` 时为 `KAMA-ENCRYPTED-KEY-V1` 口令加密单行，D7=A）/
+   `./keys/ed25519.pub`（0644，轮换归档旧公钥至 `archive/<kid>.pub`）；
+   默认拒绝覆盖，写入前校验公私钥配对；环境变量 `LICENSE_KEY` / `LICENSE_PUB` 可覆盖路径。
+   **私钥、口令严禁入库、严禁打印、严禁写日志**（日志只允许输出指纹）；口令只经环境变量注入。
 
 4. **SSO 只管控制台身份**：仅允许 Authorization Code + PKCE S256、RS256 与 nonce；外部身份必须映射本地 string user ID，
    `state`/ticket 只落 hash 且一次性消费，verifier/nonce 加密。OIDC client secret 与 Ed25519 私钥分离；

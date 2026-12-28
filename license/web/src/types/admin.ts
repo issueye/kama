@@ -238,6 +238,12 @@ export interface KeyStatus {
   kid?: string;
   /** 轮换归档的旧公钥（分发到验签端附加公钥清单，旧授权重叠期继续可验） */
   archivedPublicKeys?: Array<{ kid: string; publicKey: string; fingerprint: string }>;
+  /** 私钥保管状态（D7）：加密形态/口令已注入/公私钥配对/告警 */
+  privateKeyEncrypted?: boolean;
+  passphraseConfigured?: boolean;
+  paired?: boolean;
+  pairWarning?: string;
+  encryptionWarning?: string;
 }
 
 /**
