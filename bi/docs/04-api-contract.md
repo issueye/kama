@@ -1422,8 +1422,8 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
 | GET | `/api/license` | — | `LicenseStatus`（见下） |
 | POST | `/api/license/import`（`system:platform:update`） | `{ "token": "<授权文件原文>" }` | `LicenseStatus`（导入成功后立即生效，缓存失效） |
 | GET | `/api/license/fingerprint` | — | `{ "fingerprint": "<32 位 hex>" }` |
-| GET | `/api/license/public-key` | — | `{ "publicKey": "<base64>", "keyFingerprint": "<短指纹>", "keyExists": true }` |
-| PUT | `/api/license/public-key`（`system:platform:update`） | `{ "publicKey": "<base64 Ed25519 32 字节>" }` | `{ "message": "公钥已更新" }` |
+| GET | `/api/license/public-key` | — | `{ "publicKey": "<主公钥 base64>", "publicKeys": ["<附加公钥 base64>"], "keyFingerprint": "<主指纹>", "keyFingerprints": ["<全部指纹>"], "keyExists": true }` |
+| PUT | `/api/license/public-key`（`system:platform:update`） | `{ "publicKey": "<base64 Ed25519 32 字节>", "publicKeys": ["<附加公钥>"] }`（`publicKeys` 省略=保留现有附加清单，空数组=清空） | `{ "message": "公钥已更新" }` |
 
 `LicenseStatus`（`GET /api/license`；验签失败/过期/系统不匹配时 `valid=false` + `message` 说明原因，仍返回 200）：
 
@@ -1468,7 +1468,14 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
   存量 `KAMA-LICENSE-V1` 均可导入验签；解析拒绝超大文本/载荷、重复键与未知字段；
 - `token` 为库中授权文件原文（用于备份/迁移；不是私钥，泄漏风险限于该授权本身）；
 - `publicKey` 优先取 `sys_setting` 的 `license.publicKey`，缺省回落到 `config.yaml` 的 `license.publicKey` 内嵌默认值；
-- `PUT /api/license/public-key` 只做 base64 + 32 字节长度校验，非法 → `B0100`（含可读原因）；
+- **多公钥轮换重叠期（P3-2）**：附加公钥清单存 `sys_setting` 的 `license.publicKeys`
+  （JSON 数组；缺省回落 `config.yaml` 的 `license.publicKeys`），与主公钥一起逐把验签
+  （V2 按载荷 `kid` 选钥、V1 逐把尝试）。签发端轮换后：新公钥设为主公钥、归档旧公钥
+  登记进附加清单，旧钥授权（V1 与旧钥 V2）继续可验。`PUT /api/license/public-key`
+  替换主公钥时**旧主公钥自动保留进附加清单**（防换钥即断旧授权）；彻底移除某把旧钥：
+  以同一主公钥再次提交并传不含它的 `publicKeys`。状态另回 `kid`/`seq`（当前授权 V2 元数据）、
+  `additionalPublicKeys`、`keyFingerprints`、`matchedKeyFingerprint`（实际命中钥）；
+- `PUT /api/license/public-key` 对主/附加公钥逐把做 base64 + 32 字节长度校验，非法 → `B0100`（含可读原因）；
 - 导入失败（验签失败 / 已过期 / 目标系统不匹配 / 公钥缺失 / 强制模式下指纹不匹配或未绑定）→ `B0100`，`message` 直接说明原因；
   授权目标系统由 `license-registry.json` 的 `system` 字段与本机比对，载荷省略 `system` 视为通用授权。
 

@@ -125,6 +125,7 @@ func (m *platformModule) RegisterDI(i *do.Injector, db *gorm.DB) error {
 			reg,
 			cfg.License.QuotaShadow,
 			cfg.License.FingerprintEnforce,
+			service.WithAdditionalPublicKeys(cfg.License.PublicKeys),
 		), nil
 	})
 	do.Provide(i, func(inj *do.Injector) (*service.PlatformSettings, error) {

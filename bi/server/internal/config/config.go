@@ -56,6 +56,9 @@ type MapCfg struct {
 // LicenseCfg 授权验签：公钥为空时只认数据库里 `license.publicKey` 的值。
 type LicenseCfg struct {
 	PublicKey string `yaml:"publicKey"`
+	// PublicKeys 附加验签公钥清单（base64，轮换归档旧钥）：与主公钥一起逐把验签，
+	// 旧钥授权在轮换重叠期不中断（P3-2）。DB 设置 license.publicKeys 存在时以 DB 为准。
+	PublicKeys []string `yaml:"publicKeys"`
 	// QuotaShadow 配额预设合并的回滚开关：默认 false = 强制合并（载荷 quotas 为覆盖值、
 	// 缺失键跟随版本预设）；true = 影子模式（旧行为：载荷原样、缺失键不限，只记差异日志）。
 	// 存量授权切强制后撞限时置 true 回滚，不回退代码（DEV-PLAN §5.3）。

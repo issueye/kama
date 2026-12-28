@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"net"
 	"os"
@@ -24,6 +25,9 @@ import (
 const (
 	licenseTokenKey = "license.token"
 	licensePubKey   = "license.publicKey"
+	// licensePublicKeysKey 附加公钥清单（JSON 数组，base64）：轮换重叠期登记归档旧公钥，
+	// 与主公钥一起逐把验签，旧钥授权不中断（P3-2）。同属 license.* 敏感键，通用设置接口禁读写。
+	licensePublicKeysKey = "license.publicKeys"
 )
 
 // BI 自有配额键，与 license-registry.json 的 quotaDefs 一一对应。
@@ -77,8 +81,16 @@ type LicenseStatus struct {
 	PublicKey          string `json:"publicKey,omitempty"`
 	KeyFP              string `json:"keyFingerprint,omitempty"`
 	KeyExists          bool   `json:"keyExists"`
-	Token              string `json:"token,omitempty"`
-	Message            string `json:"message,omitempty"`
+	// Kid/Seq 当前授权载荷的 V2 元数据（V1 存量为空/0）。
+	Kid string `json:"kid,omitempty"`
+	Seq int64  `json:"seq,omitempty"`
+	// AdditionalPublicKeys 附加公钥清单（轮换归档旧钥，base64）；KeyFingerprints 为
+	// 主+附加全部指纹；MatchedKeyFingerprint 为实际验签命中的公钥指纹。
+	AdditionalPublicKeys  []string `json:"additionalPublicKeys,omitempty"`
+	KeyFingerprints       []string `json:"keyFingerprints,omitempty"`
+	MatchedKeyFingerprint string   `json:"matchedKeyFingerprint,omitempty"`
+	Token                 string   `json:"token,omitempty"`
+	Message               string   `json:"message,omitempty"`
 }
 
 // LicenseService 负责授权文件的验签、存储与状态查询，以及机器指纹生成。
@@ -96,6 +108,11 @@ type LicenseService struct {
 	fingerprintEnforce bool
 	// fingerprintFn 本机指纹来源，默认 machineFingerprint；单测注入固定值。
 	fingerprintFn func() string
+	// additionalPubKeys 配置层附加公钥（license.publicKeys 配置段）；DB 设置存在时以 DB 为准。
+	additionalPubKeys []string
+	// graceDays 过期宽限天数（决策 D8，默认 30）；nowFn 时钟注入点（单测）。
+	graceDays int
+	nowFn     func() time.Time
 
 	mu           sync.Mutex
 	cached       *LicenseStatus
@@ -104,12 +121,49 @@ type LicenseService struct {
 	fpWarnLogged string // 上次指纹告警签名（licenseId+原因），去重防刷屏
 }
 
-func NewLicenseService(settings SettingStore, pubKey, system string, audit AuditLogger, registry *quota.Registry, quotaShadow, fingerprintEnforce bool) *LicenseService {
-	return &LicenseService{
+// LicenseOption 是 LicenseService 的可选配置（附加公钥/宽限/时钟），保持既有构造签名兼容。
+type LicenseOption func(*LicenseService)
+
+// WithAdditionalPublicKeys 注入配置层附加公钥清单（轮换归档旧钥）。
+func WithAdditionalPublicKeys(keys []string) LicenseOption {
+	return func(s *LicenseService) { s.additionalPubKeys = keys }
+}
+
+// WithExpiryGraceDays 设置过期宽限天数（决策 D8；负数按 0 处理）。
+func WithExpiryGraceDays(days int) LicenseOption {
+	return func(s *LicenseService) {
+		if days < 0 {
+			days = 0
+		}
+		s.graceDays = days
+	}
+}
+
+// WithNowFunc 注入时钟（单测模拟过期/回拨；生产勿用）。
+func WithNowFunc(fn func() time.Time) LicenseOption {
+	return func(s *LicenseService) { s.nowFn = fn }
+}
+
+func NewLicenseService(settings SettingStore, pubKey, system string, audit AuditLogger, registry *quota.Registry, quotaShadow, fingerprintEnforce bool, opts ...LicenseOption) *LicenseService {
+	s := &LicenseService{
 		settings: settings, pubKey: pubKey, system: system, audit: audit, registry: registry,
 		quotaShadow: quotaShadow, fingerprintEnforce: fingerprintEnforce,
 		fingerprintFn: machineFingerprint,
+		graceDays:     30,
+		nowFn:         time.Now,
 	}
+	for _, opt := range opts {
+		opt(s)
+	}
+	return s
+}
+
+// now 返回当前时间（注入时钟优先）。
+func (s *LicenseService) now() time.Time {
+	if s.nowFn != nil {
+		return s.nowFn()
+	}
+	return time.Now()
 }
 
 // fingerprintMode 返回当前指纹校验模式标识（状态页与契约口径）。
@@ -161,18 +215,21 @@ func (s *LicenseService) InvalidateCache() {
 func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error) {
 	st := &LicenseStatus{FingerprintMode: s.fingerprintMode()}
 
-	// 读取公钥
-	pubRaw, err := s.resolvePublicKey(ctx)
+	// 读取公钥清单：主公钥（旧槽位）+ 附加公钥（轮换归档旧钥），逐把验签。
+	pubRaw, additionalRaw, pubs, err := s.resolvePublicKeys(ctx)
 	if err != nil {
 		return nil, err
 	}
 	if pubRaw != "" {
 		st.PublicKey = pubRaw
-		pubBytes, err := base64.StdEncoding.DecodeString(pubRaw)
-		if err == nil {
+		if pubBytes, err := base64.StdEncoding.DecodeString(pubRaw); err == nil && len(pubBytes) == ed25519.PublicKeySize {
 			st.KeyFP = shortFingerprint(pubBytes)
 			st.KeyExists = true
 		}
+	}
+	st.AdditionalPublicKeys = additionalRaw
+	for _, pub := range pubs {
+		st.KeyFingerprints = append(st.KeyFingerprints, shortFingerprint(pub))
 	}
 
 	// 读取授权令牌
@@ -184,21 +241,21 @@ func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error
 	}
 	st.Token = token.Value
 
-	// 验签
-	pubBytes, err := base64.StdEncoding.DecodeString(pubRaw)
-	if err != nil {
+	// 验签（多钥：V2 按 kid 选钥，V1 逐把尝试；旧钥授权轮换后不中断）
+	if len(pubs) == 0 {
 		st.Message = "公钥配置异常，无法验签"
 		st.Fingerprint = s.localFingerprint()
 		return st, nil
 	}
-	pub := ed25519.PublicKey(pubBytes)
-
-	payload, err := license.Verify(pub, token.Value)
+	payload, matchedPub, err := license.VerifyAny(pubs, token.Value)
 	if err != nil {
 		st.Message = "授权文件验签失败，请重新导入"
 		st.Fingerprint = s.localFingerprint()
 		return st, nil
 	}
+	st.MatchedKeyFingerprint = shortFingerprint(matchedPub)
+	st.Kid = payload.Kid
+	st.Seq = payload.Seq
 
 	// 系统标识匹配：载荷显式指定了其他系统 → 本系统不可用（防误导入他系统授权）。
 	if msg := s.systemMismatch(payload.System); msg != "" {
@@ -264,21 +321,17 @@ func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error
 
 // Import 验签并存储授权文件。
 func (s *LicenseService) Import(ctx context.Context, token, operator, ip string) (*LicenseStatus, error) {
-	// 先解析公钥
-	pubRaw, err := s.resolvePublicKey(ctx)
+	// 先解析公钥清单（主 + 附加）
+	pubRaw, _, pubs, err := s.resolvePublicKeys(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if pubRaw == "" {
+	if pubRaw == "" || len(pubs) == 0 {
 		return nil, errcode.New(errcode.B0100, errcode.WithMsg("未配置 Ed25519 公钥，无法验签"))
 	}
-	pubBytes, err := base64.StdEncoding.DecodeString(pubRaw)
-	if err != nil {
-		return nil, errcode.New(errcode.B0100, errcode.WithMsg("公钥配置异常，不是合法 base64"))
-	}
 
-	// 验签
-	payload, err := license.Verify(ed25519.PublicKey(pubBytes), token)
+	// 验签（多钥）
+	payload, _, err := license.VerifyAny(pubs, token)
 	if err != nil {
 		return nil, errcode.New(errcode.B0100, errcode.WithMsg("授权文件验签失败: "+err.Error()))
 	}
@@ -327,25 +380,124 @@ func (s *LicenseService) Import(ctx context.Context, token, operator, ip string)
 	return status, nil
 }
 
-// resolvePublicKey 返回公钥 base64：优先 DB 设置，降级到内嵌默认值。
+// resolvePublicKey 返回主公钥 base64：优先 DB 设置，降级到内嵌默认值（旧槽位语义不变）。
 func (s *LicenseService) resolvePublicKey(ctx context.Context) (string, error) {
-	// 从 DB 读取
 	if s.settings != nil {
 		st, err := s.settings.GetByKey(ctx, licensePubKey)
 		if err == nil && st != nil && st.Value != "" {
 			return st.Value, nil
 		}
 	}
-	// 降级到内嵌默认值
 	if s.pubKey != "" {
 		return s.pubKey, nil
 	}
 	return "", nil
 }
 
-// UpdatePublicKey 更新公钥到 DB 设置。
+// resolveAdditionalPublicKeys 返回附加公钥 base64 清单：DB 设置 license.publicKeys
+// （JSON 数组；亦容忍逗号/换行分隔供运维手工维护）存在时以 DB 为准，否则用配置层清单。
+func (s *LicenseService) resolveAdditionalPublicKeys(ctx context.Context) []string {
+	if s.settings != nil {
+		if st, err := s.settings.GetByKey(ctx, licensePublicKeysKey); err == nil && st != nil && strings.TrimSpace(st.Value) != "" {
+			return parsePublicKeyList(st.Value)
+		}
+	}
+	return append([]string(nil), s.additionalPubKeys...)
+}
+
+// parsePublicKeyList 解析附加公钥清单文本：JSON 数组优先，失败回落分隔符切分。
+func parsePublicKeyList(raw string) []string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return nil
+	}
+	var list []string
+	if err := json.Unmarshal([]byte(raw), &list); err == nil {
+		return list
+	}
+	fields := strings.FieldsFunc(raw, func(r rune) bool { return r == ',' || r == '\n' || r == ';' || r == ' ' || r == '\t' || r == '\r' })
+	return fields
+}
+
+// resolvePublicKeys 返回主公钥、附加公钥清单与解码后的全部验签公钥（主在前，去重）。
+// 附加清单中非法条目跳过并告警（不拖垮主公钥存量验签）；主公钥非法则不入清单。
+func (s *LicenseService) resolvePublicKeys(ctx context.Context) (string, []string, []ed25519.PublicKey, error) {
+	primary, err := s.resolvePublicKey(ctx)
+	if err != nil {
+		return "", nil, nil, err
+	}
+	additional := s.resolveAdditionalPublicKeys(ctx)
+	var pubs []ed25519.PublicKey
+	seen := map[string]struct{}{}
+	add := func(raw string, isPrimary bool) {
+		raw = strings.TrimSpace(raw)
+		if raw == "" {
+			return
+		}
+		decoded, err := base64.StdEncoding.DecodeString(raw)
+		if err != nil || len(decoded) != ed25519.PublicKeySize {
+			if !isPrimary {
+				logx.L().Warn("附加公钥条目非法，已跳过（不影响主公钥验签）", "keyFingerprint", "")
+			}
+			return
+		}
+		if _, dup := seen[raw]; dup {
+			return
+		}
+		seen[raw] = struct{}{}
+		pubs = append(pubs, ed25519.PublicKey(decoded))
+	}
+	add(primary, true)
+	// 附加清单对外只回合法且非主公钥的条目。
+	var cleanAdditional []string
+	for _, raw := range additional {
+		raw = strings.TrimSpace(raw)
+		if raw == "" || raw == primary {
+			continue
+		}
+		if decoded, err := base64.StdEncoding.DecodeString(raw); err != nil || len(decoded) != ed25519.PublicKeySize {
+			continue
+		}
+		dup := false
+		for _, existing := range cleanAdditional {
+			if existing == raw {
+				dup = true
+				break
+			}
+		}
+		if !dup {
+			cleanAdditional = append(cleanAdditional, raw)
+		}
+		add(raw, false)
+	}
+	return primary, cleanAdditional, pubs, nil
+}
+
+// PublicKeys 返回当前主+附加公钥清单（handler GET /api/license/public-key 用）。
+func (s *LicenseService) PublicKeys(ctx context.Context) (string, []string, []string, error) {
+	primary, additional, pubs, err := s.resolvePublicKeys(ctx)
+	if err != nil {
+		return "", nil, nil, err
+	}
+	fps := make([]string, 0, len(pubs))
+	for _, pub := range pubs {
+		fps = append(fps, shortFingerprint(pub))
+	}
+	return primary, additional, fps, nil
+}
+
+// UpdatePublicKey 更新主公钥（兼容旧签名）：旧主公钥自动保留进附加清单，轮换不中断旧授权。
 func (s *LicenseService) UpdatePublicKey(ctx context.Context, key, operator, ip string) error {
-	// 校验 base64 解码
+	return s.UpdatePublicKeys(ctx, key, nil, operator, ip)
+}
+
+// UpdatePublicKeys 更新主公钥与附加公钥清单（P3-2 轮换重叠期）。
+// additional 为 nil = 保留现有附加清单；非 nil = 以传入清单为准（空数组清空）。
+// 无论哪种，替换掉的旧主公钥都会自动并入附加清单（防换钥即断旧授权）；
+// 如需彻底移除某把旧钥，先以同一主公钥再次提交并传不含它的 additional 清单。
+// 写操作落审计，详情只记指纹。
+func (s *LicenseService) UpdatePublicKeys(ctx context.Context, key string, additional *[]string, operator, ip string) error {
+	key = strings.TrimSpace(key)
 	raw, err := base64.StdEncoding.DecodeString(key)
 	if err != nil {
 		return errcode.New(errcode.B0100, errcode.WithMsg("公钥不是合法 base64 编码"))
@@ -353,13 +505,68 @@ func (s *LicenseService) UpdatePublicKey(ctx context.Context, key, operator, ip 
 	if len(raw) != ed25519.PublicKeySize {
 		return errcode.New(errcode.B0100, errcode.WithMsg(fmt.Sprintf("公钥长度 %d 字节，Ed25519 需要 %d 字节", len(raw), ed25519.PublicKeySize)))
 	}
-	err = s.settings.SaveMap(ctx, map[string]string{licensePubKey: key})
+	var finalAdditional []string
+	if additional != nil {
+		finalAdditional = append(finalAdditional, (*additional)...)
+	} else {
+		finalAdditional = append(finalAdditional, s.resolveAdditionalPublicKeys(ctx)...)
+	}
+	// 校验附加清单并去重（非法条目整请求拒绝，避免静默丢钥）。
+	clean := make([]string, 0, len(finalAdditional))
+	for _, item := range finalAdditional {
+		item = strings.TrimSpace(item)
+		if item == "" || item == key {
+			continue
+		}
+		decoded, err := base64.StdEncoding.DecodeString(item)
+		if err != nil || len(decoded) != ed25519.PublicKeySize {
+			return errcode.New(errcode.B0100, errcode.WithMsg("附加公钥清单含非法条目（须为 base64 的 32 字节 Ed25519 公钥）"))
+		}
+		dup := false
+		for _, existing := range clean {
+			if existing == item {
+				dup = true
+				break
+			}
+		}
+		if !dup {
+			clean = append(clean, item)
+		}
+	}
+	// 旧主公钥自动保留进附加清单（轮换重叠期）。
+	oldPrimary, _ := s.resolvePublicKey(ctx)
+	preservedOld := false
+	if oldPrimary != "" && oldPrimary != key {
+		if decoded, err := base64.StdEncoding.DecodeString(oldPrimary); err == nil && len(decoded) == ed25519.PublicKeySize {
+			found := false
+			for _, existing := range clean {
+				if existing == oldPrimary {
+					found = true
+					break
+				}
+			}
+			if !found {
+				clean = append(clean, oldPrimary)
+				preservedOld = true
+			}
+		}
+	}
+	additionalJSON, err := json.Marshal(clean)
 	if err != nil {
+		return errcode.New(errcode.B0100, errcode.WithMsg("附加公钥清单序列化失败"), errcode.WithCause(err))
+	}
+	if err := s.settings.SaveMap(ctx, map[string]string{
+		licensePubKey: key, licensePublicKeysKey: string(additionalJSON),
+	}); err != nil {
 		return errcode.New(errcode.B0100, errcode.WithMsg("存储公钥失败"), errcode.WithCause(err))
 	}
 	s.InvalidateCache()
-	// 详情只记指纹，绝不记公钥原文。
-	auditLog(ctx, s.audit, operator, ActLicensePublicKey, "更新授权验签公钥（指纹 "+shortFingerprint(raw)+"）", ip)
+	detail := "更新授权验签公钥（主指纹 " + shortFingerprint(raw) + fmt.Sprintf("，附加公钥 %d 把", len(clean))
+	if preservedOld {
+		detail += "，旧主公钥已保留进附加清单"
+	}
+	detail += "）"
+	auditLog(ctx, s.audit, operator, ActLicensePublicKey, detail, ip)
 	return nil
 }
 
@@ -370,8 +577,8 @@ func licenseAuditDetail(verb string, payload *license.Payload) string {
 	if payload.ExpiresAt != nil {
 		expires = payload.ExpiresAt.Format("2006-01-02")
 	}
-	return fmt.Sprintf("%s %s（版本 %s，配额 %v，到期 %s，机器指纹 %d 个）",
-		verb, payload.LicenseID, payload.Edition, payload.Quotas, expires, len(payload.Fingerprints))
+	return fmt.Sprintf("%s %s（版本 %s，配额 %v，到期 %s，机器指纹 %d 个，kid %s，seq %d）",
+		verb, payload.LicenseID, payload.Edition, payload.Quotas, expires, len(payload.Fingerprints), payload.Kid, payload.Seq)
 }
 
 // systemMismatch 校验载荷 system 字段与本系统标识是否匹配：

@@ -24,6 +24,13 @@ export interface LicenseStatus {
   publicKey?: string;
   keyFingerprint?: string;
   keyExists?: boolean;
+  /** 当前授权 V2 元数据（V1 存量缺失） */
+  kid?: string;
+  seq?: number;
+  /** 附加公钥清单（轮换归档旧钥）与全部指纹、实际命中钥指纹 */
+  additionalPublicKeys?: string[];
+  keyFingerprints?: string[];
+  matchedKeyFingerprint?: string;
   token?: string;
   message?: string;
 }
@@ -34,7 +41,9 @@ export interface FingerprintResp {
 
 export interface PublicKeyResp {
   publicKey: string;
+  publicKeys?: string[];
   keyFingerprint: string;
+  keyFingerprints?: string[];
   keyExists: boolean;
 }
 
@@ -54,6 +63,9 @@ export const getFingerprint = (opts?: RequestOptions) =>
 export const getPublicKey = (opts?: RequestOptions) =>
   request<PublicKeyResp>({ url: '/license/public-key', method: 'GET' }, opts);
 
-/** 更新公钥 */
-export const updatePublicKey = (publicKey: string, opts?: RequestOptions) =>
-  request<{ message: string }>({ url: '/license/public-key', method: 'PUT', data: { publicKey } }, opts);
+/** 更新主公钥（旧主公钥自动保留进附加清单）；publicKeys 省略=保留现有附加清单 */
+export const updatePublicKey = (publicKey: string, publicKeys?: string[], opts?: RequestOptions) =>
+  request<{ message: string }>(
+    { url: '/license/public-key', method: 'PUT', data: publicKeys === undefined ? { publicKey } : { publicKey, publicKeys } },
+    opts,
+  );

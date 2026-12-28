@@ -59,20 +59,29 @@ func (h *LicenseHandler) GetFingerprint(c *gin.Context) {
 
 // GetPublicKey GET /api/license/public-key
 func (h *LicenseHandler) GetPublicKey(c *gin.Context) {
-	status, err := h.svc.GetStatus(c.Request.Context())
+	primary, additional, fingerprints, err := h.svc.PublicKeys(c.Request.Context())
 	if err != nil {
 		response.FailErr(c, err)
 		return
 	}
+	keyFP := ""
+	if len(fingerprints) > 0 {
+		keyFP = fingerprints[0]
+	}
 	response.OK(c, gin.H{
-		"publicKey":      status.PublicKey,
-		"keyFingerprint": status.KeyFP,
-		"keyExists":      status.KeyExists,
+		"publicKey":       primary,
+		"publicKeys":      additional,
+		"keyFingerprint":  keyFP,
+		"keyFingerprints": fingerprints,
+		"keyExists":       primary != "",
 	})
 }
 
 type updatePublicKeyReq struct {
 	PublicKey string `json:"publicKey"`
+	// PublicKeys 附加公钥清单（轮换归档旧钥）；省略 = 保留现有清单，空数组 = 清空
+	// （被替换的旧主公钥仍自动保留进附加清单，见 service.UpdatePublicKeys）。
+	PublicKeys *[]string `json:"publicKeys"`
 }
 
 // UpdatePublicKey PUT /api/license/public-key
@@ -87,7 +96,7 @@ func (h *LicenseHandler) UpdatePublicKey(c *gin.Context) {
 		return
 	}
 
-	if err := h.svc.UpdatePublicKey(c.Request.Context(), req.PublicKey, currentUsername(c), currentClientIP(c)); err != nil {
+	if err := h.svc.UpdatePublicKeys(c.Request.Context(), req.PublicKey, req.PublicKeys, currentUsername(c), currentClientIP(c)); err != nil {
 		response.FailErr(c, err)
 		return
 	}
