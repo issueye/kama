@@ -30,20 +30,29 @@ func Generate() (ed25519.PrivateKey, ed25519.PublicKey, error) {
 }
 
 // SaveKeyPair 把密钥对写入 dir 下的约定文件名。
+func SaveKeyPair(dir string, priv ed25519.PrivateKey, pub ed25519.PublicKey, force bool) error {
+	return SaveKeyPairTo(filepath.Join(dir, PrivateFileName), filepath.Join(dir, PublicFileName), priv, pub, force)
+}
+
+// SaveKeyPairTo 把密钥对写入指定路径（支持 LICENSE_KEY/LICENSE_PUB 自定义路径，
+// 轮换必须写回配置路径而非约定文件名，否则换钥静默无效）。
 // 除非 force 为 true，任一目标文件已存在即整体拒绝——换钥必须是显式决定。
 // 写入前校验 pub 确实派生自 priv，杜绝调用方传错密钥对。
-func SaveKeyPair(dir string, priv ed25519.PrivateKey, pub ed25519.PublicKey, force bool) error {
+// 落盘原子性：先写同目录临时文件再 rename 安装；force 覆盖时旧文件先改名备份，
+// 任一步失败回滚备份——绝不出现「私钥已删/已换、公钥还是旧的」的半成品状态，
+// 更不能像旧实现那样在公钥写失败时删掉（可能是原在用）私钥。
+func SaveKeyPairTo(privPath, pubPath string, priv ed25519.PrivateKey, pub ed25519.PublicKey, force bool) error {
 	if len(priv) != ed25519.PrivateKeySize {
 		return fmt.Errorf("keys: 私钥长度 %d 字节，应为 %d", len(priv), ed25519.PrivateKeySize)
 	}
 	if len(pub) != ed25519.PublicKeySize || !priv.Public().(ed25519.PublicKey).Equal(pub) {
 		return fmt.Errorf("keys: 公钥与私钥不配对，拒绝落盘")
 	}
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return fmt.Errorf("keys: 创建密钥目录失败: %w", err)
+	for _, p := range []string{privPath, pubPath} {
+		if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+			return fmt.Errorf("keys: 创建密钥目录失败: %w", err)
+		}
 	}
-	privPath := filepath.Join(dir, PrivateFileName)
-	pubPath := filepath.Join(dir, PublicFileName)
 	if !force {
 		for _, p := range []string{privPath, pubPath} {
 			if _, err := os.Stat(p); err == nil {
@@ -51,14 +60,74 @@ func SaveKeyPair(dir string, priv ed25519.PrivateKey, pub ed25519.PublicKey, for
 			}
 		}
 	}
-	if err := os.WriteFile(privPath, base64Line(base64.StdEncoding, priv), 0o600); err != nil {
+	privTmp, err := writeTemp(privPath, base64Line(base64.StdEncoding, priv), 0o600)
+	if err != nil {
 		return fmt.Errorf("keys: 私钥落盘失败: %w", err)
 	}
-	if err := os.WriteFile(pubPath, base64Line(base64.StdEncoding, pub), 0o644); err != nil {
-		os.Remove(privPath)
+	defer os.Remove(privTmp)
+	pubTmp, err := writeTemp(pubPath, base64Line(base64.StdEncoding, pub), 0o644)
+	if err != nil {
 		return fmt.Errorf("keys: 公钥落盘失败: %w", err)
 	}
+	defer os.Remove(pubTmp)
+	// 备份旧文件（force 轮换），安装失败逐项回滚。
+	type slot struct{ path, tmp, bak string }
+	slots := []slot{{privPath, privTmp, ""}, {pubPath, pubTmp, ""}}
+	rollback := func() {
+		for _, sl := range slots {
+			if sl.bak != "" {
+				os.Remove(sl.path)
+				os.Rename(sl.bak, sl.path)
+			}
+		}
+	}
+	for i := range slots {
+		if _, err := os.Stat(slots[i].path); err == nil {
+			bak := slots[i].path + ".bak"
+			os.Remove(bak)
+			if err := os.Rename(slots[i].path, bak); err != nil {
+				rollback()
+				return fmt.Errorf("keys: 备份旧密钥失败: %w", err)
+			}
+			slots[i].bak = bak
+		}
+	}
+	for _, sl := range slots {
+		if err := os.Rename(sl.tmp, sl.path); err != nil {
+			rollback()
+			return fmt.Errorf("keys: 密钥安装失败: %w", err)
+		}
+	}
+	for _, sl := range slots {
+		if sl.bak != "" {
+			os.Remove(sl.bak)
+		}
+	}
 	return nil
+}
+
+// writeTemp 在目标同目录写临时文件（保证 rename 同文件系统原子），权限位与目标一致。
+func writeTemp(target string, data []byte, perm os.FileMode) (string, error) {
+	f, err := os.CreateTemp(filepath.Dir(target), ".key-*")
+	if err != nil {
+		return "", err
+	}
+	name := f.Name()
+	if _, err := f.Write(data); err != nil {
+		f.Close()
+		os.Remove(name)
+		return "", err
+	}
+	if err := f.Chmod(perm); err != nil {
+		f.Close()
+		os.Remove(name)
+		return "", err
+	}
+	if err := f.Close(); err != nil {
+		os.Remove(name)
+		return "", err
+	}
+	return name, nil
 }
 
 // LoadPrivate 从 base64 文本文件加载私钥并校验长度。

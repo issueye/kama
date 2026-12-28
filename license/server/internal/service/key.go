@@ -7,7 +7,6 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"os"
-	"path/filepath"
 
 	"kama/backend/pkg/errcode"
 	"license/internal/bizcode"
@@ -66,8 +65,8 @@ func (s *KeyService) Rotate(ctx context.Context, confirm, operator, ip string) (
 	if err != nil {
 		return nil, errcode.New(errcode.B0100, errcode.WithMsg("生成密钥对失败"), errcode.WithCause(err))
 	}
-	dir := filepath.Dir(s.cfg.PrivatePath)
-	if err := keys.SaveKeyPair(dir, priv, pub, true); err != nil {
+	// 写回配置路径（含 LICENSE_KEY/LICENSE_PUB 自定义路径），不能按约定文件名落盘。
+	if err := keys.SaveKeyPairTo(s.cfg.PrivatePath, s.cfg.PublicPath, priv, pub, true); err != nil {
 		return nil, errcode.New(errcode.B0100, errcode.WithMsg("密钥落盘失败"), errcode.WithCause(err))
 	}
 	auditLog(ctx, s.audit, operator, ActKeyRotate, "更换 Ed25519 密钥对", ip)
