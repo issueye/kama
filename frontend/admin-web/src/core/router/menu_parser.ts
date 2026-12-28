@@ -68,10 +68,15 @@ export function flattenMenus(nodes: MenuNode[]): MenuNode[] {
  * 查找首个可落地的有效菜单页面路径
  */
 export function firstMenuPath(nodes: MenuNode[]): string {
-  for (const node of nodes) {
-    const child = firstMenuPath(node.children);
-    if (child) return child;
-    if (node.type === 'menu' && node.path) return node.path;
-  }
-  return '/dashboard';
+  // 递归内层用空串表示「无可落地页」，只有顶层兜底 /dashboard；
+  // 旧实现内层也回 /dashboard，导致首个叶子节点恒被误判为已找到。
+  const find = (list: MenuNode[]): string => {
+    for (const node of list) {
+      const child = find(node.children);
+      if (child) return child;
+      if (node.type === 'menu' && node.path) return node.path;
+    }
+    return '';
+  };
+  return find(nodes) || '/dashboard';
 }
