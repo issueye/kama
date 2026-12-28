@@ -1,6 +1,7 @@
 /**
  * F-密钥管理：查看 Ed25519 密钥对状态（路径/存在性/公钥指纹）与换钥操作。
- * 签发端只有一对密钥、对所有产品通用：公钥要配置到每个产品的验签端。换钥会令全部产品的旧授权失效，须显式二次确认。
+ * 签发端只有一对在用密钥、对所有产品通用：公钥要配置到每个产品的验签端。轮换前旧公钥自动归档，
+ * 分发到验签端附加公钥清单后旧授权在重叠期继续可验；换钥须显式二次确认。
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon, PageHeader } from 'chestnut';
@@ -137,12 +138,35 @@ function KeyStatusCard({ status }: { status: KeyStatus }) {
         </dl>
       </section>
 
+      {/* 归档旧公钥（轮换重叠期分发） */}
+      {status.archivedPublicKeys?.length ? (
+        <section className="col-span-full rounded-lg border border-line bg-canvas p-5">
+          <h3 className="mb-3 text-14 font-semibold text-ink">归档旧公钥</h3>
+          <p className="mb-3 text-13 text-ink-3">
+            以下旧公钥供分发到各验签端的附加公钥清单；登记后旧钥授权继续可验。只含公钥，可安全分发。
+          </p>
+          <ul className="flex flex-col gap-2">
+            {status.archivedPublicKeys.map((k) => (
+              <li key={k.kid} className="flex flex-col gap-1 text-13">
+                <span>
+                  kid <code className="rounded bg-sunken px-1.5 py-0.5 text-xs font-mono">{k.kid}</code>
+                </span>
+                <pre className="mono whitespace-pre-wrap break-all rounded border border-line bg-sunken px-3 py-2 text-xs leading-relaxed text-ink-2">
+                  {k.publicKey}
+                </pre>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {/* 换钥说明 */}
       <section className="col-span-full rounded-lg border border-line bg-canvas p-5">
         <h3 className="mb-3 text-14 font-semibold text-ink">换钥说明</h3>
         <ul className="list-disc pl-5 text-13 text-ink-2">
-          <li>更换密钥对后，用旧私钥签发的全部授权文件都无法通过新公钥验签，所有产品的验签端都会按「无授权」处理（如降级为免费版）。</li>
-          <li>换钥前先把新公钥配置到全部产品的验签端，再为所有在期授权重新签发。</li>
+          <li>轮换前旧公钥自动归档（见上方「归档旧公钥」）；新签发使用新钥（V2，kid 指向新钥）。</li>
+          <li>把新公钥设为各验签端主公钥、归档旧公钥加入其附加公钥清单，旧钥授权（V1 与旧钥 V2）在重叠期继续可验，无需立即重签全部授权。</li>
+          <li>未登记归档旧公钥的验签端，旧授权将验签失败——轮换后请逐台核对验签端公钥清单。</li>
           <li>换钥操作会在审计日志中留痕，记录操作人与操作时间。</li>
         </ul>
       </section>

@@ -34,6 +34,17 @@ type KeyStatusView struct {
 	PubExists   bool   `json:"pubExists"`
 	PublicKey   string `json:"publicKey"`
 	Fingerprint string `json:"fingerprint"`
+	// Kid 当前签发公钥标识（与 Fingerprint 同口径，V2 载荷 kid）。
+	Kid string `json:"kid,omitempty"`
+	// ArchivedPublicKeys 轮换归档的旧公钥清单（供分发到验签端附加公钥，轮换不中断旧授权）。
+	ArchivedPublicKeys []ArchivedPublicKeyView `json:"archivedPublicKeys,omitempty"`
+}
+
+// ArchivedPublicKeyView 是一把归档旧公钥的对外视图（只含公钥，可安全分发）。
+type ArchivedPublicKeyView struct {
+	Kid         string `json:"kid"`
+	PublicKey   string `json:"publicKey"`
+	Fingerprint string `json:"fingerprint"`
 }
 
 // Status 输出密钥对状态：路径、存在性、公钥体与指纹（供与 BI 大屏系统 内嵌公钥核对）。
@@ -50,16 +61,28 @@ func (s *KeyService) Status() *KeyStatusView {
 		st.PubExists = true
 		st.PublicKey = base64.StdEncoding.EncodeToString(pub)
 		st.Fingerprint = ShortFingerprint(pub)
+		st.Kid = st.Fingerprint
+	}
+	for _, archived := range keys.ListArchivedPublicKeys(s.cfg.PublicPath) {
+		st.ArchivedPublicKeys = append(st.ArchivedPublicKeys, ArchivedPublicKeyView{
+			Kid: archived.Kid, PublicKey: base64.StdEncoding.EncodeToString(archived.PublicKey),
+			Fingerprint: ShortFingerprint(archived.PublicKey),
+		})
 	}
 	return st
 }
 
-// Rotate 更换密钥对。高危操作：旧钥签发的全部授权将无法被新公钥验签，
-// 必须显式携带确认词 REPLACE（等价 `license keygen --force`）。
+// Rotate 更换密钥对。高危操作：必须显式携带确认词 REPLACE（等价 `license keygen --force`）。
+// 轮换前先把旧公钥归档（archive/<kid>.pub）供分发到验签端附加公钥清单，
+// 旧钥授权在重叠期继续可验（P3-2）；归档失败则中止轮换，绝不静默丢弃旧钥。
 func (s *KeyService) Rotate(ctx context.Context, confirm, operator, ip string) (*KeyStatusView, error) {
 	if confirm != "REPLACE" {
 		return nil, errcode.New(bizcode.B0513,
 			errcode.WithMsg("换钥会使旧授权全部失效；请求体须携带 {\"confirm\":\"REPLACE\"} 显式确认"))
+	}
+	oldKid, err := keys.ArchivePublicKey(s.cfg.PublicPath)
+	if err != nil {
+		return nil, errcode.New(errcode.B0100, errcode.WithMsg("归档旧公钥失败，已中止轮换"), errcode.WithCause(err))
 	}
 	priv, pub, err := keys.Generate()
 	if err != nil {
@@ -69,7 +92,11 @@ func (s *KeyService) Rotate(ctx context.Context, confirm, operator, ip string) (
 	if err := keys.SaveKeyPairTo(s.cfg.PrivatePath, s.cfg.PublicPath, priv, pub, true); err != nil {
 		return nil, errcode.New(errcode.B0100, errcode.WithMsg("密钥落盘失败"), errcode.WithCause(err))
 	}
-	auditLog(ctx, s.audit, operator, ActKeyRotate, "更换 Ed25519 密钥对", ip)
+	detail := "更换 Ed25519 密钥对（新公钥指纹 " + ShortFingerprint(pub) + "）"
+	if oldKid != "" {
+		detail += "，旧公钥已归档 kid=" + oldKid + " 供验签端附加分发"
+	}
+	auditLog(ctx, s.audit, operator, ActKeyRotate, detail, ip)
 	return s.Status(), nil
 }
 
@@ -78,7 +105,7 @@ func (s *KeyService) LoadPrivate() (ed25519.PrivateKey, error) {
 	return keys.LoadPrivate(s.cfg.PrivatePath)
 }
 
-// LoadPublic 供复核验签加载公钥。
+// LoadPublic 供复核验签加载当前公钥。
 func (s *KeyService) LoadPublic() (ed25519.PublicKey, error) {
 	return keys.LoadPublic(s.cfg.PublicPath)
 }
@@ -87,4 +114,9 @@ func (s *KeyService) LoadPublic() (ed25519.PublicKey, error) {
 func ShortFingerprint(pub ed25519.PublicKey) string {
 	sum := sha256.Sum256(pub)
 	return hex.EncodeToString(sum[:8])
+}
+
+// LoadPublicKeys 供复核验签加载当前 + 归档旧公钥（轮换重叠期多钥验签）。
+func (s *KeyService) LoadPublicKeys() ([]ed25519.PublicKey, error) {
+	return keys.LoadPublicKeys(s.cfg.PublicPath)
 }

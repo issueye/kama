@@ -30,13 +30,16 @@ type SysLicense struct {
 	Notes        string         `gorm:"column:notes;size:512" json:"notes,omitempty"`
 	Token        string         `gorm:"column:token;type:text;not null" json:"-"`
 	// KeyFingerprint 是签发时私钥对应公钥的 SHA-256 前 16 位 hex，用于换钥后识别"旧钥授权"。
-	KeyFingerprint string     `gorm:"column:key_fingerprint;size:32" json:"keyFingerprint"`
-	Status         string     `gorm:"column:status;size:16;not null;default:active;index" json:"status"`
-	RevokedAt      *time.Time `gorm:"column:revoked_at" json:"revokedAt"`
-	RevokedBy      string     `gorm:"column:revoked_by;size:64" json:"revokedBy"`
-	RevokeReason   string     `gorm:"column:revoke_reason;size:255" json:"revokeReason"`
-	CreatedBy      string     `gorm:"column:created_by;size:64" json:"createdBy"`
-	CreatedAt      time.Time  `gorm:"column:created_at;index" json:"createdAt"`
+	KeyFingerprint string `gorm:"column:key_fingerprint;size:32" json:"keyFingerprint"`
+	// Kid/Seq 为 V2 载荷的签发公钥标识与单调序号（P3-2/P3-1）；存量 V1 记录为 ""/0。
+	Kid          string     `gorm:"column:kid;size:16" json:"kid"`
+	Seq          int64      `gorm:"column:seq;not null;default:0" json:"seq"`
+	Status       string     `gorm:"column:status;size:16;not null;default:active;index" json:"status"`
+	RevokedAt    *time.Time `gorm:"column:revoked_at" json:"revokedAt"`
+	RevokedBy    string     `gorm:"column:revoked_by;size:64" json:"revokedBy"`
+	RevokeReason string     `gorm:"column:revoke_reason;size:255" json:"revokeReason"`
+	CreatedBy    string     `gorm:"column:created_by;size:64" json:"createdBy"`
+	CreatedAt    time.Time  `gorm:"column:created_at;index" json:"createdAt"`
 }
 
 func (SysLicense) TableName() string { return "license_record" }

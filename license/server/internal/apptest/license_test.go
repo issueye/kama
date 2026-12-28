@@ -275,12 +275,15 @@ func TestFullChain(t *testing.T) {
 			Token string `json:"token"`
 		}
 		app.Do(http.MethodGet, "/api/licenses/"+page.List[0].ID, nil, token).OK(t).Decode(t, &detail)
-		if !strings.HasPrefix(detail.Token, license.Magic+".") {
-			t.Fatalf("授权文件应以 %s 开头，实际 %s", license.Magic, detail.Token[:40])
+		if !strings.HasPrefix(detail.Token, license.MagicV2+".") {
+			t.Fatalf("新签发授权文件应以 %s 开头，实际 %s", license.MagicV2, detail.Token[:40])
 		}
 		payload, err := license.Verify(ed25519.PublicKey(pub), detail.Token)
 		if err != nil {
 			t.Fatalf("共享内核验签失败: %v", err)
+		}
+		if payload.Kid != license.KeyID(ed25519.PublicKey(pub)) || payload.Seq <= 0 {
+			t.Fatalf("V2 载荷应带 kid/seq: kid=%s seq=%d", payload.Kid, payload.Seq)
 		}
 		if payload.System != "bi" || payload.LicenseID != page.List[0].LicenseID || payload.Edition != "professional" {
 			t.Fatalf("载荷不符: %+v", payload)
@@ -319,7 +322,7 @@ func TestFullChain(t *testing.T) {
 		app.Do(http.MethodGet, "/api/licenses?system=crm", nil, token).OK(t).Decode(t, &page)
 		crmLicenseID = page.List[0].ID
 
-		if body, status := app.Download("/api/licenses/"+crmLicenseID+"/download", token); status != http.StatusOK || !strings.HasPrefix(body, license.Magic+".") {
+		if body, status := app.Download("/api/licenses/"+crmLicenseID+"/download", token); status != http.StatusOK || !strings.HasPrefix(body, license.MagicV2+".") {
 			t.Fatalf("有效授权应可下载，status=%d body=%.40s", status, body)
 		}
 		var revoked struct {

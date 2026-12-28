@@ -61,6 +61,8 @@ type LicenseSummaryView struct {
 	Fingerprints   []string       `json:"fingerprints"`
 	Notes          string         `json:"notes"`
 	KeyFingerprint string         `json:"keyFingerprint"`
+	Kid            string         `json:"kid,omitempty"`
+	Seq            int64          `json:"seq,omitempty"`
 	Status         string         `json:"status"`
 	RevokedAt      *time.Time     `json:"revokedAt"`
 	RevokedBy      string         `json:"revokedBy"`
@@ -82,6 +84,7 @@ func newSummary(rec *entity.SysLicense) LicenseSummaryView {
 		ID: rec.ID, LicenseID: rec.LicenseID, System: rec.System, Edition: rec.Edition, Licensee: rec.Licensee,
 		Quotas: nonNilMap(rec.Quotas), Features: nonNilSlice(rec.Features), IssuedAt: rec.IssuedAt, ExpiresAt: rec.ExpiresAt,
 		Fingerprints: nonNilSlice(rec.Fingerprints), Notes: rec.Notes, KeyFingerprint: rec.KeyFingerprint,
+		Kid: rec.Kid, Seq: rec.Seq,
 		Status: rec.Status, RevokedAt: rec.RevokedAt, RevokedBy: rec.RevokedBy, RevokeReason: rec.RevokeReason,
 		CreatedBy: rec.CreatedBy, CreatedAt: rec.CreatedAt, Expired: expired,
 	}
@@ -226,7 +229,7 @@ func (s *LicenseService) Sign(ctx context.Context, req *SignReq, operator, ip st
 	}
 
 	p := license.Payload{
-		V:            license.FormatVersion,
+		V:            license.FormatVersionV2,
 		System:       req.System,
 		LicenseID:    strings.TrimSpace(req.LicenseID),
 		Edition:      strings.TrimSpace(req.Edition),
@@ -255,6 +258,8 @@ func (s *LicenseService) Sign(ctx context.Context, req *SignReq, operator, ip st
 		p.ExpiresAt = &exp
 	}
 	license.NormalizeTimes(&p)
+	// V2 kid 在校验前写入（Validate 要求 V2 载荷 kid 合法）；seq 签发时由 SignV2 写入。
+	p.Kid = license.KeyID(priv.Public().(ed25519.PublicKey))
 
 	if err := license.ValidateAgainstRegistry(&p, reg); err != nil {
 		return nil, errcode.New(bizcode.B0510, errcode.WithMsg(err.Error()))
@@ -264,7 +269,12 @@ func (s *LicenseService) Sign(ctx context.Context, req *SignReq, operator, ip st
 	}
 	warnings := licenseWarnings(&p, reg)
 
-	token, _, err := license.Sign(priv, &p)
+	// V2 单调 seq：全局递增（跳号无妨），验签端据此防降级/防旧授权重放（P3-1）。
+	seq, err := s.settings.NextIssueSeq(ctx)
+	if err != nil {
+		return nil, errcode.New(errcode.B0100, errcode.WithMsg("分配签发序号失败"), errcode.WithCause(err))
+	}
+	token, _, err := license.SignV2(priv, &p, seq)
 	if err != nil {
 		return nil, errcode.New(errcode.B0100, errcode.WithMsg("签名失败"), errcode.WithCause(err))
 	}
@@ -286,6 +296,8 @@ func (s *LicenseService) Sign(ctx context.Context, req *SignReq, operator, ip st
 		Notes:          p.Notes,
 		Token:          token,
 		KeyFingerprint: ShortFingerprint(pub),
+		Kid:            p.Kid,
+		Seq:            p.Seq,
 		Status:         entity.LicenseStatusActive,
 		CreatedBy:      operator,
 	}
@@ -303,13 +315,13 @@ func (s *LicenseService) Sign(ctx context.Context, req *SignReq, operator, ip st
 	return &SignResult{License: detail, Warnings: warnings}, nil
 }
 
-// Verify 用当前公钥复核任意授权文件文本（交付前自检）。
+// Verify 用当前 + 归档旧公钥复核任意授权文件文本（交付前自检，轮换重叠期旧钥可验）。
 func (s *LicenseService) Verify(ctx context.Context, token string) (map[string]any, error) {
-	pub, err := s.keys.LoadPublic()
+	pubs, err := s.keys.LoadPublicKeys()
 	if err != nil {
 		return nil, errcode.New(bizcode.B0500, errcode.WithMsg("加载公钥失败"), errcode.WithCause(err))
 	}
-	p, err := license.Verify(pub, token)
+	p, matched, err := license.VerifyAny(pubs, token)
 	if err != nil {
 		return nil, errcode.New(bizcode.B0511, errcode.WithMsg(err.Error()))
 	}
@@ -321,6 +333,7 @@ func (s *LicenseService) Verify(ctx context.Context, token string) (map[string]a
 			"quotas": p.Quotas, "features": p.Features,
 			"issuedAt": p.IssuedAt, "expiresAt": p.ExpiresAt,
 			"fingerprints": p.Fingerprints,
+			"kid":          p.Kid, "seq": p.Seq, "keyFingerprint": ShortFingerprint(matched),
 		},
 	}, nil
 }

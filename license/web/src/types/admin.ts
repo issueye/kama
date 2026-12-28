@@ -188,6 +188,9 @@ export interface LicenseSummary {
   revokedBy: string;
   revokeReason: string;
   keyFingerprint: string;
+  /** V2 签发公钥标识 / 单调序号（存量 V1 记录缺失） */
+  kid?: string;
+  seq?: number;
   createdBy: string;
   createdAt: Rfc3339;
   expired: boolean;
@@ -231,6 +234,9 @@ export interface KeyStatus {
   pubExists: boolean;
   publicKey: string;
   fingerprint: string;
+  kid?: string;
+  /** 轮换归档的旧公钥（分发到验签端附加公钥清单，旧授权重叠期继续可验） */
+  archivedPublicKeys?: Array<{ kid: string; publicKey: string; fingerprint: string }>;
 }
 
 /**

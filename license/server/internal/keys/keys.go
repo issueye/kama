@@ -7,7 +7,9 @@ package keys
 
 import (
 	"crypto/ed25519"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -170,4 +172,109 @@ func loadFile(path string) ([]byte, error) {
 // base64Line 输出带结尾换行的单行 base64。
 func base64Line(enc *base64.Encoding, raw []byte) []byte {
 	return append([]byte(enc.EncodeToString(raw)), '\n')
+}
+
+// --- 公钥归档（P3-2 轮换重叠期）---
+// 轮换前把旧公钥归档到 <公钥目录>/archive/<kid>.pub，供分发到验签端附加公钥清单，
+// 旧钥授权（V1 与旧钥 V2）在重叠期继续可验。归档只含公钥，可安全分发。
+
+// ArchivedPublicKey 是一把归档旧公钥（kid + 公钥体）。
+type ArchivedPublicKey struct {
+	Kid       string
+	PublicKey ed25519.PublicKey
+}
+
+// ArchiveDir 返回公钥归档目录（公钥文件同目录下 archive/）。
+func ArchiveDir(pubPath string) string {
+	return filepath.Join(filepath.Dir(pubPath), "archive")
+}
+
+// ArchivePublicKey 把当前公钥文件归档为 archive/<kid>.pub（0644，原子落盘）。
+// 公钥不存在返回 ("", nil)（首次生成无旧钥可归档）；归档已存在且内容一致视为成功。
+func ArchivePublicKey(pubPath string) (string, error) {
+	pub, err := LoadPublic(pubPath)
+	if err != nil {
+		if os.IsNotExist(err) || strings.Contains(err.Error(), "no such file") {
+			return "", nil
+		}
+		// 文件存在但损坏：轮换前必须暴露，避免静默丢弃旧钥验签能力。
+		if _, statErr := os.Stat(pubPath); statErr != nil {
+			return "", nil
+		}
+		return "", err
+	}
+	kid := keyID(pub)
+	dir := ArchiveDir(pubPath)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", fmt.Errorf("keys: 创建公钥归档目录失败: %w", err)
+	}
+	target := filepath.Join(dir, kid+".pub")
+	if existing, err := LoadPublic(target); err == nil && existing.Equal(pub) {
+		return kid, nil
+	}
+	tmp, err := writeTemp(target, base64Line(base64.StdEncoding, pub), 0o644)
+	if err != nil {
+		return "", fmt.Errorf("keys: 归档旧公钥失败: %w", err)
+	}
+	defer os.Remove(tmp)
+	if err := os.Rename(tmp, target); err != nil {
+		return "", fmt.Errorf("keys: 归档旧公钥失败: %w", err)
+	}
+	return kid, nil
+}
+
+// ListArchivedPublicKeys 列出归档旧公钥（按 kid 排序，损坏文件跳过不阻断）。
+func ListArchivedPublicKeys(pubPath string) []ArchivedPublicKey {
+	entries, err := os.ReadDir(ArchiveDir(pubPath))
+	if err != nil {
+		return nil
+	}
+	var out []ArchivedPublicKey
+	for _, e := range entries {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".pub") {
+			continue
+		}
+		pub, err := LoadPublic(filepath.Join(ArchiveDir(pubPath), e.Name()))
+		if err != nil {
+			continue
+		}
+		out = append(out, ArchivedPublicKey{Kid: keyID(pub), PublicKey: pub})
+	}
+	for i := 0; i < len(out); i++ {
+		for j := i + 1; j < len(out); j++ {
+			if out[j].Kid < out[i].Kid {
+				out[i], out[j] = out[j], out[i]
+			}
+		}
+	}
+	return out
+}
+
+// LoadPublicKeys 返回当前公钥 + 归档旧公钥（去重，当前在前），供复核验签多钥尝试。
+func LoadPublicKeys(pubPath string) ([]ed25519.PublicKey, error) {
+	current, err := LoadPublic(pubPath)
+	if err != nil {
+		return nil, err
+	}
+	out := []ed25519.PublicKey{current}
+	for _, archived := range ListArchivedPublicKeys(pubPath) {
+		dup := false
+		for _, pub := range out {
+			if pub.Equal(archived.PublicKey) {
+				dup = true
+				break
+			}
+		}
+		if !dup {
+			out = append(out, archived.PublicKey)
+		}
+	}
+	return out, nil
+}
+
+// keyID 与内核 license.KeyID 同口径（SHA-256 前 8 字节 hex）；
+// 本包不 import 内核以免 keys 层反向依赖业务格式，口径由测试钉死一致。
+func keyID(pub ed25519.PublicKey) string {
+	sum := sha256.Sum256(pub)
+	return hex.EncodeToString(sum[:8])
 }

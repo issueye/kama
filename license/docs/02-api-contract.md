@@ -195,8 +195,10 @@ SSO 只管理控制台登录，不把 Ed25519 私钥、签发能力、密钥路�
   "issuedAt": "2026-09-24T10:00:00Z", "expiresAt": "2027-09-30T23:59:59Z",
   "fingerprints": ["0123456789abcdef0123456789abcdef"], "notes": "",
   "status": "active", "revokedAt": null, "revokedBy": "", "revokeReason": "",
-  "keyFingerprint": "a1b2c3d4", "createdBy": "admin", "createdAt": "2026-09-24T10:00:00Z", "expired": false }
-// LicenseDetailView = LicenseSummaryView + { "token": "KAMA-LICENSE-V1.…" }
+  "keyFingerprint": "a1b2c3d4", "kid": "a1b2c3d4…", "seq": 42,
+  "createdBy": "admin", "createdAt": "2026-09-24T10:00:00Z", "expired": false }
+// LicenseDetailView = LicenseSummaryView + { "token": "KAMA-LICENSE-V2.…" }
+// kid/seq 为 V2 签发元数据（存量 V1 记录省略）；seq 全局单调递增，验签端防降级依据
 
 // SignReq（POST /api/licenses）
 { "system": "bi",                          // 必填：产品编码
@@ -241,11 +243,17 @@ SSO 只管理控制台登录，不把 Ed25519 私钥、签发能力、密钥路�
 ```json
 // KeyStatusView
 { "algorithm": "ed25519", "keyPath": "./keys/ed25519.key", "pubPath": "./keys/ed25519.pub",
-  "keyExists": true, "pubExists": true, "publicKey": "base64…", "fingerprint": "a1b2c3d4" }
+  "keyExists": true, "pubExists": true, "publicKey": "base64…", "fingerprint": "a1b2c3d4…",
+  "kid": "a1b2c3d4…",
+  "archivedPublicKeys": [{ "kid": "…", "publicKey": "base64…", "fingerprint": "…" }] }
 ```
 
 > 轮换语义：**首次生成与轮换是同一端点**（密钥不存在时 `confirm` 亦必填，保持操作一致性）。
-> 轮换后：新签发使用新私钥；各产品验签端须同步更新公钥，历史上已签发的授权仍可用旧公钥校验（验签端按授权内的 `keyFingerprint` 处理）。
+> 轮换前旧公钥自动归档到 `<公钥目录>/archive/<kid>.pub`（归档失败中止轮换），
+> `GET /api/key` 的 `archivedPublicKeys` 供分发到各验签端附加公钥清单；
+> 验签端登记新主公钥 + 归档旧公钥后，旧钥授权（V1 与旧钥 V2）在重叠期继续可验，
+> 新签发用新钥 V2（kid 指向新钥）。复核验签（§6 verify）同样用当前+归档多钥尝试，
+> summary 回 `kid`/`seq`/`keyFingerprint`（实际命中钥）。
 
 ---
 

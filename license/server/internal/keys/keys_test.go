@@ -117,3 +117,38 @@ func TestLoadRejectsGarbage(t *testing.T) {
 		t.Fatal("文件不存在应报错")
 	}
 }
+
+// 轮换归档：旧公钥归档后可列出/多钥加载，kid 口径与内核一致（SHA-256 前 8 字节 hex）。
+func TestArchivePublicKey(t *testing.T) {
+	dir := t.TempDir()
+	priv, pub, _ := Generate()
+	if err := SaveKeyPair(dir, priv, pub, false); err != nil {
+		t.Fatal(err)
+	}
+	pubPath := filepath.Join(dir, PublicFileName)
+	kid, err := ArchivePublicKey(pubPath)
+	if err != nil || kid == "" {
+		t.Fatalf("归档失败: kid=%q err=%v", kid, err)
+	}
+	// 幂等：重复归档同一把钥成功且清单不重复。
+	if kid2, err := ArchivePublicKey(pubPath); err != nil || kid2 != kid {
+		t.Fatalf("重复归档应幂等: %q %v", kid2, err)
+	}
+	archived := ListArchivedPublicKeys(pubPath)
+	if len(archived) != 1 || archived[0].Kid != kid || !archived[0].PublicKey.Equal(pub) {
+		t.Fatalf("归档清单异常: %+v", archived)
+	}
+	// 轮换到新钥后 LoadPublicKeys = [新, 旧]。
+	priv2, pub2, _ := Generate()
+	if err := SaveKeyPair(dir, priv2, pub2, true); err != nil {
+		t.Fatal(err)
+	}
+	pubs, err := LoadPublicKeys(pubPath)
+	if err != nil || len(pubs) != 2 || !pubs[0].Equal(pub2) || !pubs[1].Equal(pub) {
+		t.Fatalf("多钥加载异常: %v %v", pubs, err)
+	}
+	// 无公钥文件时归档为无操作（首次生成）。
+	if kid, err := ArchivePublicKey(filepath.Join(t.TempDir(), "ed25519.pub")); err != nil || kid != "" {
+		t.Fatalf("无旧钥归档应无操作: %q %v", kid, err)
+	}
+}

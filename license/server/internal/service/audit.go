@@ -34,6 +34,6 @@ func signAuditDetail(rec *entity.SysLicense, p *license.Payload) string {
 	if p.ExpiresAt != nil {
 		expires = p.ExpiresAt.Format("2006-01-02")
 	}
-	return fmt.Sprintf("签发授权 %s（%s，版本 %s，配额 %v，到期 %s，机器指纹 %d 个，公钥指纹 %s）",
-		rec.LicenseID, rec.System, p.Edition, p.Quotas, expires, len(p.Fingerprints), rec.KeyFingerprint)
+	return fmt.Sprintf("签发授权 %s（%s，版本 %s，配额 %v，到期 %s，机器指纹 %d 个，公钥指纹 %s，kid %s，seq %d）",
+		rec.LicenseID, rec.System, p.Edition, p.Quotas, expires, len(p.Fingerprints), rec.KeyFingerprint, p.Kid, p.Seq)
 }

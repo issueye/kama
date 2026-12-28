@@ -35,11 +35,23 @@ func (r *SettingRepo) Set(ctx context.Context, key, value string) error {
 		Create(&entity.SysSetting{Key: key, Value: value}).Error)
 }
 
+// IssueSeqKey 是 V2 签发单调序号的全局键（跨产品递增，验签端防降级依据）。
+const IssueSeqKey = "license_issue_seq"
+
+// NextIssueSeq 返回全局签发序号的下一个值（从 1 开始，单调递增，允许跳号）。
+func (r *SettingRepo) NextIssueSeq(ctx context.Context) (int64, error) {
+	seq, err := r.nextSeq(ctx, IssueSeqKey)
+	return int64(seq), err
+}
+
 // NextLicenseSeq 返回某产品授权编号流水号的自增下一个值（从 1 开始）。
 // 流水**按产品编码独立**：键为 license_seq:<code>，两个产品的编号互不抢占序号。
 // SQLite 单连接串行写，事务内读-改-写足够安全。
 func (r *SettingRepo) NextLicenseSeq(ctx context.Context, productCode string) (int, error) {
-	key := entity.LicenseSeqKey(productCode)
+	return r.nextSeq(ctx, entity.LicenseSeqKey(productCode))
+}
+
+func (r *SettingRepo) nextSeq(ctx context.Context, key string) (int, error) {
 	seq := 0
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var s entity.SysSetting
