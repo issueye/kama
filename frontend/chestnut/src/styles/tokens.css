@@ -1,5 +1,5 @@
-/* Chestnut UI 设计 token —— 与 Aluka Cloud 设计体系（docs/05-ued-spec.md）同源，由上游 bi/scripts/gen-tokens.mjs 产出。
-   请勿手改单个色值；如需调整色相/明度，回到上游生成脚本重跑后整文件同步。
+/* kama 设计 token —— 由 docs/05-ued-spec.md 定义、bi/scripts/gen-tokens.mjs 生成。
+   请勿手改单个色值；如需调整色相/明度，改生成脚本后重跑。产物逐字同步到 docs/assets 与各宿主 web/src/styles/tokens.css。
    模式：data-mode="light" | "dark" | "eye"（护眼 = 暖米黄，浅色系第三档）；品牌：data-brand="blue" | "orange" | "pink"。
    约定：所有颜色变量值为 "R G B" 三元组，Tailwind 以 rgb(var(--x) / <alpha-value>) 消费，
    因此 bg-brand/60 这类透明度写法可用。 */

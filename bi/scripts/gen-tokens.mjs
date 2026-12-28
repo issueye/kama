@@ -357,7 +357,7 @@ ${statusLight().join('\n')}
 
 // 宿主的样式层全部由这里生成，不靠手工复制：新增宿主时在数组里加一行即可。
 // 产物恒为 LF：脚本文件自身在 Windows 检出下可能是 CRLF，模板字符串会把 \r 带进产物，这里统一压平。
-const files = ['../docs/assets/tokens.css', 'web/src/styles/tokens.css', '../license/web/src/styles/tokens.css'];
+const files = ['../docs/assets/tokens.css', 'web/src/styles/tokens.css', '../license/web/src/styles/tokens.css', '../frontend/chestnut/src/styles/tokens.css'];
 const content = `${out.join('\n').replace(/\r\n?/g, '\n')}\n`;
 for (const target of files) {
   mkdirSync(dirname(target), { recursive: true });
