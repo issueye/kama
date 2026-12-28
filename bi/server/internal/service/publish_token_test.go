@@ -65,12 +65,19 @@ func TestPublishTokenResetAndRevoke(t *testing.T) {
 		t.Errorf("撤销后重新发布应铸新令牌: %+v, %v", again, err)
 	}
 
-	// 审计：重置/撤销各一条，操作者齐全，详情不含任一令牌明文。
-	if len(audit.rows) != 2 {
-		t.Fatalf("审计行数 = %d, rows = %+v", len(audit.rows), audit.rows)
+	// 审计：重置/撤销各一条（P2-4 后另有 create/publish 业务审计，此处只筛令牌动作），
+	// 操作者齐全，详情不含任一令牌明文。
+	var tokenRows []struct{ user, action, detail, ip string }
+	for _, r := range audit.rows {
+		if r.action == ActScreenPublishTokenReset || r.action == ActScreenPublishTokenRevoke {
+			tokenRows = append(tokenRows, r)
+		}
+	}
+	if len(tokenRows) != 2 {
+		t.Fatalf("令牌审计行数 = %d, rows = %+v", len(tokenRows), audit.rows)
 	}
 	wantActions := []string{ActScreenPublishTokenReset, ActScreenPublishTokenRevoke}
-	for i, row := range audit.rows {
+	for i, row := range tokenRows {
 		if row.action != wantActions[i] || row.user != "admin" {
 			t.Errorf("审计[%d] = %+v，期望 action=%s user=admin", i, row, wantActions[i])
 		}

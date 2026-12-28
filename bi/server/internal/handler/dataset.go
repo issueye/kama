@@ -42,7 +42,7 @@ func (h *DatasetHandler) List(c *gin.Context) {
 	if s, ok := parseStatus(q.Status); ok {
 		svcQ.Status = &s
 	}
-	res, err := h.svc.Page(c.Request.Context(), svcQ)
+	res, err := h.svc.Page(auditCtx(c), svcQ)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -52,7 +52,7 @@ func (h *DatasetHandler) List(c *gin.Context) {
 
 // Options GET /api/datasets/options —— 组件绑定下拉（含 fields）。
 func (h *DatasetHandler) Options(c *gin.Context) {
-	list, err := h.svc.Options(c.Request.Context())
+	list, err := h.svc.Options(auditCtx(c))
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -66,7 +66,7 @@ func (h *DatasetHandler) Detail(c *gin.Context) {
 	if !ok {
 		return
 	}
-	res, err := h.svc.Get(c.Request.Context(), id)
+	res, err := h.svc.Get(auditCtx(c), id)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -81,7 +81,7 @@ func (h *DatasetHandler) Create(c *gin.Context) {
 		response.Fail(c, errcode.A0100)
 		return
 	}
-	res, err := h.svc.Create(c.Request.Context(), currentUID(c), req)
+	res, err := h.svc.Create(auditCtx(c), currentUID(c), req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -100,7 +100,7 @@ func (h *DatasetHandler) Update(c *gin.Context) {
 		response.Fail(c, errcode.A0100)
 		return
 	}
-	res, err := h.svc.Update(c.Request.Context(), id, req)
+	res, err := h.svc.Update(auditCtx(c), id, req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -114,7 +114,7 @@ func (h *DatasetHandler) Delete(c *gin.Context) {
 	if !ok {
 		return
 	}
-	if err := h.svc.Delete(c.Request.Context(), id); err != nil {
+	if err := h.svc.Delete(auditCtx(c), id); err != nil {
 		response.FailErr(c, err)
 		return
 	}
@@ -128,7 +128,7 @@ func (h *DatasetHandler) Analyze(c *gin.Context) {
 		response.Fail(c, errcode.A0100)
 		return
 	}
-	fields, err := h.svc.Analyze(c.Request.Context(), req)
+	fields, err := h.svc.Analyze(auditCtx(c), req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -144,7 +144,7 @@ func (h *DatasetHandler) Preview(c *gin.Context) {
 	}
 	var req service.QueryReq
 	_ = c.ShouldBindJSON(&req) // 允许空体：默认参数 + 默认行数
-	res, err := h.svc.Preview(c.Request.Context(), id, req.Params, req.Limit)
+	res, err := h.svc.Preview(auditCtx(c), id, req.Params, req.Limit)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -160,7 +160,7 @@ func (h *DatasetHandler) Query(c *gin.Context) {
 	}
 	var req service.QueryReq
 	_ = c.ShouldBindJSON(&req)
-	ctx := c.Request.Context()
+	ctx := auditCtx(c)
 	// 范围受限账号（只读访客）的单条取数同样按白名单收敛（DOC-04 §3.1 #39）。
 	if allowed, scoped := service.DatasetScopeFrom(ctx); scoped {
 		if _, ok := allowed[id]; !ok {
@@ -184,7 +184,7 @@ func (h *DatasetHandler) Execute(c *gin.Context) {
 	}
 	var req service.QueryReq
 	_ = c.ShouldBindJSON(&req)
-	res, err := h.svc.Execute(c.Request.Context(), id, req)
+	res, err := h.svc.Execute(auditCtx(c), id, req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -199,7 +199,7 @@ func (h *DatasetHandler) TestScript(c *gin.Context) {
 		response.Fail(c, errcode.A0100)
 		return
 	}
-	res, err := h.svc.TestScript(c.Request.Context(), req)
+	res, err := h.svc.TestScript(auditCtx(c), req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -224,7 +224,7 @@ func (h *DatasetHandler) Batch(c *gin.Context) {
 	}
 	// 范围受限的账号（只有 bi:screen:view 的只读访客打开投放页）只允许查询
 	// 「已发布大屏实际引用的数据集」，越界项由 QueryBatchScoped 降级为 B0542（DOC-04 §3.1 #40）。
-	ctx := c.Request.Context()
+	ctx := auditCtx(c)
 	if allowed, scoped := service.DatasetScopeFrom(ctx); scoped {
 		response.OK(c, gin.H{"results": h.query.QueryBatchScoped(ctx, req.Queries, allowed)})
 		return

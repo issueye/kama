@@ -6,6 +6,7 @@
 package handler
 
 import (
+	"context"
 	"strconv"
 	"strings"
 
@@ -34,6 +35,11 @@ func currentUID(c *gin.Context) uint {
 // currentUsername 读取认证中间件写入的用户名。
 func currentUsername(c *gin.Context) string {
 	return adminhandler.CurrentUsername(c)
+}
+
+// auditCtx 把操作者注入请求 context，供 service 写审计（P2-4）。
+func auditCtx(c *gin.Context) context.Context {
+	return service.WithAuditOperator(c.Request.Context(), currentUsername(c), currentClientIP(c))
 }
 
 // currentClientIP 读取客户端 IP（审计用），委托框架实现。

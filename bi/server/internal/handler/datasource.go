@@ -39,7 +39,7 @@ func (h *DataSourceHandler) List(c *gin.Context) {
 	if s, ok := parseStatus(q.Status); ok {
 		svcQ.Status = &s
 	}
-	res, err := h.svc.Page(c.Request.Context(), svcQ)
+	res, err := h.svc.Page(auditCtx(c), svcQ)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -49,7 +49,7 @@ func (h *DataSourceHandler) List(c *gin.Context) {
 
 // Options GET /api/datasources/options
 func (h *DataSourceHandler) Options(c *gin.Context) {
-	list, err := h.svc.Options(c.Request.Context())
+	list, err := h.svc.Options(auditCtx(c))
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -63,7 +63,7 @@ func (h *DataSourceHandler) Detail(c *gin.Context) {
 	if !ok {
 		return
 	}
-	res, err := h.svc.Get(c.Request.Context(), id)
+	res, err := h.svc.Get(auditCtx(c), id)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -78,7 +78,7 @@ func (h *DataSourceHandler) Create(c *gin.Context) {
 		response.Fail(c, errcode.A0100)
 		return
 	}
-	res, err := h.svc.Create(c.Request.Context(), currentUID(c), req)
+	res, err := h.svc.Create(auditCtx(c), currentUID(c), req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -97,7 +97,7 @@ func (h *DataSourceHandler) Update(c *gin.Context) {
 		response.Fail(c, errcode.A0100)
 		return
 	}
-	res, err := h.svc.Update(c.Request.Context(), id, req)
+	res, err := h.svc.Update(auditCtx(c), id, req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -111,7 +111,7 @@ func (h *DataSourceHandler) Delete(c *gin.Context) {
 	if !ok {
 		return
 	}
-	if err := h.svc.Delete(c.Request.Context(), id); err != nil {
+	if err := h.svc.Delete(auditCtx(c), id); err != nil {
 		response.FailErr(c, err)
 		return
 	}
@@ -131,7 +131,7 @@ func (h *DataSourceHandler) SetStatus(c *gin.Context) {
 		response.Fail(c, errcode.A0100)
 		return
 	}
-	if err := h.svc.SetStatus(c.Request.Context(), id, body.Status); err != nil {
+	if err := h.svc.SetStatus(auditCtx(c), id, body.Status); err != nil {
 		response.FailErr(c, err)
 		return
 	}
@@ -145,7 +145,7 @@ func (h *DataSourceHandler) Test(c *gin.Context) {
 		response.Fail(c, errcode.A0100)
 		return
 	}
-	res, err := h.svc.Test(c.Request.Context(), req)
+	res, err := h.svc.Test(auditCtx(c), req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -162,7 +162,7 @@ func (h *DataSourceHandler) TestSaved(c *gin.Context) {
 	var req service.DataSourceReq
 	_ = c.ShouldBindJSON(&req) // 允许空体
 	req.ID = &id
-	res, err := h.svc.Test(c.Request.Context(), req)
+	res, err := h.svc.Test(auditCtx(c), req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -176,7 +176,7 @@ func (h *DataSourceHandler) Tables(c *gin.Context) {
 	if !ok {
 		return
 	}
-	tables, err := h.svc.Tables(c.Request.Context(), id)
+	tables, err := h.svc.Tables(auditCtx(c), id)
 	if err != nil {
 		response.FailErr(c, err)
 		return

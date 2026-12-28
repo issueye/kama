@@ -84,14 +84,19 @@ type DataSourceOption struct {
 }
 
 type DataSourceService struct {
-	repo *repository.DataSourceRepo
-	aead *cryptox.Aead
-	mgr  *driver.Manager
-	cfg  *config.Config
+	repo  *repository.DataSourceRepo
+	aead  *cryptox.Aead
+	mgr   *driver.Manager
+	cfg   *config.Config
+	audit AuditLogger
 }
 
-func NewDataSourceService(repo *repository.DataSourceRepo, aead *cryptox.Aead, mgr *driver.Manager, cfg *config.Config) *DataSourceService {
-	return &DataSourceService{repo: repo, aead: aead, mgr: mgr, cfg: cfg}
+func NewDataSourceService(repo *repository.DataSourceRepo, aead *cryptox.Aead, mgr *driver.Manager, cfg *config.Config, audit ...AuditLogger) *DataSourceService {
+	s := &DataSourceService{repo: repo, aead: aead, mgr: mgr, cfg: cfg}
+	if len(audit) > 0 {
+		s.audit = audit[0]
+	}
+	return s
 }
 
 // Create 新增数据源：口令 Encrypt 后存 PasswordCipher；status=0 时创建后必须补一次
@@ -134,6 +139,7 @@ func (s *DataSourceService) Create(ctx context.Context, uid uint, req DataSource
 	// status 带 default:1：GORM 在零值不落列后会把它回填成 1，
 	// 这里按请求校正内存值，否则"创建即禁用"的响应会谎报 status=1。
 	ds.Status = wantStatus
+	auditWrite(ctx, s.audit, ActDatasourceCreate, "创建数据源 id=%d name=%s type=%s", ds.ID, ds.Name, ds.Type)
 	return s.toResp(ctx, ds, 0)
 }
 
@@ -173,6 +179,7 @@ func (s *DataSourceService) Update(ctx context.Context, id uint, req DataSourceR
 		return nil, dbErr(err)
 	}
 	s.mgr.Close(id) // 签名机制会兜底重建，这里显式关闭让旧连接立即释放
+	auditWrite(ctx, s.audit, ActDatasourceUpdate, "更新数据源 id=%d name=%s type=%s", ds.ID, ds.Name, ds.Type)
 	return s.detail(ctx, ds.ID)
 }
 
@@ -277,6 +284,7 @@ func (s *DataSourceService) SetStatus(ctx context.Context, id uint, status int) 
 		return dbErr(err)
 	}
 	s.mgr.Close(id)
+	auditWrite(ctx, s.audit, ActDatasourceStatus, "启停数据源 id=%d status=%d", id, status)
 	return nil
 }
 
@@ -296,6 +304,7 @@ func (s *DataSourceService) Delete(ctx context.Context, id uint) error {
 		return dbErr(err)
 	}
 	s.mgr.Close(id)
+	auditWrite(ctx, s.audit, ActDatasourceDelete, "删除数据源 id=%d", id)
 	return nil
 }
 

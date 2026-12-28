@@ -245,6 +245,7 @@ func (s *ScreenService) Create(ctx context.Context, ownerID uint, req ScreenReq)
 		}
 		return nil, errInternal("大屏创建失败")
 	}
+	auditWrite(ctx, s.audit, ActScreenCreate, "创建大屏 id=%d name=%s code=%s", row.ID, row.Name, row.Code)
 	return s.detail(ctx, row.ID)
 }
 
@@ -280,6 +281,7 @@ func (s *ScreenService) Update(ctx context.Context, id uint, req ScreenReq) (*Sc
 	if cur.Thumb != "" && cur.Thumb != normalized.Thumb {
 		filestore.Remove(screenFilesDir, cur.Thumb)
 	}
+	auditWrite(ctx, s.audit, ActScreenUpdate, "更新大屏 id=%d name=%s", id, normalized.Name)
 	return s.detail(ctx, id)
 }
 
@@ -392,6 +394,9 @@ func (s *ScreenService) Delete(ctx context.Context, id uint) error {
 		}
 		return nil
 	})
+	if err == nil {
+		auditWrite(ctx, s.audit, ActScreenDelete, "删除大屏 id=%d", id)
+	}
 	return passThroughBizError(err, "大屏删除失败")
 }
 
@@ -453,6 +458,7 @@ func (s *ScreenService) Copy(ctx context.Context, id uint, ownerID uint, operato
 	if err != nil {
 		return nil, err
 	}
+	auditLog(ctx, s.audit, operator, ActScreenCopy, fmt.Sprintf("复制大屏 源id=%d 副本id=%d name=%s", id, created.ID, created.Name), ip)
 	// P1-6：副本含自定义脚本时提示审计并落审计事件（只记处数，不记原文）。
 	options := make([]json.RawMessage, 0, len(srcWidgets))
 	for i := range srcWidgets {
@@ -504,6 +510,7 @@ func (s *ScreenService) Export(ctx context.Context, id uint) (*ScreenExportFile,
 	if err != nil {
 		return nil, errInternal("组件查询失败")
 	}
+	auditWrite(ctx, s.audit, ActScreenExport, "导出大屏 id=%d name=%s", id, row.Name)
 	return &ScreenExportFile{
 		Version:    ScreenExportVersion,
 		ExportedAt: time.Now().UTC(),
@@ -651,6 +658,7 @@ func (s *ScreenService) Import(ctx context.Context, ownerID uint, payload *Scree
 	if err != nil {
 		return nil, err
 	}
+	auditLog(ctx, s.audit, operator, ActScreenImport, fmt.Sprintf("导入大屏 id=%d name=%s", created.ID, created.Name), ip)
 	// P1-6：导入含自定义脚本时提示审计并落审计事件（只记处数，不记原文）。
 	options := make([]json.RawMessage, 0, len(items))
 	for i := range items {
@@ -752,6 +760,14 @@ func (s *ScreenService) changeStatus(ctx context.Context, id uint, status string
 	cur.Status = status
 	// 明文令牌仅在发布动作响应返回一次：下线/回草稿响应不回令牌，
 	// 避免借状态变更接口绕过「列表/详情不回明文」的可见范围。
+	switch status {
+	case entity.ScreenPublished:
+		auditWrite(ctx, s.audit, ActScreenPublish, "发布大屏 id=%d name=%s", id, cur.Name)
+	case entity.ScreenOffline:
+		auditWrite(ctx, s.audit, ActScreenOffline, "下线大屏 id=%d name=%s", id, cur.Name)
+	default:
+		auditWrite(ctx, s.audit, ActScreenDraft, "大屏回草稿 id=%d name=%s", id, cur.Name)
+	}
 	respToken := ""
 	var warnings []string
 	if status == entity.ScreenPublished {

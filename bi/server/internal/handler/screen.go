@@ -42,7 +42,7 @@ func (h *ScreenHandler) List(c *gin.Context) {
 		screenBindFail(c, err)
 		return
 	}
-	out, err := h.screens.List(c.Request.Context(), p, q)
+	out, err := h.screens.List(auditCtx(c), p, q)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -52,7 +52,7 @@ func (h *ScreenHandler) List(c *gin.Context) {
 
 // Categories GET /api/screens/categories。类别下拉，供列表筛选。
 func (h *ScreenHandler) Categories(c *gin.Context) {
-	out, err := h.screens.Categories(c.Request.Context())
+	out, err := h.screens.Categories(auditCtx(c))
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -67,7 +67,7 @@ func (h *ScreenHandler) Create(c *gin.Context) {
 		screenBindFail(c, err)
 		return
 	}
-	out, err := h.screens.Create(c.Request.Context(), screenUID(c), req)
+	out, err := h.screens.Create(auditCtx(c), screenUID(c), req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -81,7 +81,7 @@ func (h *ScreenHandler) Detail(c *gin.Context) {
 	if !ok {
 		return
 	}
-	out, err := h.screens.Get(c.Request.Context(), id)
+	out, err := h.screens.Get(auditCtx(c), id)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -100,7 +100,7 @@ func (h *ScreenHandler) Update(c *gin.Context) {
 		screenBindFail(c, err)
 		return
 	}
-	out, err := h.screens.Update(c.Request.Context(), id, req)
+	out, err := h.screens.Update(auditCtx(c), id, req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -135,7 +135,7 @@ func (h *ScreenHandler) UploadThumb(c *gin.Context) {
 		response.Fail(c, errcode.A0100, errcode.WithMsg("读取上传文件失败"))
 		return
 	}
-	url, err := h.screens.UploadThumb(c.Request.Context(), id, content)
+	url, err := h.screens.UploadThumb(auditCtx(c), id, content)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -168,7 +168,7 @@ func (h *ScreenHandler) Delete(c *gin.Context) {
 	if !ok {
 		return
 	}
-	if err := h.screens.Delete(c.Request.Context(), id); err != nil {
+	if err := h.screens.Delete(auditCtx(c), id); err != nil {
 		response.FailErr(c, err)
 		return
 	}
@@ -181,7 +181,7 @@ func (h *ScreenHandler) Copy(c *gin.Context) {
 	if !ok {
 		return
 	}
-	out, err := h.screens.Copy(c.Request.Context(), id, screenUID(c), currentUsername(c), currentClientIP(c))
+	out, err := h.screens.Copy(auditCtx(c), id, screenUID(c), currentUsername(c), currentClientIP(c))
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -195,7 +195,7 @@ func (h *ScreenHandler) Export(c *gin.Context) {
 	if !ok {
 		return
 	}
-	out, err := h.screens.Export(c.Request.Context(), id)
+	out, err := h.screens.Export(auditCtx(c), id)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -210,7 +210,7 @@ func (h *ScreenHandler) Import(c *gin.Context) {
 		screenBindFail(c, err)
 		return
 	}
-	out, err := h.screens.Import(c.Request.Context(), screenUID(c), &req, currentUsername(c), currentClientIP(c))
+	out, err := h.screens.Import(auditCtx(c), screenUID(c), &req, currentUsername(c), currentClientIP(c))
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -235,7 +235,7 @@ func (h *ScreenHandler) ChangeStatus(c *gin.Context) {
 		screenBindFail(c, err)
 		return
 	}
-	out, err := h.screens.ChangeStatus(c.Request.Context(), id, strings.TrimSpace(body.Status))
+	out, err := h.screens.ChangeStatus(auditCtx(c), id, strings.TrimSpace(body.Status))
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -249,7 +249,7 @@ func (h *ScreenHandler) ResetPublishToken(c *gin.Context) {
 	if !ok {
 		return
 	}
-	out, err := h.screens.ResetPublishToken(c.Request.Context(), id, currentUsername(c), currentClientIP(c))
+	out, err := h.screens.ResetPublishToken(auditCtx(c), id, currentUsername(c), currentClientIP(c))
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -263,7 +263,7 @@ func (h *ScreenHandler) RevokePublishToken(c *gin.Context) {
 	if !ok {
 		return
 	}
-	out, err := h.screens.RevokePublishToken(c.Request.Context(), id, currentUsername(c), currentClientIP(c))
+	out, err := h.screens.RevokePublishToken(auditCtx(c), id, currentUsername(c), currentClientIP(c))
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -277,7 +277,7 @@ func (h *ScreenHandler) ListWidgets(c *gin.Context) {
 	if !ok {
 		return
 	}
-	out, err := h.widgets.List(c.Request.Context(), id)
+	out, err := h.widgets.List(auditCtx(c), id)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -296,7 +296,7 @@ func (h *ScreenHandler) SaveWidgets(c *gin.Context) {
 		screenBindFail(c, err)
 		return
 	}
-	out, err := h.widgets.Save(c.Request.Context(), id, req)
+	out, err := h.widgets.Save(auditCtx(c), id, req)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -315,7 +315,7 @@ func (h *ScreenHandler) CreateWidget(c *gin.Context) {
 		screenBindFail(c, err)
 		return
 	}
-	out, err := h.widgets.Create(c.Request.Context(), id, in)
+	out, err := h.widgets.Create(auditCtx(c), id, in)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -338,7 +338,7 @@ func (h *ScreenHandler) UpdateWidget(c *gin.Context) {
 		screenBindFail(c, err)
 		return
 	}
-	out, err := h.widgets.Update(c.Request.Context(), id, widgetID, in)
+	out, err := h.widgets.Update(auditCtx(c), id, widgetID, in)
 	if err != nil {
 		response.FailErr(c, err)
 		return
@@ -356,7 +356,7 @@ func (h *ScreenHandler) DeleteWidget(c *gin.Context) {
 	if !ok {
 		return
 	}
-	if err := h.widgets.Delete(c.Request.Context(), id, widgetID); err != nil {
+	if err := h.widgets.Delete(auditCtx(c), id, widgetID); err != nil {
 		response.FailErr(c, err)
 		return
 	}

@@ -54,10 +54,20 @@ func TestScreenImportCopyWithScriptWarnsAndAudits(t *testing.T) {
 	if len(dup.Warnings) != 1 || !strings.Contains(dup.Warnings[0], "2 处") {
 		t.Fatalf("复制 warnings 不对: %v", dup.Warnings)
 	}
-	if len(audit.entries) != 1 || !strings.Contains(audit.entries[0], "alice|screen.copyWithScript|") {
+	// P2-4 后另有 screen.create/copy 业务审计，脚本审计按动作筛。
+	scriptAudits := func() []string {
+		var out []string
+		for _, e := range audit.entries {
+			if strings.Contains(e, "WithScript|") {
+				out = append(out, e)
+			}
+		}
+		return out
+	}
+	if got := scriptAudits(); len(got) != 1 || !strings.Contains(got[0], "alice|screen.copyWithScript|") {
 		t.Fatalf("复制审计不对: %v", audit.entries)
 	}
-	if strings.Contains(audit.entries[0], "ctx.toast") {
+	if strings.Contains(scriptAudits()[0], "ctx.toast") {
 		t.Fatalf("审计不得记脚本原文: %s", audit.entries[0])
 	}
 
@@ -73,7 +83,7 @@ func TestScreenImportCopyWithScriptWarnsAndAudits(t *testing.T) {
 	if len(imported.Warnings) != 1 || !strings.Contains(imported.Warnings[0], "2 处") {
 		t.Fatalf("导入 warnings 不对: %v", imported.Warnings)
 	}
-	if len(audit.entries) != 2 || !strings.Contains(audit.entries[1], "bob|screen.importWithScript|") {
+	if got := scriptAudits(); len(got) != 2 || !strings.Contains(got[1], "bob|screen.importWithScript|") {
 		t.Fatalf("导入审计不对: %v", audit.entries)
 	}
 
@@ -89,7 +99,7 @@ func TestScreenImportCopyWithScriptWarnsAndAudits(t *testing.T) {
 	if len(dupPlain.Warnings) != 0 {
 		t.Fatalf("无脚本复制不应警告: %v", dupPlain.Warnings)
 	}
-	if len(audit.entries) != 2 {
+	if len(scriptAudits()) != 2 {
 		t.Fatalf("无脚本复制不应落脚本审计: %v", audit.entries)
 	}
 }

@@ -76,11 +76,16 @@ type DatasetService struct {
 	dsSvc     *DataSourceService
 	query     *QueryService
 	scriptEng *script.Engine
+	audit     AuditLogger
 }
 
 func NewDatasetService(repo *repository.DatasetRepo, dsRepo *repository.DataSourceRepo,
-	dsSvc *DataSourceService, query *QueryService, scriptEng *script.Engine) *DatasetService {
-	return &DatasetService{repo: repo, dsRepo: dsRepo, dsSvc: dsSvc, query: query, scriptEng: scriptEng}
+	dsSvc *DataSourceService, query *QueryService, scriptEng *script.Engine, audit ...AuditLogger) *DatasetService {
+	s := &DatasetService{repo: repo, dsRepo: dsRepo, dsSvc: dsSvc, query: query, scriptEng: scriptEng}
+	if len(audit) > 0 {
+		s.audit = audit[0]
+	}
+	return s
 }
 
 // checkDatasetFeature 按数据源类型执行功能键判定：script 数据集需 script_engine、
@@ -131,6 +136,7 @@ func (s *DatasetService) Create(ctx context.Context, uid uint, req DatasetReq) (
 			return nil, dbErr(err)
 		}
 	}
+	auditWrite(ctx, s.audit, ActDatasetCreate, "创建数据集 id=%d name=%s datasourceId=%d", d.ID, d.Name, d.DataSourceID)
 	return s.Get(ctx, d.ID)
 }
 
@@ -171,6 +177,7 @@ func (s *DatasetService) Update(ctx context.Context, id uint, req DatasetReq) (*
 	if err := s.repo.Update(ctx, &d); err != nil {
 		return nil, dbErr(err)
 	}
+	auditWrite(ctx, s.audit, ActDatasetUpdate, "更新数据集 id=%d name=%s", id, req.Name)
 	return s.Get(ctx, id)
 }
 
@@ -252,6 +259,7 @@ func (s *DatasetService) Delete(ctx context.Context, id uint) error {
 	if err := s.repo.Delete(ctx, id); err != nil {
 		return dbErr(err)
 	}
+	auditWrite(ctx, s.audit, ActDatasetDelete, "删除数据集 id=%d", id)
 	return nil
 }
 

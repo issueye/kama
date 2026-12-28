@@ -18,6 +18,7 @@ import (
 	transporthttp "bi/internal/transport/http"
 
 	"kama/backend/pkg/adminserver"
+	adminaudit "kama/backend/pkg/adminserver/builtin/audit"
 	"kama/backend/pkg/adminserver/dashboard"
 	"kama/backend/pkg/cryptox"
 )
@@ -51,11 +52,12 @@ func (m *dataModule) RegisterDI(i *do.Injector, db *gorm.DB) error {
 	do.Provide(i, func(*do.Injector) (*repository.DatasetRepo, error) { return m.datasets, nil })
 
 	do.Provide(i, func(inj *do.Injector) (*service.DataSourceService, error) {
+		auditRepo, _ := do.Invoke[*adminaudit.Repository](inj)
 		return service.NewDataSourceService(
 			m.datasources,
 			do.MustInvoke[*cryptox.Aead](inj),
 			do.MustInvoke[*driver.Manager](inj),
-			cfg,
+			cfg, auditRepo,
 		), nil
 	})
 	do.Provide(i, func(inj *do.Injector) (*service.QueryService, error) {
@@ -69,12 +71,14 @@ func (m *dataModule) RegisterDI(i *do.Injector, db *gorm.DB) error {
 		), nil
 	})
 	do.Provide(i, func(inj *do.Injector) (*service.DatasetService, error) {
+		auditRepo, _ := do.Invoke[*adminaudit.Repository](inj)
 		return service.NewDatasetService(
 			m.datasets,
 			m.datasources,
 			do.MustInvoke[*service.DataSourceService](inj),
 			do.MustInvoke[*service.QueryService](inj),
 			do.MustInvoke[*script.Engine](inj),
+			auditRepo,
 		), nil
 	})
 
