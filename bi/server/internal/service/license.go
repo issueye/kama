@@ -62,7 +62,10 @@ type LicenseService struct {
 	pubKey   string // 内嵌默认公钥（base64），来自配置
 	system   string // 本系统标识（来自 license-registry.json）；空 = 未加载注册文件，跳过 system 匹配
 	audit    AuditLogger
-	registry *quota.Registry // 配额预设来源（影子合并用）；nil = 注册文件未加载
+	registry *quota.Registry // 配额预设来源（版本预设合并用）；nil = 注册文件未加载
+	// quotaShadow=true 时回滚到旧行为（载荷配额原样、缺失键不限、只记影子差异日志）；
+	// 默认 false = 强制合并。开关来自 license.quotaShadow，存量撞限应急回滚用。
+	quotaShadow bool
 
 	mu           sync.Mutex
 	cached       *LicenseStatus
@@ -70,8 +73,8 @@ type LicenseService struct {
 	shadowLogged string // 上次影子日志签名（licenseId+diff），去重防刷屏
 }
 
-func NewLicenseService(settings SettingStore, pubKey, system string, audit AuditLogger, registry *quota.Registry) *LicenseService {
-	return &LicenseService{settings: settings, pubKey: pubKey, system: system, audit: audit, registry: registry}
+func NewLicenseService(settings SettingStore, pubKey, system string, audit AuditLogger, registry *quota.Registry, quotaShadow bool) *LicenseService {
+	return &LicenseService{settings: settings, pubKey: pubKey, system: system, audit: audit, registry: registry, quotaShadow: quotaShadow}
 }
 
 // GetStatus 返回当前授权状态（优先从缓存读取，60s 过期）。
@@ -161,8 +164,21 @@ func (s *LicenseService) buildStatus(ctx context.Context) (*LicenseStatus, error
 	st.Licensee = payload.Licensee
 	st.IssuedAt = &payload.IssuedAt
 	st.ExpiresAt = payload.ExpiresAt
-	st.Quotas = payload.Quotas
-	s.logQuotaShadowDiff(payload)
+	if s.quotaShadow {
+		// 影子模式（回滚开关开启）：旧行为，载荷原样、缺失键不限，只记合并差异。
+		st.Quotas = payload.Quotas
+		s.logQuotaShadowDiff(payload)
+	} else {
+		// 强制合并（默认）：载荷 quotas 为覆盖值，缺失键跟随注册文件版本预设。
+		merged, err := mergeQuotas(payload, s.registry)
+		if err != nil {
+			st.Valid = false
+			st.Message = "授权配额无法生效：" + err.Error()
+			st.Fingerprint = machineFingerprint()
+			return st, nil
+		}
+		st.Quotas = merged
+	}
 	st.Features = payload.Features
 	st.Fingerprint = machineFingerprint()
 
@@ -206,6 +222,14 @@ func (s *LicenseService) Import(ctx context.Context, token, operator, ip string)
 	// 检查过期
 	if payload.ExpiresAt != nil && payload.ExpiresAt.Before(time.Now()) {
 		return nil, errcode.New(errcode.B0100, errcode.WithMsg("授权文件已过期，无法导入"))
+	}
+
+	// 强制合并模式下导入前预检：未知版本/非法配额值在导入时就拒绝，
+	// 不让「导入成功但授权不可用」的授权落库。
+	if !s.quotaShadow {
+		if _, err := mergeQuotas(payload, s.registry); err != nil {
+			return nil, errcode.New(errcode.B0100, errcode.WithMsg("授权配额无法生效："+err.Error()))
+		}
 	}
 
 	// 写入 DB
@@ -291,7 +315,9 @@ func (s *LicenseService) MachineFingerprint() string {
 
 // CheckQuota 检查指定配额键是否已达上限。
 // key 为配额键名（如 "screen"、"template"），current 为当前已使用数量。
-// 配额 -1 表示无限，不限制；未覆盖的配额键也不限制。
+// 配额 -1 表示无限。强制合并模式下生效配额恒覆盖注册表全部键，
+// 键缺失只可能是未登记的键或注册表异常，按 fail-closed 拒绝；
+// 影子模式（quotaShadow）保留旧行为：未覆盖的键不限制。
 func (s *LicenseService) CheckQuota(ctx context.Context, key string, current int64) error {
 	status, err := s.GetStatus(ctx)
 	if err != nil {
@@ -302,15 +328,55 @@ func (s *LicenseService) CheckQuota(ctx context.Context, key string, current int
 	}
 	limit, ok := status.Quotas[key]
 	if !ok {
-		return nil // 未覆盖的配额键不限制
+		if s.quotaShadow {
+			return nil // 影子模式旧行为：未覆盖的配额键不限制
+		}
+		return errcode.New(errcode.B0100, errcode.WithMsg("配额键未在授权注册表中登记："+key))
 	}
 	if limit == -1 {
 		return nil // -1 表示无限
 	}
-	if int64(limit) > 0 && current >= int64(limit) {
+	if limit <= 0 {
+		// 0 与小于 -1 在签发/验签侧均非法；走到这里说明配额状态异常，拒绝而非放行。
+		return errcode.New(errcode.B0100, errcode.WithMsg(fmt.Sprintf("授权配额 %s 取值非法：%d", key, limit)))
+	}
+	if current >= int64(limit) {
 		return errcode.New(bizcode.B0540, errcode.WithMsg(fmt.Sprintf("超出授权配额限制：%s 上限为 %d，当前 %d", key, limit, current)))
 	}
 	return nil
+}
+
+// mergeQuotas 按签发语义计算生效配额：以注册文件版本预设为底，
+// 载荷 quotas 逐键覆盖；缺失键跟随预设（而非不限），-1 为无限。
+// 注册表缺失、版本未知、配额值非法（0 或小于 -1，与签发端一致）返回 error，
+// 调用方据此把授权置为不可用（fail-closed），绝不退化为不限。
+// 载荷中的未知配额键不授予任何额度，直接丢弃（签发端本就拒绝未知键，
+// 出现只可能是注册表版本漂移；影子差异日志会记录该键）。
+func mergeQuotas(payload *license.Payload, registry *quota.Registry) (map[string]int, error) {
+	if payload == nil {
+		return nil, fmt.Errorf("授权载荷为空")
+	}
+	if registry == nil {
+		return nil, fmt.Errorf("配额注册表未加载，无法合并版本预设")
+	}
+	edition, ok := registry.Edition(payload.Edition)
+	if !ok {
+		return nil, fmt.Errorf("授权版本 %q 不在注册文件中", payload.Edition)
+	}
+	merged := make(map[string]int, len(edition.Quotas))
+	for key, preset := range edition.Quotas {
+		merged[key] = preset
+	}
+	for key, value := range payload.Quotas {
+		if _, known := registry.QuotaDefs[key]; !known {
+			continue
+		}
+		if value == 0 || value < -1 {
+			return nil, fmt.Errorf("配额 %q 取值非法（须为正数或 -1 无限）", key)
+		}
+		merged[key] = value
+	}
+	return merged, nil
 }
 
 // machineFingerprint 生成机器指纹：对 MAC 地址 + 主机名做 SHA-256，取前 16 字节。
@@ -341,9 +407,9 @@ func shortFingerprint(pub []byte) string {
 	return hex.EncodeToString(sum[:8])
 }
 
-// quotaShadowDiff 计算「按签发语义合并版本预设」与当前生效配额（载荷原样、缺键=不限）
+// quotaShadowDiff 计算「按签发语义合并版本预设」与影子模式生效配额（载荷原样、缺键=不限）
 // 的差异：预设补齐键（当前不限→合并后有限）、未知配额键、未知版本。无差异返回 nil。
-// 纯函数，供影子日志与单测共用；P1-1 切强制时合并结果即生效配额。
+// 纯函数，供影子日志与单测共用；强制模式的生效配额由 mergeQuotas 计算。
 func quotaShadowDiff(payload *license.Payload, registry *quota.Registry) map[string]string {
 	if payload == nil || registry == nil {
 		return nil

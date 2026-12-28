@@ -70,11 +70,12 @@ func (m *platformModule) RegisterDI(i *do.Injector, db *gorm.DB) error {
 	})
 
 	// 注册文件（license-registry.json）：配额门禁与授权服务共享。
-	// 解析失败降级为 nil —— 服务照常启动，只是不启用配额限制。
+	// 解析失败降级为 nil —— 服务照常启动；强制合并模式下授权将不可用（fail-closed），
+	// 影子模式下不启用配额限制。内嵌文件解析失败属构建期缺陷，应立即修复而非长期降级。
 	do.Provide(i, func(*do.Injector) (*quota.Registry, error) {
 		reg, err := quota.ParseRegistry(static.RegistryJSON())
 		if err != nil {
-			logx.L().Warn("license-registry.json 解析失败，配额门禁降级为不限制模式", "error", err)
+			logx.L().Warn("license-registry.json 解析失败，配额预设无法合并", "error", err)
 			return nil, nil
 		}
 		return reg, nil
@@ -110,6 +111,7 @@ func (m *platformModule) RegisterDI(i *do.Injector, db *gorm.DB) error {
 			system,
 			auditRepo,
 			reg,
+			cfg.License.QuotaShadow,
 		), nil
 	})
 	do.Provide(i, func(inj *do.Injector) (*service.PlatformSettings, error) {

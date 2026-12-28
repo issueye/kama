@@ -56,6 +56,10 @@ type MapCfg struct {
 // LicenseCfg 授权验签：公钥为空时只认数据库里 `license.publicKey` 的值。
 type LicenseCfg struct {
 	PublicKey string `yaml:"publicKey"`
+	// QuotaShadow 配额预设合并的回滚开关：默认 false = 强制合并（载荷 quotas 为覆盖值、
+	// 缺失键跟随版本预设）；true = 影子模式（旧行为：载荷原样、缺失键不限，只记差异日志）。
+	// 存量授权切强制后撞限时置 true 回滚，不回退代码（DEV-PLAN §5.3）。
+	QuotaShadow bool `yaml:"quotaShadow" env:"LICENSE_QUOTA_SHADOW"`
 }
 
 // ResourceCfg 资源文件（缩略图、图片、视频）落盘与大小上限。

@@ -50,6 +50,9 @@ map:
     tiandituToken: 8a1e2f759600e236a2222272e023b477
 license:
     publicKey: ""
+    # 配额预设合并强制开关：false（默认）= 载荷配额为覆盖值、缺失键跟随版本预设；
+    # true = 回滚到影子模式（缺失键不限、只记差异日志），存量撞限应急用，勿长期开启。
+    quotaShadow: false
 resource:
     dir: data/uploads/asset
     maxImageMB: 10

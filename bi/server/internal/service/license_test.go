@@ -54,7 +54,7 @@ func newLicenseFixture(t *testing.T) *licenseFixture {
 		t.Fatalf("生成密钥失败: %v", err)
 	}
 	store := newFakeStore()
-	svc := NewLicenseService(store, base64.StdEncoding.EncodeToString(pub), "bi", nil, shadowRegistry())
+	svc := NewLicenseService(store, base64.StdEncoding.EncodeToString(pub), "bi", nil, shadowRegistry(), false)
 	return &licenseFixture{svc: svc, store: store, priv: priv, pub: pub}
 }
 
@@ -194,9 +194,16 @@ func TestLicenseServiceCheckQuota(t *testing.T) {
 	if err := f.svc.CheckQuota(ctx, "member", 100000); err != nil {
 		t.Errorf("-1 无限应放行: %v", err)
 	}
-	// 现状基线：缺键放行（P1-1 合并预设后此断言须改）。
-	if err := f.svc.CheckQuota(ctx, "dataset", 100000); err != nil {
-		t.Errorf("缺键现状为放行: %v", err)
+	// 缺失键跟随版本预设（professional dataset=50），不再是不限。
+	if err := f.svc.CheckQuota(ctx, "dataset", 49); err != nil {
+		t.Errorf("缺失键预设内应放行: %v", err)
+	}
+	if err := f.svc.CheckQuota(ctx, "dataset", 50); err == nil || !strings.Contains(err.Error(), "B0540") {
+		t.Errorf("缺失键达预设上限应 B0540，实际 %v", err)
+	}
+	// 未登记的配额键 fail-closed。
+	if err := f.svc.CheckQuota(ctx, "bogus", 0); err == nil {
+		t.Errorf("未登记配额键应拒绝")
 	}
 }
 
