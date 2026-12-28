@@ -25,7 +25,7 @@ func setupScreen(t *testing.T) (context.Context, *service.ScreenService, *servic
 	db := testutil.OpenSQLite(t)
 	screenRepo := repository.NewScreenRepo(db)
 	widgetRepo := repository.NewWidgetRepo(db)
-	return context.Background(), service.NewScreenService(screenRepo, widgetRepo, repository.NewUserLookup(db)),
+	return context.Background(), service.NewScreenService(screenRepo, widgetRepo, repository.NewUserLookup(db), nil),
 		service.NewWidgetService(screenRepo, widgetRepo), db
 }
 
@@ -341,7 +341,8 @@ func TestScreenCopyCarriesWidgetsAndResetsState(t *testing.T) {
 	if _, err := saveNOK(t, ctx, wsvc, created.ID, 4); err != nil {
 		t.Fatalf("保存组件失败: %v", err)
 	}
-	if _, err := svc.Publish(ctx, created.ID); err != nil {
+	srcPub, err := svc.Publish(ctx, created.ID)
+	if err != nil {
 		t.Fatalf("发布失败: %v", err)
 	}
 	src, err := svc.Get(ctx, created.ID)
@@ -362,18 +363,18 @@ func TestScreenCopyCarriesWidgetsAndResetsState(t *testing.T) {
 	if dup.Status != entity.ScreenDraft || dup.PublishAt != nil {
 		t.Errorf("副本状态 = %+v，期望 draft 且不继承 publishAt", dup.ScreenItem)
 	}
-	if src.PublishToken == "" {
+	if srcPub.PublishToken == "" || !src.HasPublishToken {
 		t.Fatalf("源屏发布后应有投放令牌")
 	}
-	if dup.PublishToken != "" {
-		t.Errorf("副本不应继承投放令牌，实际 %q", dup.PublishToken)
+	if dup.HasPublishToken {
+		t.Errorf("副本不应继承投放令牌")
 	}
 	dupPub, err := svc.Publish(ctx, dup.ID)
 	if err != nil {
 		t.Fatalf("发布副本失败: %v", err)
 	}
-	if dupPub.PublishToken == "" || dupPub.PublishToken == src.PublishToken {
-		t.Errorf("副本发布应铸新令牌，实际 %q（源 %q）", dupPub.PublishToken, src.PublishToken)
+	if dupPub.PublishToken == "" || dupPub.PublishToken == srcPub.PublishToken {
+		t.Errorf("副本发布应铸新令牌，实际 %q（源 %q）", dupPub.PublishToken, srcPub.PublishToken)
 	}
 	if dup.WidgetCount != 4 || len(dup.Widgets) != 4 {
 		t.Fatalf("副本组件数 = %d/%d，期望 4", dup.WidgetCount, len(dup.Widgets))

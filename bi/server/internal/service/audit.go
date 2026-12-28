@@ -7,6 +7,10 @@ import adminsvc "kama/backend/pkg/adminserver/service"
 const (
 	ActLicenseImport    = adminsvc.ActLicenseImport
 	ActLicensePublicKey = adminsvc.ActLicensePublicKey
+	// 投放令牌生命周期（P1-5）：BI 域自有动作，字符串在此登记，
+	// 前端中文名同步 admin-web AUDIT_LABEL 与 bi i18n auditAction。
+	ActScreenPublishTokenReset  = "screen.publishTokenReset"
+	ActScreenPublishTokenRevoke = "screen.publishTokenRevoke"
 )
 
 // AuditLogger 是框架审计记录器窄接口（*builtin/audit.Repository 实现，受 audit_enabled 门控）。

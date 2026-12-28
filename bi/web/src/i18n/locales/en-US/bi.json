@@ -68,7 +68,9 @@
       "publish": "Publish",
       "offline": "Take offline",
       "backToDraft": "Back to draft",
-      "saveAsTemplate": "Save as template"
+      "saveAsTemplate": "Save as template",
+      "resetToken": "Reset publish token",
+      "revokeToken": "Revoke publish token"
     },
     "saveAsTemplateTitle": "Save as template · {{name}}",
     "saveAsTemplateBtn": "Save as template",
@@ -105,8 +107,19 @@
       "thumbSize": "Image cannot exceed 5MB",
       "tplNameRequired": "Please enter the template name",
       "saveTemplate": "Failed to save as template",
-      "publishTokenMissing": "This screen is not published yet. Publish it before copying the delivery link"
-    }
+      "publishTokenMissing": "This screen is not published yet. Publish it before copying the delivery link",
+      "publishTokenRevoked": "Publish token was revoked; reset it first"
+    },
+    "confirmResetToken": {
+      "title": "Reset publish token for \"{{name}}\"",
+      "content": "The old publish link stops working immediately; distributed screens/links need the new link, which will be copied to the clipboard."
+    },
+    "confirmRevokeToken": {
+      "title": "Revoke publish token for \"{{name}}\"",
+      "content": "The publish link stops working immediately and cannot be restored; reset the token to publish again."
+    },
+    "tokenReset": "Publish token reset; new link copied to clipboard",
+    "tokenRevoked": "Publish token revoked; old link no longer works"
   },
   "datasource": {
     "title": "Data Source Management",

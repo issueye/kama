@@ -19,7 +19,7 @@ func setupTemplate(t *testing.T) (context.Context, *service.TemplateService, *se
 	widgetRepo := repository.NewWidgetRepo(db)
 	return context.Background(),
 		service.NewTemplateService(tplRepo, screenRepo, widgetRepo),
-		service.NewScreenService(screenRepo, widgetRepo, repository.NewUserLookup(db)),
+		service.NewScreenService(screenRepo, widgetRepo, repository.NewUserLookup(db), nil),
 		service.NewWidgetService(screenRepo, widgetRepo)
 }
 

@@ -545,6 +545,8 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
 | 105 | GET | `/api/composites/categories` | `bi:composite:list` | 组合类别下拉：`{ "categories": string[] }` |
 | 106 | POST | `/api/datasets/test-script` | `bi:dataset:preview` | 脚本数据集在线调试（见 §3.6） |
 | 107 | POST | `/api/datasets/{id}/execute` | `bi:dataset:query` | 动态数据集执行（供大屏与外部 HTTP 调用，见 §3.6） |
+| 108 | POST | `/api/screens/{id}/publish-token/reset` | `bi:screen:publish` | 重置投放令牌：旧令牌立即失效，响应返回新令牌一次（见 §3.7） |
+| 109 | POST | `/api/screens/{id}/publish-token/revoke` | `bi:screen:publish` | 撤销投放令牌：清空令牌，旧链接立即 403（见 §3.7） |
 
 > **框架域接口不在本表**：工作台（§3.20）、审计（§3.21）、授权管理与授权门禁（§3.22）、
 > 认证 / 初始化向导 / 特性开关（§2）、用户 / 角色 / 权限（§3.2~§3.4）、系统设置（§3.10）
@@ -873,10 +875,10 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
 
 **投放令牌（`publishToken`）规则**（§3.19 的免登录通道凭据）：
 
-- 生成时机：当且仅当**状态为 `published` 且 `publishToken` 为空**时生成一次（`crypto/rand` 24 字节 → 48 位小写十六进制，192 bit 熵）；令牌非空时任何操作都**不重置**，所以对已发布大屏重复提交 `published` 是幂等操作、已分发的链接长期稳定；该判定同时给「升级前已发布、令牌为空」的存量大屏留了补发路径——重新提交一次 `published` 即可拿到令牌。演示大屏的令牌也由种子数据现场随机铸造，仓库里不存在任何写死的投放令牌；
-- 失效口径：令牌**恒定不变**，访问控制由状态机承担——大屏被置为 `offline` 或 `draft` 后，§3.19 全部投放端点立即返回 `B0521`（投放链接不可访问）；
-- 可见范围：`publishToken` 只出现在 `GET /api/screens/{id}` 详情与 `PUT /api/screens/{id}/status` 响应中，**列表项不回明文令牌**（前端拼投放链接时按需取详情）；复制大屏清令牌，副本发布时铸新令牌，与源屏不共享。它只对已持有 `bi:screen:list` / `bi:screen:view` 的账号可见，与「用自己账号打开投放页」等价，不额外扩大数据面；**前端复制投放链接时必须拼接该令牌**：`${origin}/screen/{codeOrId}/view?token={publishToken}`；
-- 令牌轮换（重新生成并让旧链接立即失效）不在本期范围，需要时由「下线 → 重新发布」以外的新接口单独承载。
+- 生成时机：当且仅当**状态为 `published` 且 `publishToken` 为空**时生成一次（`crypto/rand` 24 字节 → 48 位小写十六进制，192 bit 熵）；令牌非空时发布操作**不重置**，所以对已发布大屏重复提交 `published` 是幂等操作（不刷新 `publishAt`）、已分发的链接长期稳定；该判定同时给「升级前已发布、令牌为空」的存量大屏留了补发路径——重新提交一次 `published` 即可拿到令牌。演示大屏的令牌也由种子数据现场随机铸造，仓库里不存在任何写死的投放令牌；
+- 生命周期（决策 D4：永不过期，但可重置/撤销，不设过期字段）：令牌不自动过期；泄漏处置走重置/撤销（下条），状态机另行承担访问控制——大屏被置为 `offline` 或 `draft` 后，§3.19 全部投放端点立即返回 `B0521`（投放链接不可访问），重新发布后原令牌恢复可用（未重置/撤销时）；
+- 重置/撤销（#108/#109，权限码 `bi:screen:publish`，与发布同权，均落审计 `screen.publishTokenReset` / `screen.publishTokenRevoke`，审计详情不含令牌明文）：`POST /api/screens/{id}/publish-token/reset` 无请求体，铸新令牌覆盖旧令牌（任意状态可重置），旧链接立即 `403 B0541`，响应 `{ "status", "previewPath", "publishToken" }` 返回新令牌一次；`POST /api/screens/{id}/publish-token/revoke` 无请求体，清空令牌，旧链接立即 `403 B0541`，响应同形且 `publishToken` 为空串；撤销后投放链接不可恢复，须重置令牌（或下线后重新发布铸新令牌）。大屏不存在 → `B0520`；无权限码 → 403。令牌校验走常量时间比较；
+- 可见范围：明文 `publishToken` **只出现在发布动作响应**（`PUT /api/screens/{id}/status` 置 `published`，含对已发布大屏的幂等重复提交）与重置响应中，**列表项与详情均不回明文令牌**，只回布尔 `hasPublishToken`（是否持有令牌，供前端判断链接可用性/撤销状态）；复制大屏清令牌，副本发布时铸新令牌，与源屏不共享。前端拼投放链接须经发布动作取得令牌后拼接（`${origin}/screen/{codeOrId}/view?token=` + 令牌）；依赖列表/详情接口取令牌的外部脚本须改走发布/重置响应。
 
 `GET /api/screens` 列表项不含 `widgets`，额外含 `widgetCount`。
 
@@ -1321,7 +1323,8 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
   （`/api/map/tianditu/config`、`/api/map/geojson/{adcode}`）**免登录鉴权**，投放页直接复用——
   但它们**不在 License 白名单内**，未授权环境下会被授权门禁以 `B0520` 拦截（见 §3.22.3）；
 - License 门禁白名单必须包含 `/api/publish/`，否则未授权环境（`B0520`）连投放页都打不开；
-- 令牌以 URL query 形态分发，属「可分享凭据」：请勿在公开渠道泄漏；轮换能力不在本期（见 §3.7 说明）。
+- 令牌以 URL query 形态分发，属「可分享凭据」：请勿在公开渠道泄漏；泄漏后经重置/撤销端点
+  （#108/#109）立即失效旧链接（见 §3.7）；令牌永不过期（决策 D4），靠定期盘点已发布大屏清单治理。
 
 ---
 
@@ -1393,7 +1396,8 @@ License/配额边界：SSO 不绕过授权门禁；无 License 时仍只允许 �
 `role.create` / `role.update` / `role.delete` / `role.grant`、
 `permission.create` / `permission.update` / `permission.delete`。
 
-> ⚠ **已知缺口**：除授权导入/换钥（`license.import` / `license.publicKeyUpdate`，详情含 licenseId/版本/配额/到期/指纹摘要，不含原文）外，
+> ⚠ **已知缺口**：除授权导入/换钥（`license.import` / `license.publicKeyUpdate`，详情含 licenseId/版本/配额/到期/指纹摘要，不含原文）
+> 与投放令牌重置/撤销（`screen.publishTokenReset` / `screen.publishTokenRevoke`，详情含大屏 id/名称/code，不含令牌明文）外，
 > BI 其余业务域（数据源 / 数据集 / 大屏 / 模板 / 组合 / 资源 / 公告 / 部门 / 字典）的写操作**当前不落审计**。
 > 前端动作中文名映射在 `bi/web/src/i18n/locales/*/dashboard.json` 的 `auditAction.*`
 > （未收录的 `action` 直接显示原串）。
@@ -1753,7 +1757,7 @@ setCollapseStorageKey('bi.sidebar.collapsed');
 | 权限树 | 与 §1.4 完全一致（框架域 25 条 + BI 域 62 条）；框架种子先写、BI 种子补齐，授权是**纯追加**（不删除既有关联，管理员手工加过的授权不会被重启抹掉） |
 | 示例数据源 | 2 个：① "本地演示库"，`type=sqlite`，`filePath=data/demo.db`（启动时若文件不存在则自动建表 `sales` / `city_points` 并写入两年示例数据）；② "内置脚本引擎"，`type=script`（系统内置 JS 引擎，**仅种子写入、不开放给 §3.5 的创建/修改接口**） |
 | 示例数据集 | 5 个：挂在"本地演示库"上的 "月度销售额"（参数 `year`）、"区域销售排名"、"品类占比"、"全国城市网点分布"；挂在"内置脚本引擎"上的 "实时动态Mock指标(脚本)"（参数 `base`） |
-| 示例大屏 | "销售数据总览（演示）"，`code=demo-overview`，`published`；含 8 个组件，全部为 §5.2 的 **static 载荷**（不引用数据集，保证零外部依赖开箱渲染）；投放令牌由种子用 `crypto/rand` **现场铸造**，仓库中不存在写死令牌（需要链接时读 `GET /api/screens/{id}` 详情的 `publishToken`） |
+| 示例大屏 | "销售数据总览（演示）"，`code=demo-overview`，`published`；含 8 个组件，全部为 §5.2 的 **static 载荷**（不引用数据集，保证零外部依赖开箱渲染）；投放令牌由种子用 `crypto/rand` **现场铸造**，仓库中不存在写死令牌（需要链接时经发布动作（`PUT /api/screens/{id}/status` 置 `published`）或重置端点取得令牌，列表/详情不回明文） |
 | 示例模板 | "深色销售驾驶舱" / "深色运营监控" / "浅色简约看板"（3 套内置设计模板，1920×1080，静态数据开箱即用） |
 | 内置字典 | `sys_gender`（男/女/未知）、`sys_yes_no`（是/否）、`bi_screen_theme`（深色/浅色） |
 | 部门 | `总公司`（根）→ `技术部` / `运营部`；种子账号归属：admin→总公司、dev→技术部、viewer→运营部（仅在 `dept_id=0` 时补写，不覆盖后续人工调整） |

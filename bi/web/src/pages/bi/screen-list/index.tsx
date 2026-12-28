@@ -11,9 +11,10 @@ import {
   createScreen,
   deleteScreen,
   exportScreen,
-  getScreen,
   importScreen,
   listScreens,
+  resetPublishToken,
+  revokePublishToken,
   updateScreen,
   updateScreenStatus,
   uploadScreenThumb,
@@ -429,23 +430,28 @@ export default function ScreenListPage() {
   };
 
   /**
-   * 投放链接（DOC-04 §3.7 令牌规则 / §3.19）：必须拼接 publishToken，
-   * 未持有令牌（尚未发布过）时返回 null，避免生成打不开的坏链接。
+   * 投放链接（DOC-04 §3.7 令牌规则 / §3.19）：列表/详情不回明文令牌，
+   * 明文仅发布动作响应返回一次——对已发布大屏幂等重复提交 published 取令牌
+   * （不刷新 publishAt、不更换令牌）。令牌已撤销（hasPublishToken=false）时
+   * 不触发发布补发，提示先重置，避免撤销被点击投放悄悄撤销。
    */
   const viewPath = async (row: ScreenListItem): Promise<string | null> => {
-    // 列表不回明文令牌，点击时按需取详情。
-    const detail = await getScreen(row.id).catch(() => null);
-    if (!detail?.publishToken) return null;
-    return `/screen/${row.code || row.id}/view?token=${encodeURIComponent(detail.publishToken)}`;
+    if (!row.hasPublishToken) {
+      toast.error(t('screenList.error.publishTokenRevoked'));
+      return null;
+    }
+    const resp = await updateScreenStatus(row.id, { status: 'published' }).catch(() => null);
+    if (!resp?.publishToken) {
+      toast.error(t('screenList.error.publishTokenMissing'));
+      return null;
+    }
+    return `/screen/${row.code || row.id}/view?token=${resp.publishToken}`;
   };
 
   /** 「投放」按钮：新标签打开投放链接，缺令牌按「请先发布」提示 */
   const openDeliver = (row: ScreenListItem): void => {
     void viewPath(row).then((path) => {
-      if (!path) {
-        toast.error(t('screenList.error.publishTokenMissing'));
-        return;
-      }
+      if (!path) return;
       window.open(path, '_blank');
     });
   };
@@ -453,15 +459,53 @@ export default function ScreenListPage() {
   /** 「复制投放链接」：与「投放」共用同一链接生成函数 */
   const copyViewUrl = (row: ScreenListItem): void => {
     void viewPath(row).then((path) => {
-      if (!path) {
-        toast.error(t('screenList.error.publishTokenMissing'));
-        return;
-      }
+      if (!path) return;
       void navigator.clipboard.writeText(`${window.location.origin}${path}`).then(
         () => toast.success(t('screenList.linkCopied')),
         () => toast.error(t('screenList.error.copyLink')),
       );
     });
+  };
+
+  /** 重置投放令牌（#108）：二次确认后铸新令牌，旧链接立即失效，新链接复制到剪贴板 */
+  const resetToken = async (row: ScreenListItem): Promise<void> => {
+    const ok = await confirm({
+      title: t('screenList.confirmResetToken.title', { name: row.name }),
+      content: t('screenList.confirmResetToken.content'),
+      okText: t('screenList.actions.resetToken'),
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      const resp = await resetPublishToken(row.id);
+      if (resp.publishToken) {
+        await navigator.clipboard.writeText(
+          `${window.location.origin}/screen/${row.code || row.id}/view?token=${resp.publishToken}`,
+        ).catch(() => undefined);
+      }
+      toast.success(t('screenList.tokenReset'));
+      void run(query).catch(() => undefined);
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : t('screenList.error.operation'));
+    }
+  };
+
+  /** 撤销投放令牌（#109）：二次确认后清空令牌，旧链接立即失效 */
+  const revokeToken = async (row: ScreenListItem): Promise<void> => {
+    const ok = await confirm({
+      title: t('screenList.confirmRevokeToken.title', { name: row.name }),
+      content: t('screenList.confirmRevokeToken.content'),
+      okText: t('screenList.actions.revokeToken'),
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await revokePublishToken(row.id);
+      toast.success(t('screenList.tokenRevoked'));
+      void run(query).catch(() => undefined);
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : t('screenList.error.operation'));
+    }
   };
 
   const rowActions = (row: ScreenListItem): Array<{ key: string; node: ReactNode }> => {
@@ -476,7 +520,7 @@ export default function ScreenListPage() {
         ),
       });
     }
-    if (row.status === 'published' && perm.has(PERM.SCREEN_VIEW)) {
+    if (row.status === 'published' && perm.has(PERM.SCREEN_PUBLISH)) {
       actions.push({
         key: 'view',
         node: (
@@ -494,7 +538,7 @@ export default function ScreenListPage() {
     if (perm.has(PERM.SCREEN_UPDATE)) {
       items.push({ key: 'edit', label: t('actions.edit', { ns: 'common' }), onSelect: () => openEdit(row) });
     }
-    if (row.status === 'published' && perm.has(PERM.SCREEN_VIEW)) {
+    if (row.status === 'published' && perm.has(PERM.SCREEN_PUBLISH)) {
       items.push({ key: 'copyUrl', label: t('screenList.actions.copyLink'), onSelect: () => copyViewUrl(row) });
     }
     if (perm.has(PERM.SCREEN_PUBLISH)) {
@@ -507,6 +551,14 @@ export default function ScreenListPage() {
       if (row.status === 'offline') {
         items.push({ key: 'draft', label: t('screenList.actions.backToDraft'), onSelect: () => void publish(row, 'draft') });
       }
+    }
+    if (perm.has(PERM.SCREEN_PUBLISH) && row.hasPublishToken) {
+      items.push({ key: 'resetToken', label: t('screenList.actions.resetToken'), onSelect: () => void resetToken(row) });
+      items.push({ key: 'revokeToken', label: t('screenList.actions.revokeToken'), danger: true, onSelect: () => void revokeToken(row) });
+    }
+    if (perm.has(PERM.SCREEN_PUBLISH) && !row.hasPublishToken && row.status === 'published') {
+      // 令牌已撤销的已发布大屏：重置是恢复投放的入口。
+      items.push({ key: 'resetToken', label: t('screenList.actions.resetToken'), onSelect: () => void resetToken(row) });
     }
     if (perm.has(PERM.SCREEN_COPY)) {
       items.push({ key: 'copy', label: t('actions.copy', { ns: 'common' }), onSelect: () => void copy(row) });

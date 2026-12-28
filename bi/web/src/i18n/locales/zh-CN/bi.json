@@ -68,7 +68,9 @@
       "publish": "发布",
       "offline": "下线",
       "backToDraft": "转回草稿",
-      "saveAsTemplate": "另存为模板"
+      "saveAsTemplate": "另存为模板",
+      "resetToken": "重置投放令牌",
+      "revokeToken": "撤销投放令牌"
     },
     "saveAsTemplateTitle": "另存为模板 · {{name}}",
     "saveAsTemplateBtn": "保存为模板",
@@ -105,8 +107,19 @@
       "thumbSize": "图片不能超过 5MB",
       "tplNameRequired": "请填写模板名称",
       "saveTemplate": "另存失败",
-      "publishTokenMissing": "该大屏尚未发布，发布后才能复制投放链接"
-    }
+      "publishTokenMissing": "该大屏尚未发布，发布后才能复制投放链接",
+      "publishTokenRevoked": "该大屏投放令牌已撤销，请先重置投放令牌"
+    },
+    "confirmResetToken": {
+      "title": "重置「{{name}}」的投放令牌",
+      "content": "旧投放链接将立即失效，已分发的墙面/链接需换新链接。新链接将复制到剪贴板。"
+    },
+    "confirmRevokeToken": {
+      "title": "撤销「{{name}}」的投放令牌",
+      "content": "投放链接将立即失效且不可恢复，恢复投放须重置令牌。"
+    },
+    "tokenReset": "投放令牌已重置，新链接已复制到剪贴板",
+    "tokenRevoked": "投放令牌已撤销，旧链接已失效"
   },
   "datasource": {
     "title": "数据源管理",

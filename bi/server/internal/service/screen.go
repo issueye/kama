@@ -4,6 +4,7 @@ package service
 
 import (
 	"context"
+	"crypto/subtle"
 	"errors"
 	"fmt"
 	"strconv"
@@ -128,14 +129,15 @@ type ScreenItem struct {
 	RefreshInterval int        `json:"refreshInterval"`
 	Status          string     `json:"status"`
 	PublishAt       *time.Time `json:"publishAt"`
-	// PublishToken 投放令牌（DOC-04 §3.7）：空串表示尚未发布过。
-	PublishToken string    `json:"publishToken,omitempty"`
-	OwnerID      uint      `json:"ownerId"`
-	OwnerName    string    `json:"ownerName"`
-	Remark       string    `json:"remark"`
-	WidgetCount  int64     `json:"widgetCount"`
-	CreatedAt    time.Time `json:"createdAt"`
-	UpdatedAt    time.Time `json:"updatedAt"`
+	// HasPublishToken 是否持有投放令牌（DOC-04 §3.7）：列表/详情不回明文令牌，
+	// 明文仅在发布动作与重置响应中返回一次；本字段供前端判断链接可用性/撤销状态。
+	HasPublishToken bool      `json:"hasPublishToken"`
+	OwnerID         uint      `json:"ownerId"`
+	OwnerName       string    `json:"ownerName"`
+	Remark          string    `json:"remark"`
+	WidgetCount     int64     `json:"widgetCount"`
+	CreatedAt       time.Time `json:"createdAt"`
+	UpdatedAt       time.Time `json:"updatedAt"`
 }
 
 // ScreenDetail 是后台详情：画布信息 + 按 z 升序的组件（DOC-04 §3.7）。
@@ -180,11 +182,13 @@ type ScreenService struct {
 	widgets *repository.WidgetRepo
 	// owners 可为 nil：此时 ownerName 留空。大屏域的单测因此不必装配用户域。
 	owners OwnerNames
+	// audit 可为 nil：投放令牌重置/撤销的审计记录器（框架 audit 仓储）。
+	audit AuditLogger
 }
 
 // NewScreenService 由 di 装配。
-func NewScreenService(screens *repository.ScreenRepo, widgets *repository.WidgetRepo, owners OwnerNames) *ScreenService {
-	return &ScreenService{screens: screens, widgets: widgets, owners: owners}
+func NewScreenService(screens *repository.ScreenRepo, widgets *repository.WidgetRepo, owners OwnerNames, audit AuditLogger) *ScreenService {
+	return &ScreenService{screens: screens, widgets: widgets, owners: owners, audit: audit}
 }
 
 // Create 新建大屏，初始状态恒为 draft。
@@ -330,9 +334,8 @@ func (s *ScreenService) List(ctx context.Context, p pagex.Page, q ScreenQuery) (
 	}
 	list := make([]ScreenItem, 0, len(rows))
 	for i := range rows {
-		item := toScreenItem(&rows[i], counts[rows[i].ID])
-		item.PublishToken = "" // 列表不回明文令牌，前端按需取详情
-		list = append(list, item)
+		// 列表项不回明文令牌（toScreenItem 只带 hasPublishToken 布尔）。
+		list = append(list, toScreenItem(&rows[i], counts[rows[i].ID]))
 	}
 	names := s.resolveOwners(ctx, ownerIDsOfItems(list))
 	for i := range list {
@@ -674,7 +677,9 @@ func (s *ScreenService) changeStatus(ctx context.Context, id uint, status string
 	}
 
 	var publishAt *time.Time
-	if status == entity.ScreenPublished {
+	if status == entity.ScreenPublished && cur.Status != entity.ScreenPublished {
+		// 仅状态真正迁入 published 时刷新发布时间；对已发布大屏重复提交是
+		// 幂等取令牌动作（前端拼投放链接），不改 publishAt。
 		at := time.Now().UTC()
 		publishAt = &at
 	}
@@ -700,11 +705,58 @@ func (s *ScreenService) changeStatus(ctx context.Context, id uint, status string
 		cur.PublishToken = *token
 	}
 	cur.Status = status
+	// 明文令牌仅在发布动作响应返回一次：下线/回草稿响应不回令牌，
+	// 避免借状态变更接口绕过「列表/详情不回明文」的可见范围。
+	respToken := ""
+	if status == entity.ScreenPublished {
+		respToken = cur.PublishToken
+	}
 	return &ScreenStatusResp{
 		Status:       status,
 		PublishAt:    cur.PublishAt,
 		PreviewPath:  previewPath(cur.Code),
-		PublishToken: cur.PublishToken,
+		PublishToken: respToken,
+	}, nil
+}
+
+// ResetPublishToken 重置投放令牌（DOC-04 §3.7 #108，决策 D4）：铸新令牌覆盖旧令牌，
+// 旧链接立即失效；任意状态可重置（草稿/下线重置后重新发布即用新令牌）。
+// 新令牌明文仅在本响应返回一次；审计详情只记大屏标识，不记令牌。
+func (s *ScreenService) ResetPublishToken(ctx context.Context, id uint, operator, ip string) (*ScreenStatusResp, error) {
+	cur, err := s.requireScreen(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	generated, gErr := pubtoken.New()
+	if gErr != nil {
+		return nil, errInternal("投放令牌生成失败")
+	}
+	if err := s.screens.Update(ctx, id, map[string]any{"publish_token": generated}); err != nil {
+		return nil, errInternal("投放令牌重置失败")
+	}
+	auditLog(ctx, s.audit, operator, ActScreenPublishTokenReset,
+		fmt.Sprintf("重置大屏投放令牌（id=%d，名称 %q，code=%s，状态 %s）", cur.ID, cur.Name, cur.Code, cur.Status), ip)
+	return &ScreenStatusResp{
+		Status: cur.Status, PublishAt: cur.PublishAt,
+		PreviewPath: previewPath(cur.Code), PublishToken: generated,
+	}, nil
+}
+
+// RevokePublishToken 撤销投放令牌（DOC-04 §3.7 #109，决策 D4）：清空令牌，
+// 旧链接立即 403；撤销不可恢复，须重置令牌（或下线后重新发布铸新令牌）。
+func (s *ScreenService) RevokePublishToken(ctx context.Context, id uint, operator, ip string) (*ScreenStatusResp, error) {
+	cur, err := s.requireScreen(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.screens.Update(ctx, id, map[string]any{"publish_token": ""}); err != nil {
+		return nil, errInternal("投放令牌撤销失败")
+	}
+	auditLog(ctx, s.audit, operator, ActScreenPublishTokenRevoke,
+		fmt.Sprintf("撤销大屏投放令牌（id=%d，名称 %q，code=%s，状态 %s）", cur.ID, cur.Name, cur.Code, cur.Status), ip)
+	return &ScreenStatusResp{
+		Status: cur.Status, PublishAt: cur.PublishAt,
+		PreviewPath: previewPath(cur.Code), PublishToken: "",
 	}, nil
 }
 
@@ -736,8 +788,11 @@ func (s *ScreenService) PublishScreen(ctx context.Context, codeOrID, token strin
 	if err != nil {
 		return nil, err
 	}
-	// 令牌为空（含历史 published 行尚未持有令牌）时任何请求都不通过，绝不放过空口令。
-	if row.PublishToken == "" || strings.TrimSpace(token) != row.PublishToken {
+	// 令牌为空（含已撤销/历史 published 行尚未持有令牌）时任何请求都不通过，绝不放过空口令。
+	// 比较走常量时间，避免逐字节短路泄漏令牌前缀（长度不同直接不等，长度本身非秘密）。
+	provided := strings.TrimSpace(token)
+	if row.PublishToken == "" ||
+		subtle.ConstantTimeCompare([]byte(provided), []byte(row.PublishToken)) != 1 {
 		return nil, errPublishTokenInvalid()
 	}
 	return row, nil
@@ -1033,7 +1088,7 @@ func toScreenItem(s *entity.BiScreen, widgetCount int64) ScreenItem {
 		Width: s.Width, Height: s.Height,
 		BgColor: s.BgColor, BgImage: s.BgImage, Thumb: s.Thumb,
 		FitMode: s.FitMode, Theme: s.Theme, RefreshInterval: s.RefreshInterval,
-		Status: s.Status, PublishAt: s.PublishAt, PublishToken: s.PublishToken,
+		Status: s.Status, PublishAt: s.PublishAt, HasPublishToken: s.PublishToken != "",
 		OwnerID: s.OwnerID, Remark: s.Remark,
 		WidgetCount: widgetCount,
 		CreatedAt:   s.CreatedAt, UpdatedAt: s.UpdatedAt,

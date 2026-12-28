@@ -239,6 +239,34 @@ func (h *ScreenHandler) ChangeStatus(c *gin.Context) {
 	response.OK(c, out)
 }
 
+// ResetPublishToken POST /api/screens/:id/publish-token/reset（#108）：重置投放令牌，旧链接立即失效。
+func (h *ScreenHandler) ResetPublishToken(c *gin.Context) {
+	id, ok := screenPathID(c, "id")
+	if !ok {
+		return
+	}
+	out, err := h.screens.ResetPublishToken(c.Request.Context(), id, currentUsername(c), currentClientIP(c))
+	if err != nil {
+		response.FailErr(c, err)
+		return
+	}
+	response.OK(c, out)
+}
+
+// RevokePublishToken POST /api/screens/:id/publish-token/revoke（#109）：撤销投放令牌，旧链接立即 403。
+func (h *ScreenHandler) RevokePublishToken(c *gin.Context) {
+	id, ok := screenPathID(c, "id")
+	if !ok {
+		return
+	}
+	out, err := h.screens.RevokePublishToken(c.Request.Context(), id, currentUsername(c), currentClientIP(c))
+	if err != nil {
+		response.FailErr(c, err)
+		return
+	}
+	response.OK(c, out)
+}
+
 // ListWidgets GET /api/screens/:id/widgets，按 z 升序。
 func (h *ScreenHandler) ListWidgets(c *gin.Context) {
 	id, ok := screenPathID(c, "id")

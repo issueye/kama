@@ -75,6 +75,14 @@ export const exportScreen = (id: number, opts?: RequestOptions) =>
 export const importScreen = (payload: ScreenExportFile, opts?: RequestOptions) =>
   request<{ id: number; name: string }>({ url: '/screens/import', method: 'POST', data: payload }, opts);
 
+/** #108 重置投放令牌：旧链接立即失效，响应返回新令牌一次（bi:screen:publish） */
+export const resetPublishToken = (id: number, opts?: RequestOptions) =>
+  request<ScreenPublishResp>({ url: `/screens/${id}/publish-token/reset`, method: 'POST' }, opts);
+
+/** #109 撤销投放令牌：清空令牌，旧链接立即 403（bi:screen:publish） */
+export const revokePublishToken = (id: number, opts?: RequestOptions) =>
+  request<ScreenPublishResp>({ url: `/screens/${id}/publish-token/revoke`, method: 'POST' }, opts);
+
 /** #47 发布 / 下线 / 回草稿，返回投放路径 previewPath */
 export const updateScreenStatus = (id: number, payload: ScreenStatusReq, opts?: RequestOptions) =>
   request<ScreenPublishResp>({ url: `/screens/${id}/status`, method: 'PUT', data: payload }, opts);

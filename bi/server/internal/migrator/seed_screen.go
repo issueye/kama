@@ -16,8 +16,8 @@ const demoScreenCode = "demo-overview"
 
 // 演示大屏的投放令牌（DOC-04 §3.19 的免登录凭据）在种子执行时用 crypto/rand 现场铸造，
 // 刻意不写成常量：演示屏会落到每一套 seed=true 的环境，且用户常直接把演示屏改绑真实数据集，
-// 仓库里公开的固定令牌等于给这些投放链接发了一把公开钥匙。需要链接时从
-// GET /api/screens 的 publishToken 字段读取即可。
+// 仓库里公开的固定令牌等于给这些投放链接发了一把公开钥匙。需要链接时经发布动作
+// （PUT /api/screens/{id}/status 置 published）取得，列表/详情不回明文令牌。
 
 // 执行顺序：权限与账号（platform/basic）→ 数据源 20 → 大屏 30（演示屏引用数据集）。
 // seedScreenDemo 建 1 张已发布的演示大屏 + 8 个组件，覆盖 DOC-04 §5.2 定义的

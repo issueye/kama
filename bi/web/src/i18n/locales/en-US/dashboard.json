@@ -60,7 +60,9 @@
     "setup_init": "Initialize system",
     "setup_db": "Configure database",
     "license_import": "Import license",
-    "license_publicKeyUpdate": "Update license public key"
+    "license_publicKeyUpdate": "Update license public key",
+    "screen_publishTokenReset": "Reset publish token",
+    "screen_publishTokenRevoke": "Revoke publish token"
   },
   "errorPage": {
     "notFoundTitle": "Page not found",

@@ -21,14 +21,17 @@ func RegisterScreenRoutes(public, protected *gin.RouterGroup, i *do.Injector, pe
 	pubH := do.MustInvoke[*handler.PublicHandler](i)
 
 	screens := protected.Group("/screens")
-	screens.GET("", perm("bi:screen:list"), scH.List)                        // #41
-	screens.POST("", perm("bi:screen:create"), scH.Create)                   // #42
-	screens.GET("/categories", perm("bi:screen:list"), scH.Categories)       // 类别下拉
-	screens.GET("/:id", perm("bi:screen:view"), scH.Detail)                  // #43
-	screens.PUT("/:id", perm("bi:screen:update"), scH.Update)                // #44
-	screens.DELETE("/:id", perm("bi:screen:delete"), scH.Delete)             // #45
-	screens.POST("/:id/copy", perm("bi:screen:create"), scH.Copy)            // #46
-	screens.PUT("/:id/status", perm("bi:screen:publish"), scH.ChangeStatus)  // #47
+	screens.GET("", perm("bi:screen:list"), scH.List)                       // #41
+	screens.POST("", perm("bi:screen:create"), scH.Create)                  // #42
+	screens.GET("/categories", perm("bi:screen:list"), scH.Categories)      // 类别下拉
+	screens.GET("/:id", perm("bi:screen:view"), scH.Detail)                 // #43
+	screens.PUT("/:id", perm("bi:screen:update"), scH.Update)               // #44
+	screens.DELETE("/:id", perm("bi:screen:delete"), scH.Delete)            // #45
+	screens.POST("/:id/copy", perm("bi:screen:create"), scH.Copy)           // #46
+	screens.PUT("/:id/status", perm("bi:screen:publish"), scH.ChangeStatus) // #47
+	// #108/#109 投放令牌重置/撤销：与发布同权（bi:screen:publish），落审计。
+	screens.POST("/:id/publish-token/reset", perm("bi:screen:publish"), scH.ResetPublishToken)
+	screens.POST("/:id/publish-token/revoke", perm("bi:screen:publish"), scH.RevokePublishToken)
 	screens.GET("/:id/export", perm("bi:screen:view"), scH.Export)           // #55 大屏导出
 	screens.POST("/import", perm("bi:screen:create"), scH.Import)            // #56 大屏导入
 	screens.PUT("/:id/widgets", perm("bi:screen:design"), scH.SaveWidgets)   // #48

@@ -57,10 +57,10 @@ export interface ScreenMeta {
   /** 发布时间；从未发布过时为 null */
   publishAt: Rfc3339 | null;
   /**
-   * 投放令牌（DOC-04 §3.7 / §3.19）：48 位小写十六进制，空串表示尚未发布过。
-   * 只由详情 (#43) 与发布响应 (#47) 下发，列表不回明文；拼投放链接时按需取详情。
+   * 是否持有投放令牌（DOC-04 §3.7 / §3.19）：列表/详情不回明文令牌，
+   * 明文仅在发布动作 (#47) 与重置 (#108) 响应中返回一次；拼投放链接须经发布动作取得。
    */
-  publishToken?: string;
+  hasPublishToken: boolean;
   /** 创建人用户 id */
   ownerId: number;
   /** 创建人展示名 */
@@ -92,7 +92,7 @@ export interface ScreenDetail extends ScreenMeta {
  * DOC-04 §3.1 #52 GET /api/screens/{id}/view 响应体（投放链路）。
  * 结构与详情一致，语义上仅代表「已发布可投放」的版本；未发布返回 B0521。
  */
-export interface ScreenViewData extends ScreenMeta {
+export interface ScreenViewData extends Omit<ScreenMeta, 'hasPublishToken'> {
   widgets: Widget[];
 }
 
@@ -149,7 +149,7 @@ export interface ScreenPublishResp {
   publishAt: Rfc3339 | null;
   /** 投放路径，形如 /screen/1/view（不含令牌，令牌单独下发） */
   previewPath: string;
-  /** 投放令牌（§3.19）；空串表示尚未发布过，前端拼接投放链接时必须带上它 */
+  /** 投放令牌明文（§3.19）：仅发布/重置响应返回一次；撤销响应为空串 */
   publishToken?: string;
 }
 

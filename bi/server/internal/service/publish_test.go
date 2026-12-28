@@ -37,7 +37,7 @@ func setupPublish(t *testing.T) (context.Context, *publishEnv) {
 	data := setupData(t)
 	screenRepo := repository.NewScreenRepo(data.db)
 	widgetRepo := repository.NewWidgetRepo(data.db)
-	screenSvc := NewScreenService(screenRepo, widgetRepo, nil)
+	screenSvc := NewScreenService(screenRepo, widgetRepo, nil, nil)
 	widgetSvc := NewWidgetService(screenRepo, widgetRepo)
 	announceSvc := NewAnnouncementService(repository.NewAnnouncementRepo(data.db))
 	env := &publishEnv{
@@ -279,8 +279,8 @@ func TestPublishTokenGeneratedOnceAndStable(t *testing.T) {
 	if err != nil {
 		t.Fatalf("创建大屏失败: %v", err)
 	}
-	if screen.PublishToken != "" {
-		t.Fatalf("未发布过的大屏 publishToken 必须为空串，实际 %q", screen.PublishToken)
+	if screen.HasPublishToken {
+		t.Fatalf("未发布过的大屏 hasPublishToken 必须为 false")
 	}
 
 	first, err := env.screens.Publish(ctx, screen.ID)
@@ -307,13 +307,18 @@ func TestPublishTokenGeneratedOnceAndStable(t *testing.T) {
 		}
 	}
 
-	// 详情回填 publishToken，列表项不回明文令牌（DOC-04 §3.7 可见范围）。
+	// 详情与列表均不回明文令牌，只回 hasPublishToken（DOC-04 §3.7 可见范围）；
+	// 明文仅发布/重置响应返回一次（first 已验证）。
 	detail, err := env.screens.Get(ctx, screen.ID)
 	if err != nil {
 		t.Fatalf("详情失败: %v", err)
 	}
-	if detail.PublishToken != first.PublishToken {
-		t.Errorf("详情 publishToken = %q，期望 %q", detail.PublishToken, first.PublishToken)
+	if !detail.HasPublishToken {
+		t.Errorf("已发布大屏详情 hasPublishToken 应为 true")
+	}
+	detailJSON, _ := json.Marshal(detail)
+	if strings.Contains(string(detailJSON), first.PublishToken) || strings.Contains(string(detailJSON), "publishToken") {
+		t.Errorf("详情 JSON 不应含明文令牌: %s", detailJSON)
 	}
 	list, err := env.screens.List(ctx, pagex.Page{Page: 1, PageSize: 50}, ScreenQuery{})
 	if err != nil {
@@ -325,8 +330,12 @@ func TestPublishTokenGeneratedOnceAndStable(t *testing.T) {
 			continue
 		}
 		found = true
-		if item.PublishToken != "" {
-			t.Errorf("列表项不应回明文 publishToken，实际 %q", item.PublishToken)
+		if !item.HasPublishToken {
+			t.Errorf("列表项 hasPublishToken 应为 true")
+		}
+		itemJSON, _ := json.Marshal(item)
+		if strings.Contains(string(itemJSON), first.PublishToken) {
+			t.Errorf("列表项 JSON 不应含明文令牌: %s", itemJSON)
 		}
 	}
 	if !found {

@@ -60,7 +60,9 @@
     "setup_init": "系统初始化",
     "setup_db": "配置数据库",
     "license_import": "导入授权",
-    "license_publicKeyUpdate": "更新授权公钥"
+    "license_publicKeyUpdate": "更新授权公钥",
+    "screen_publishTokenReset": "重置投放令牌",
+    "screen_publishTokenRevoke": "撤销投放令牌"
   },
   "errorPage": {
     "notFoundTitle": "页面不存在",
